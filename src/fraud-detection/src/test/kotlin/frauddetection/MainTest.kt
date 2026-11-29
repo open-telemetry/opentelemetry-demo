@@ -28,6 +28,12 @@ class MainTest {
         assertEquals("a\\\"b\\\\c", jaasEscape("a\"b\\c"))
         assertEquals("user@domain", jaasEscape("user@domain"))
         assertEquals("p@ss\\\"w0rd", jaasEscape("p@ss\"w0rd"))
+        // Carriage return and line feed escaping
+        assertEquals("line1\\rline2", jaasEscape("line1\rline2"))
+        assertEquals("line1\\nline2", jaasEscape("line1\nline2"))
+        assertEquals("line1\\r\\nline2", jaasEscape("line1\r\nline2"))
+        // Combined special characters
+        assertEquals("a\\\\b\\\"c\\r\\nd", jaasEscape("a\\b\"c\r\nd"))
     }
 
     @Test
@@ -187,6 +193,18 @@ class MainTest {
         val props = java.util.Properties()
         configureKafkaSecurity(props, "SASL_SSL", "scram-sha-256", "testuser", "testpass")
         
-        assertEquals("scram-sha-256", props[SASL_MECHANISM])
+        assertEquals("SCRAM-SHA-256", props[SASL_MECHANISM])
+    }
+
+    @Test
+    fun testConfigureKafkaSecurity_MixedCaseMechanism() {
+        val props = java.util.Properties()
+        configureKafkaSecurity(props, "SASL_SSL", "Scram-Sha-512", "testuser", "testpass")
+
+        assertEquals("SCRAM-SHA-512", props[SASL_MECHANISM])
+        assertEquals(
+            "org.apache.kafka.common.security.scram.ScramLoginModule required username=\"testuser\" password=\"testpass\";",
+            props[SASL_JAAS_CONFIG]
+        )
     }
 }

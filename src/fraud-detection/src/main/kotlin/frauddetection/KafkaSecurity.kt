@@ -13,7 +13,11 @@ import java.util.*
 /**
 * Escapes a value for use inside a double-quoted JAAS configuration option.
 */
-fun jaasEscape(value: String): String = value.replace("\\", "\\\\").replace("\"", "\\\"")
+fun jaasEscape(value: String): String = value
+    .replace("\\", "\\\\")
+    .replace("\"", "\\\"")
+    .replace("\r", "\\r")
+    .replace("\n", "\\n")
 
 /**
 * Configures Kafka security properties for TLS and/or SASL authentication.
@@ -57,10 +61,11 @@ fun configureKafkaSecurity(
     if (protocol.uppercase().startsWith("SASL_")) {
         val mechanism = saslMechanism?.takeIf { it.isNotEmpty() } ?: "PLAIN"
         
-        // Validate SASL mechanism
-        when (mechanism.uppercase()) {
+        // Validate and normalize SASL mechanism
+        val normalizedMechanism = mechanism.uppercase()
+        when (normalizedMechanism) {
             "PLAIN", "SCRAM-SHA-256", "SCRAM-SHA-512" -> {
-                props[SASL_MECHANISM] = mechanism
+                props[SASL_MECHANISM] = normalizedMechanism
             }
             else -> {
                 throw IllegalArgumentException(
@@ -82,8 +87,8 @@ fun configureKafkaSecurity(
             )
         }
         
-        // Select login module based on mechanism
-        val loginModule = if (mechanism.uppercase().startsWith("SCRAM-")) {
+        // Select login module based on normalized mechanism
+        val loginModule = if (normalizedMechanism.startsWith("SCRAM-")) {
             "org.apache.kafka.common.security.scram.ScramLoginModule"
         } else {
             "org.apache.kafka.common.security.plain.PlainLoginModule"
