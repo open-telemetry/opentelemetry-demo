@@ -109,7 +109,7 @@ protobuf {
 sourceSets {
     main {
         proto {
-            srcDir("../../pb")
+            setSrcDirs(listOf(if (file("../../pb").isDirectory) "../../pb" else "src/main/proto"))
         }
     }
 }
