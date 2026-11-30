@@ -9,9 +9,6 @@ const transport = pino.transport({
     logRecordProcessorOptions: [
       {
         recordProcessorType: 'batch',
-        exporterOptions: {
-          protocol: 'grpc',
-        }
       },
       {
         recordProcessorType: 'simple',
