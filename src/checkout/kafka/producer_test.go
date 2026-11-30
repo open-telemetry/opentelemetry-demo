@@ -3,6 +3,7 @@
 package kafka
 
 import (
+	"strings"
 	"testing"
 
 	"github.com/IBM/sarama"
@@ -13,6 +14,7 @@ func TestConfigureSecurity(t *testing.T) {
 		name            string
 		env             map[string]string
 		wantErr         bool
+		wantErrContains string
 		wantTLS         bool
 		wantSASL        bool
 		wantMechanism   sarama.SASLMechanism
@@ -49,7 +51,14 @@ func TestConfigureSecurity(t *testing.T) {
 			wantSCRAM:     true,
 		},
 		{name: "unknown protocol", env: map[string]string{"KAFKA_SECURITY_PROTOCOL": "TLS"}, wantErr: true},
-		{name: "unknown mechanism", env: map[string]string{"KAFKA_SECURITY_PROTOCOL": "SASL_SSL", "KAFKA_SASL_MECHANISM": "GSSAPI"}, wantErr: true},
+		{
+			name: "unknown mechanism",
+			env: map[string]string{"KAFKA_SECURITY_PROTOCOL": "SASL_SSL",
+				"KAFKA_SASL_MECHANISM": "GSSAPI", "KAFKA_SASL_USERNAME": "user",
+				"KAFKA_SASL_PASSWORD": "secret"},
+			wantErr:         true,
+			wantErrContains: "KAFKA_SASL_MECHANISM",
+		},
 		{name: "missing username", env: map[string]string{"KAFKA_SECURITY_PROTOCOL": "SASL_SSL", "KAFKA_SASL_PASSWORD": "secret"}, wantErr: true},
 		{name: "missing password", env: map[string]string{"KAFKA_SECURITY_PROTOCOL": "SASL_SSL", "KAFKA_SASL_USERNAME": "user"}, wantErr: true},
 	}
@@ -66,6 +75,10 @@ func TestConfigureSecurity(t *testing.T) {
 
 			if (err != nil) != tt.wantErr {
 				t.Fatalf("configureSecurity() error = %v, wantErr %v", err, tt.wantErr)
+			}
+
+			if tt.wantErrContains != "" && (err == nil || !strings.Contains(err.Error(), tt.wantErrContains)) {
+				t.Fatalf("configureSecurity() error = %v, want error containing %q", err, tt.wantErrContains)
 			}
 
 			if tt.wantErr {
