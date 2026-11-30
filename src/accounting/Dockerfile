@@ -6,7 +6,7 @@ ARG TARGETARCH
 ARG BUILD_CONFIGURATION=Release
 WORKDIR /src
 COPY ["/src/accounting/", "Accounting/"]
-COPY ["/pb/demo.proto", "Accounting/src/protos/demo.proto"]
+COPY ["/pb/", "/pb/"]
 RUN dotnet restore "./Accounting/Accounting.csproj" --locked-mode
 WORKDIR "/src/Accounting"
 

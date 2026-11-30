@@ -18,7 +18,7 @@ public class ConsumerTests
         Environment.SetEnvironmentVariable("KAFKA_SASL_PASSWORD", null);
 
         var exception = Record.Exception(() => Consumer.BuildConsumer("localhost:9092"));
-        
+
         // BuildConsumer doesn't connect immediately, so it should not throw for config
         Assert.Null(exception);
     }
@@ -32,7 +32,7 @@ public class ConsumerTests
         Environment.SetEnvironmentVariable("KAFKA_SASL_PASSWORD", null);
 
         var exception = Record.Exception(() => Consumer.BuildConsumer("localhost:9092"));
-        
+
         Assert.Null(exception);
     }
 
@@ -45,7 +45,7 @@ public class ConsumerTests
         Environment.SetEnvironmentVariable("KAFKA_SASL_PASSWORD", "testpass");
 
         var exception = Record.Exception(() => Consumer.BuildConsumer("localhost:9092"));
-        
+
         Assert.Null(exception);
     }
 
@@ -58,7 +58,7 @@ public class ConsumerTests
         Environment.SetEnvironmentVariable("KAFKA_SASL_PASSWORD", "testpass");
 
         var exception = Record.Exception(() => Consumer.BuildConsumer("localhost:9092"));
-        
+
         Assert.Null(exception);
     }
 
@@ -71,7 +71,7 @@ public class ConsumerTests
         Environment.SetEnvironmentVariable("KAFKA_SASL_PASSWORD", "testpass");
 
         var exception = Record.Exception(() => Consumer.BuildConsumer("localhost:9092"));
-        
+
         Assert.Null(exception);
     }
 
@@ -84,7 +84,7 @@ public class ConsumerTests
         Environment.SetEnvironmentVariable("KAFKA_SASL_PASSWORD", "testpass");
 
         var exception = Record.Exception(() => Consumer.BuildConsumer("localhost:9092"));
-        
+
         Assert.Null(exception);
     }
 
@@ -97,7 +97,7 @@ public class ConsumerTests
         Environment.SetEnvironmentVariable("KAFKA_SASL_PASSWORD", "testpass");
 
         var exception = Record.Exception(() => Consumer.BuildConsumer("localhost:9092"));
-        
+
         Assert.Null(exception);
     }
 
@@ -110,7 +110,7 @@ public class ConsumerTests
         Environment.SetEnvironmentVariable("KAFKA_SASL_PASSWORD", null);
 
         var exception = Assert.Throws<InvalidOperationException>(() => Consumer.BuildConsumer("localhost:9092"));
-        
+
         Assert.Contains("Unsupported KAFKA_SECURITY_PROTOCOL", exception.Message);
         Assert.Contains("INVALID", exception.Message);
     }
@@ -124,7 +124,7 @@ public class ConsumerTests
         Environment.SetEnvironmentVariable("KAFKA_SASL_PASSWORD", "testpass");
 
         var exception = Assert.Throws<InvalidOperationException>(() => Consumer.BuildConsumer("localhost:9092"));
-        
+
         Assert.Contains("Unsupported KAFKA_SASL_MECHANISM", exception.Message);
         Assert.Contains("GSSAPI", exception.Message);
     }
@@ -138,7 +138,7 @@ public class ConsumerTests
         Environment.SetEnvironmentVariable("KAFKA_SASL_PASSWORD", "testpass");
 
         var exception = Assert.Throws<InvalidOperationException>(() => Consumer.BuildConsumer("localhost:9092"));
-        
+
         Assert.Contains("KAFKA_SASL_USERNAME is required", exception.Message);
     }
 
@@ -151,7 +151,7 @@ public class ConsumerTests
         Environment.SetEnvironmentVariable("KAFKA_SASL_PASSWORD", null);
 
         var exception = Assert.Throws<InvalidOperationException>(() => Consumer.BuildConsumer("localhost:9092"));
-        
+
         Assert.Contains("KAFKA_SASL_PASSWORD is required", exception.Message);
     }
 
@@ -164,7 +164,7 @@ public class ConsumerTests
         Environment.SetEnvironmentVariable("KAFKA_SASL_PASSWORD", null);
 
         var exception = Record.Exception(() => Consumer.BuildConsumer("localhost:9092"));
-        
+
         Assert.Null(exception);
     }
 
@@ -177,7 +177,7 @@ public class ConsumerTests
         Environment.SetEnvironmentVariable("KAFKA_SASL_PASSWORD", "testpass");
 
         var exception = Record.Exception(() => Consumer.BuildConsumer("localhost:9092"));
-        
+
         Assert.Null(exception);
     }
 }
