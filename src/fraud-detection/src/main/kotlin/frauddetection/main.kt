@@ -56,6 +56,16 @@ fun main() {
         exitProcess(1)
     }
     props[BOOTSTRAP_SERVERS_CONFIG] = bootstrapServers
+
+    // Optional TLS/SASL settings for Kafka clusters that require them. Without them the connection stays plaintext.
+    configureKafkaSecurity(
+        props,
+        System.getenv("KAFKA_SECURITY_PROTOCOL"),
+        System.getenv("KAFKA_SASL_MECHANISM"),
+        System.getenv("KAFKA_SASL_USERNAME"),
+        System.getenv("KAFKA_SASL_PASSWORD")
+    )
+
     val consumer = KafkaConsumer<String, ByteArray>(props).apply {
         subscribe(listOf(topic))
     }
