@@ -5,7 +5,6 @@
 
 package frauddetection
 
-import org.apache.kafka.clients.consumer.ConsumerConfig.*
 import org.apache.kafka.clients.CommonClientConfigs.SECURITY_PROTOCOL_CONFIG
 import org.apache.kafka.common.config.SaslConfigs.SASL_JAAS_CONFIG
 import org.apache.kafka.common.config.SaslConfigs.SASL_MECHANISM

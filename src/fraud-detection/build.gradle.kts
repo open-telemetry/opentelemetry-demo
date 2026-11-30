@@ -106,14 +106,6 @@ protobuf {
     }
 }
 
-sourceSets {
-    main {
-        proto {
-            setSrcDirs(listOf(if (file("../../pb").isDirectory) "../../pb" else "src/main/proto"))
-        }
-    }
-}
-
 application {
     mainClass.set("frauddetection.MainKt")
 }
