@@ -91,7 +91,7 @@ us in
 ### Maintainers
 
 - [Cyrille Le Clerc](https://github.com/cyrille-leclerc), Datadog
-- [Juliano Costa](https://github.com/julianocosta89), Datadog
+- [Juliano Costa](https://github.com/julianocosta89), Dash0
 - [Shenoy Pratik](https://github.com/ps48), AWS OpenSearch
 
 For more information about the maintainer role, see the [community repository](https://github.com/open-telemetry/community/blob/main/guides/contributor/membership.md#maintainer).
@@ -99,6 +99,7 @@ For more information about the maintainer role, see the [community repository](h
 ### Approvers
 
 - [D&#xF3;nal O'Sullivan](https://github.com/osullivandonal), Elastic
+- [Matthew Wimpelberg](https://github.com/mwimpelberg28), Grafana Labs
 - [Piotr Kie&#x142;kowicz](https://github.com/Kielek), Splunk
 
 For more information about the approver role, see the [community repository](https://github.com/open-telemetry/community/blob/main/guides/contributor/membership.md#approver).
@@ -172,6 +173,6 @@ For more information about the emeritus role, see the [community repository](htt
 [Tinybird]: https://github.com/tinybirdco/opentelemetry-demo
 [Trace0]: https://github.com/Trace0-HQ/opentelemetry-demo
 [Tracetest]: https://github.com/kubeshop/opentelemetry-demo
-[Tsuga]: https://github.com/tsuga-dev/opentelemetry-demo
+[Tsuga]: https://github.com/tsuga-dev/opentelemetry-demo-fork
 [Uptrace]: https://github.com/uptrace/uptrace/tree/master/example/opentelemetry-demo
 [VictoriaMetrics]: https://github.com/VictoriaMetrics-Community/opentelemetry-demo
