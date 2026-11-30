@@ -14,7 +14,9 @@ ADDLICENSE = $(TOOLS_DIR)/$(ADDLICENSE_BINARY)
 
 DOCKER_CMD ?= docker
 DOCKER_COMPOSE_CMD ?= docker compose
-DOCKER_COMPOSE_ENV=--env-file .env --env-file .env.override
+ENV_SECRETS := $(wildcard .env.secrets) $(sort $(filter-out %~ %.bak %.old %.swp %.example,$(wildcard .env.secrets.*)))
+ENV_SECRETS_FLAGS := $(foreach f,$(ENV_SECRETS),--env-file $(f))
+DOCKER_COMPOSE_ENV=--env-file .env --env-file .env.override $(ENV_SECRETS_FLAGS)
 
 # Compose file layers — combine with -f flags for the desired configuration:
 #   Core (minimal):             compose.yaml
@@ -239,7 +241,7 @@ run-telemetry-tests: start
 	@# Capture test exit code, always tear down the demo, then propagate the code.
 	@set +e; \
 	$(DOCKER_CMD) run --rm --network opentelemetry-demo \
-		--env-file .env --env-file .env.override \
+		--env-file .env --env-file .env.override $(ENV_SECRETS_FLAGS) \
 		-e TEST_SCOPE=full \
 		-e WARMUP_SECONDS=$${WARMUP_SECONDS:-240} \
 		-e POLL_TIMEOUT=$${POLL_TIMEOUT:-180} \
@@ -257,7 +259,7 @@ run-telemetry-tests-minimal: start-minimal
 	@touch .env.override
 	@set +e; \
 	$(DOCKER_CMD) run --rm --network opentelemetry-demo \
-		--env-file .env --env-file .env.override \
+		--env-file .env --env-file .env.override $(ENV_SECRETS_FLAGS) \
 		-e TEST_SCOPE=minimal \
 		-e WARMUP_SECONDS=$${WARMUP_SECONDS:-240} \
 		-e POLL_TIMEOUT=$${POLL_TIMEOUT:-180} \
@@ -276,7 +278,7 @@ run-telemetry-tests-agentic:
 	@touch .env.override
 	@set +e; \
 	$(DOCKER_CMD) run --rm --network opentelemetry-demo \
-		--env-file .env --env-file .env.override \
+		--env-file .env --env-file .env.override $(ENV_SECRETS_FLAGS) \
 		-e TEST_SCOPE=agentic \
 		-e WARMUP_SECONDS=$${WARMUP_SECONDS:-240} \
 		-e POLL_TIMEOUT=$${POLL_TIMEOUT:-180} \
