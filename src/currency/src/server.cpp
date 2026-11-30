@@ -249,7 +249,7 @@ class CurrencyService final : public oteldemo::CurrencyService::Service
       span->SetStatus(StatusCode::kOk);
 
       logger->Info(eventName("currency.conversion"), std::chrono::system_clock::now(),
-                   "Conversion from " + from_code + " to " + to_code + " successful",
+                   "Conversion successful",
                    opentelemetry::common::MakeAttributes(
                        {{"demo.exchange.from", from_code.c_str()},
                         {"demo.exchange.to", to_code.c_str()}}));
@@ -262,13 +262,11 @@ class CurrencyService final : public oteldemo::CurrencyService::Service
       span->AddEvent("Conversion failed");
       span->SetStatus(StatusCode::kError);
 
-      const string from_code = request->from().currency_code();
-      const string to_code = request->to_code();
       logger->Error(eventName("currency.conversion_failed"), std::chrono::system_clock::now(),
-                    "Conversion from " + from_code + " to " + to_code + " failed",
+                    "Conversion failed",
                     opentelemetry::common::MakeAttributes(
-                        {{"demo.exchange.from", from_code.c_str()},
-                         {"demo.exchange.to", to_code.c_str()}}));
+                        {{"demo.exchange.from", request->from().currency_code().c_str()},
+                         {"demo.exchange.to", request->to_code().c_str()}}));
 
       span->End();
       return Status::CANCELLED;
