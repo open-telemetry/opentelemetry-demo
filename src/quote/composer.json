@@ -18,7 +18,7 @@
         "php-di/slim-bridge": "3.4.1",
         "react/http": "v1.12.0",
         "slim/psr7": "1.8.1",
-        "slim/slim": "4.15.3"
+        "slim/slim": "4.16.0"
     },
     "autoload": {
         "psr-4": {
