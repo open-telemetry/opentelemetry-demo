@@ -474,7 +474,7 @@ geventhttpclient==2.6.2 \
 googleapis-common-protos==1.76.0 \
     --hash=sha256:59e13344a9f3651aa201a03e2bee815a3bf43a4baf1f9ff8a9b62a840ce25fac \
     --hash=sha256:71db0e44a1d4c2dd024ebad44ca67129cc1e2892e4861df466764749d5ef8642
-    # via opentelemetry-exporter-otlp-proto-grpc
+    # via opentelemetry-exporter-otlp-proto-http
 greenlet==3.5.6 \
     --hash=sha256:0616b8f878098c5681fd8f0dc92d887551717402342a70f0abcbfea5f5ad8a44 \
     --hash=sha256:06c0e933290fba8ffe53ead4ae1b8044b0e9754b75cebf381aa2bc3e50d82fac \
@@ -558,69 +558,6 @@ greenlet==3.5.6 \
     # via
     #   gevent
     #   playwright
-grpcio==1.86.0 \
-    --hash=sha256:0108144acfc20b248ff6c015fa08aaf74d4f8c306f652d51a1d84dfe8f84c8d5 \
-    --hash=sha256:03d72aae6f35a5b6b6f00fe077153e2ddeb47cd936d791f0a236b587a425816f \
-    --hash=sha256:05f5422dff0c76a84ea882ad3bfdff57c3e451ef86b41998e1157dd090818601 \
-    --hash=sha256:06a04a04d1da86161175bc529ecce34ff7a7a7befa8551bd3da766eba344b84e \
-    --hash=sha256:124fc5cba154306621afd7cd392ede7609ade119075fe59e574b0976e5f770c7 \
-    --hash=sha256:127090b9b9eda3884aa909f52956f0db271156465ee1df8050c77e1356cca20e \
-    --hash=sha256:1cc260ef6da895a237eb2331014b6ac49f1ea92c36e6eeaebbf3f6f662284d83 \
-    --hash=sha256:1eba68c2861d971eb527852fcacaee98f0458c5247ba70166b235fdd81fe70e8 \
-    --hash=sha256:1f6260eff94727f229b3d9888108437605867780ab3ada4ad111d8a59ec41746 \
-    --hash=sha256:1fff0d62aac08d0646398cf20f412165821343c67915f12cddd61b36d2a164de \
-    --hash=sha256:252acbb3d7998a86d3f20ef9f6f0cf875a4be161f3ec1371ca2688e7dc04b501 \
-    --hash=sha256:25be6bea70594c519ca6cd3c10c12572f5bb1f341b501f27994d20b538ffaacb \
-    --hash=sha256:279e35b453bd56c33b372e1d70a5b7af47749c2b2c8045d6a51e462f4b386e18 \
-    --hash=sha256:2a9477cea42980b084f7291be7557ddf227abe0506e2fa1a472763a45ad26880 \
-    --hash=sha256:2abff0d9fc4ddf18b9cc5ad9c6464065eadd8166dbf752ca8321f69932173975 \
-    --hash=sha256:3010ca98899cda6d8de08cfb8a853c178f323d1129a338f74517034933156f75 \
-    --hash=sha256:34bda042fee510e7fc30c4c7b4e817cba2e75cad47f6ab007595289c36ad1638 \
-    --hash=sha256:3764a1f737bc31853148de29c3f13ef046296f6964384f6dd2305ad7874d28d0 \
-    --hash=sha256:3b00206d1f5235394105cd1b1fa940fc7c374b6f092d114ee88f7afaba35f831 \
-    --hash=sha256:3d7fe49fadd809f39ed3ee4efd521416e702e925fce8d44ae9dd871664f18c60 \
-    --hash=sha256:3eab914117329874ce1b1906c64046d5059ac86a04679198ec9313571fd1a37d \
-    --hash=sha256:47ff57b52b733cf9b1e25efa7050d565286a9adaa0b86cda93ead1a61fb8138b \
-    --hash=sha256:4d8c823c00cb3e04cdad1371195feb71bd481fda8a2288ab861470a712ce9e2d \
-    --hash=sha256:4dd2a0c9fc196a1151e12e541ca96d5c0eadff9d6bc0d0a5dd21feb0decc61da \
-    --hash=sha256:542d4c139283b6789041d49017560e7f912f89c0d065f44925a810b4287ea6ac \
-    --hash=sha256:548ea59c81a96cb4b6f6fcc3053f699936a863c627a45384d38c5b70c3a36dd9 \
-    --hash=sha256:575c25ca0ab31c218d7df321b26d5b4254923d020ad947d8bf88e349cc3aea97 \
-    --hash=sha256:57c2ce15038c54822956bacc7747aa705ae39e85d82a8c35ef5a26a4e680438d \
-    --hash=sha256:5a4bce60490d6a89fd519d864c1109162b9d10ddab7e2d59f1d8df1e78519f4a \
-    --hash=sha256:661b058cbd13c49d8d4c2120b83c217c7a6eceff9aa38913a11ca8be12dc6df4 \
-    --hash=sha256:6cad3d405f2e6e4d2d3fbfe067bd9831cc1e90a7425c759534ff7ce4d60721b0 \
-    --hash=sha256:6e1c88c0ec8b04e38dcd8e42396d9558c6eacb7ec7efae1ac2821bcdaabef7f2 \
-    --hash=sha256:6f40704bafe7c785756ab1fd10224d8fafde8b23dd6ae850a5e7073efcbdf336 \
-    --hash=sha256:6ffdcf7164314fa12b3776089a173224d17f40df5609c8d7386aaab758be2c4c \
-    --hash=sha256:7142c2f150e6196367fc85ad83b5b56c9bdef987bd05eecadf7f112d93e43f76 \
-    --hash=sha256:7cd192868525e6fd09c4f25ff7363fb4957ca59f4305f7e432573da088038648 \
-    --hash=sha256:802155da8a7e1c607ddc82ffb7dd6f7fc2418e032169e1d1b3554c214e2c9284 \
-    --hash=sha256:880c388602a5f6589728bb9ece688114b1f2db22fce8f0325c278f68997af2c8 \
-    --hash=sha256:89c611fed8c28cc7963d92ce5364f4f380c8928186db90b636046aa52944cd5c \
-    --hash=sha256:8e77318897f99c91a1169bd563a69aa99de55ff75a2b6f1e4602593d5b3e7261 \
-    --hash=sha256:8eaa374e482c2f46cea30a1c53e46697d2ade19290fa6632956203d8f7ccd501 \
-    --hash=sha256:95320480e43edb6795cdccc3316dffbf4d6c81e1cca0849f37b6791882ba39be \
-    --hash=sha256:9940acd2a95d461ebe1943ed42b80a035069cf5821fa79a743ba1cd82065a240 \
-    --hash=sha256:9b4d0de8df5d8e58c6086d2c2e988bd6e9fa0d26dff4cfb14cd1404c018f3410 \
-    --hash=sha256:a57fcc5c3aabc0070880187a6c49d422af7525fee4be230b60dd1f608e8da997 \
-    --hash=sha256:a7d969459deb815cbb8e2a3c3a445df1836c55c32f2a94f208bb09c9ce8d4580 \
-    --hash=sha256:a918758e4721e6d0b1586ae9ccfbffcba811d46ff886aea618390ad702f39bf4 \
-    --hash=sha256:b1f9f2bdb8d9c744e3d3f6fc5f2317dd42338d824f5fe967a7f3de898c874815 \
-    --hash=sha256:c3b041af9830f9433eeca3bba534e2001a17be64b5d48786773be2818c99c174 \
-    --hash=sha256:cb4523c25d1d0ef582c27e5007cbae30c29e392a2e5b533f24830f4088a71ce8 \
-    --hash=sha256:d0346dfab4babf8741b403eb52bc266c832959a81fb566b9eeb6e9ab3827b7e3 \
-    --hash=sha256:d25d1b81de0475430a50677d7e89775a486f5901aa047426d2903fdebd38ef98 \
-    --hash=sha256:d624be31244efd7a8e819cb9b4c0b072483b77adc1809be5c0abf4f8b5c9adcf \
-    --hash=sha256:d822d38ac70742b5f1788b06529bdd243c1c172b8d3c05ab16f7b20e711e2f8e \
-    --hash=sha256:dc77c6f0c20d78ed200e07d7f2a0dee94b18e54aa8e79f1b5d35c041a71b1500 \
-    --hash=sha256:ddf72d915b1a2d5e2d1ff38b8d317c6163e556cfadd6eb4029494cb254bf6b7b \
-    --hash=sha256:e235c7ea8edcb317b73df6e131a0f230d7d2d53747c60be5c360a86a7b938dba \
-    --hash=sha256:e59c68f643224faac2e62e0d77d08329d7ae81a75badef7da816f34f60d24128 \
-    --hash=sha256:ed6430f75d8db431623dfd389da761066fe832e5b61c0954a2ae87a45f2b64b5 \
-    --hash=sha256:fb281b74217d180c67ae8a074520d31be3144f0182c3c65ae44ab6bc9e80cbae \
-    --hash=sha256:ff1af6568b843f50109adffaefdc3349f6cc8a105aa9eac27d2dfc7901569919
-    # via opentelemetry-exporter-otlp-proto-grpc
 h11==0.16.0 \
     --hash=sha256:4e35b956cf45792e4caa5885e69fba00bdbc6ffafbfa020300e549b208ee5ff1 \
     --hash=sha256:63cf8bbe7522de3bf65932fda1d9c2772064ffb3dae62d55932da54b31cb6c86
@@ -918,7 +855,8 @@ opentelemetry-api==1.45.3 \
     # via
     #   -r requirements.in
     #   openfeature-hooks-opentelemetry
-    #   opentelemetry-exporter-otlp-proto-grpc
+    #   opentelemetry-exporter-http-transport
+    #   opentelemetry-exporter-otlp-proto-http
     #   opentelemetry-instrumentation
     #   opentelemetry-instrumentation-jinja2
     #   opentelemetry-instrumentation-logging
@@ -927,17 +865,21 @@ opentelemetry-api==1.45.3 \
     #   opentelemetry-instrumentation-urllib3
     #   opentelemetry-sdk
     #   opentelemetry-semantic-conventions
+opentelemetry-exporter-http-transport==0.66b3 \
+    --hash=sha256:1db30107f4d09d3bec11b00136f476123b4905ae4a7dc2aa2e20c1c30270c67f \
+    --hash=sha256:6816f65f30d5ea6e3d89ead9d17a5e3f7553cb45af2e820c42d16a19f6ec59ed
+    # via opentelemetry-exporter-otlp-proto-http
 opentelemetry-exporter-otlp-common==0.66b3 \
     --hash=sha256:3e0e1880e48b709352b0f902034d8c557ffb3258540f2337fb00e37281fbcac0 \
     --hash=sha256:c63d3f4a7721c7df7753437ff85d8ea17d30e3b3274e15292dee99caa70531b1
-    # via opentelemetry-exporter-otlp-proto-grpc
+    # via opentelemetry-exporter-otlp-proto-http
 opentelemetry-exporter-otlp-proto-common==1.45.3 \
     --hash=sha256:5ddb45dd134ed63078f04f687de87959d20f8933248530f607b5e2d6fc6530c7 \
     --hash=sha256:6e063da136fe9a1df233eebcb528146c09c887d7e3a17df3c60c68d7d3dca3d3
-    # via opentelemetry-exporter-otlp-proto-grpc
-opentelemetry-exporter-otlp-proto-grpc==1.45.3 \
-    --hash=sha256:4f81254adc85c63a2119477483c49b1fdaaaa01f42391d6850273bae6424d69f \
-    --hash=sha256:636cc0eea9e89e747e555e47a36f5f32e0ed15d331b7e16df4f4e53a197ad378
+    # via opentelemetry-exporter-otlp-proto-http
+opentelemetry-exporter-otlp-proto-http==1.45.3 \
+    --hash=sha256:47ab5cfa0957f9fb606c02700d32fb7d76c93a95ed2a4ed3acacb477ff5743d6 \
+    --hash=sha256:d1d2a4eacd8c68de8c884ec90c6980e69c8dd206b9bf0c82356adee47e26f936
     # via -r requirements.in
 opentelemetry-instrumentation==0.66b3 \
     --hash=sha256:1b180c16b783b9ad0ffbe95f5a31867df3a2957d4b79b7128e152b6fd31fff87 \
@@ -973,14 +915,14 @@ opentelemetry-proto==1.45.3 \
     --hash=sha256:5dcb9235a521ad06cdcf0931aa4c2bd51e620967925b567311a92180b79c9b49
     # via
     #   opentelemetry-exporter-otlp-proto-common
-    #   opentelemetry-exporter-otlp-proto-grpc
+    #   opentelemetry-exporter-otlp-proto-http
 opentelemetry-sdk==1.45.3 \
     --hash=sha256:0d6b4bbcdbc9ef2c1bda5dfcbdd7a57e9a7d2ed36318e31ac7df48bfb46f235d \
     --hash=sha256:59c446f0e5468b6b009abc6b256514a19fab8f1e57c876b21f7576392979c37e
     # via
     #   -r requirements.in
     #   opentelemetry-exporter-otlp-common
-    #   opentelemetry-exporter-otlp-proto-grpc
+    #   opentelemetry-exporter-otlp-proto-http
 opentelemetry-semantic-conventions==0.66b3 \
     --hash=sha256:4577d01d9310ac84eba75eee1a5d8ed8ba98c5381606b5eed8d463a095971fb1 \
     --hash=sha256:49efda5c92de23ea4e4b52307ec920eebbcab5b77a1b036321371f5a6f75f005
@@ -1179,6 +1121,8 @@ requests==2.34.2 \
     # via
     #   locust
     #   openfeature-provider-ofrep
+    #   opentelemetry-exporter-http-transport
+    #   opentelemetry-exporter-otlp-proto-http
     #   python-socketio
 simple-websocket==1.1.0 \
     --hash=sha256:4af6069630a38ed6c561010f0e11a5bc0d4ca569b36306eb257cd9a192497c8c \
@@ -1188,10 +1132,9 @@ typing-extensions==4.16.0 \
     --hash=sha256:481caa481374e813c1b176ada14e97f1f67a4539ce9cfeb3f350d78d6370c2e8 \
     --hash=sha256:dc983d19a509c94dba722ee6abd33940f7c05a89e243c47e907eb4db6f1a43e5
     # via
-    #   grpcio
     #   locust-plugins
     #   opentelemetry-api
-    #   opentelemetry-exporter-otlp-proto-grpc
+    #   opentelemetry-exporter-otlp-proto-http
     #   opentelemetry-sdk
     #   opentelemetry-semantic-conventions
 urllib3==2.8.0 \
