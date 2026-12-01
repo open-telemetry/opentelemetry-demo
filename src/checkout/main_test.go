@@ -6,6 +6,7 @@ import (
 	"context"
 	"fmt"
 	"io"
+	"log/slog"
 	"net"
 	"net/http"
 	"strings"
@@ -126,4 +127,20 @@ func TestServerStartupAndGracefulStop(t *testing.T) {
 	case <-time.After(2 * time.Second):
 		t.Fatal("server did not exit after GracefulStop")
 	}
+}
+
+func TestMustCreateKafkaProducerPanicsOnInvalidSecurityConfig(t *testing.T) {
+	t.Setenv("KAFKA_SECURITY_PROTOCOL", "TLS")
+
+	defer func() {
+		r := recover()
+		if r == nil {
+			t.Fatal("mustCreateKafkaProducer did not panic on invalid KAFKA_SECURITY_PROTOCOL")
+		}
+		if msg, ok := r.(string); !ok || !strings.Contains(msg, "kafka producer") {
+			t.Fatalf("mustCreateKafkaProducer panicked with %v, want kafka producer error", r)
+		}
+	}()
+
+	mustCreateKafkaProducer([]string{"localhost:9092"}, slog.New(slog.NewTextHandler(io.Discard, nil)))
 }

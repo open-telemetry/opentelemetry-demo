@@ -248,10 +248,7 @@ func main() {
 	svc.kafkaBrokerSvcAddr = os.Getenv("KAFKA_ADDR")
 
 	if svc.kafkaBrokerSvcAddr != "" {
-		svc.KafkaProducerClient, err = kafka.CreateKafkaProducer([]string{svc.kafkaBrokerSvcAddr}, logger)
-		if err != nil {
-			logger.Error(err.Error())
-		}
+		svc.KafkaProducerClient = mustCreateKafkaProducer([]string{svc.kafkaBrokerSvcAddr}, logger)
 	}
 
 	logger.Info(fmt.Sprintf("service config: %+v", svc))
@@ -505,6 +502,14 @@ func (cs *checkout) prepareOrderItemsAndShippingQuoteFromCart(ctx context.Contex
 		attribute.Int("demo.order.items.count", len(orderItems)),
 	)
 	return out, nil
+}
+
+func mustCreateKafkaProducer(brokers []string, logger *slog.Logger) sarama.AsyncProducer {
+	producer, err := kafka.CreateKafkaProducer(brokers, logger)
+	if err != nil {
+		panic(fmt.Sprintf("failed to create kafka producer: %v", err))
+	}
+	return producer
 }
 
 func mustCreateClient(svcAddr string) *grpc.ClientConn {
