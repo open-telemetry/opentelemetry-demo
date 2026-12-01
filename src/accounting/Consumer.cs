@@ -204,5 +204,6 @@ public class Consumer : BackgroundService
     {
         _consumer?.Dispose();
         base.Dispose();
+        GC.SuppressFinalize(this);
     }
 }
