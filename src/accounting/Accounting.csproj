@@ -30,6 +30,10 @@
 	</ItemGroup>
 
 	<ItemGroup>
+		<InternalsVisibleTo Include="Accounting.Tests" />
+	</ItemGroup>
+
+	<ItemGroup>
 		<Compile Remove="tests\**" />
 		<EmbeddedResource Remove="tests\**" />
 		<None Remove="tests\**" />

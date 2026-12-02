@@ -26,7 +26,7 @@ internal class DBContext : DbContext
 }
 
 
-public class Consumer : BackgroundService
+internal class Consumer : BackgroundService
 {
     private static readonly string TopicName = Environment.GetEnvironmentVariable("KAFKA_TOPIC") ?? "orders";
 
@@ -139,7 +139,23 @@ public class Consumer : BackgroundService
         }
     }
 
-    public static IConsumer<string, byte[]> BuildConsumer(string servers)
+    private static IConsumer<string, byte[]> BuildConsumer(string servers)
+    {
+        return new ConsumerBuilder<string, byte[]>(BuildConfig(
+                servers,
+                Environment.GetEnvironmentVariable("KAFKA_SECURITY_PROTOCOL"),
+                Environment.GetEnvironmentVariable("KAFKA_SASL_MECHANISM"),
+                Environment.GetEnvironmentVariable("KAFKA_SASL_USERNAME"),
+                Environment.GetEnvironmentVariable("KAFKA_SASL_PASSWORD")))
+            .Build();
+    }
+
+    internal static ConsumerConfig BuildConfig(
+        string servers,
+        string? securityProtocol,
+        string? saslMechanism,
+        string? saslUsername,
+        string? saslPassword)
     {
         var conf = new ConsumerConfig
         {
@@ -150,60 +166,65 @@ public class Consumer : BackgroundService
             EnableAutoCommit = true
         };
 
-        // Optional TLS/SASL settings for Kafka clusters that require them. Without them the connection stays plaintext.
-        var securityProtocol = Environment.GetEnvironmentVariable("KAFKA_SECURITY_PROTOCOL");
-        if (!string.IsNullOrEmpty(securityProtocol))
+        if (string.IsNullOrEmpty(securityProtocol))
         {
-            // Validate security protocol
-            var upperProtocol = securityProtocol.ToUpperInvariant();
-            if (upperProtocol != "PLAINTEXT" && upperProtocol != "SSL" && upperProtocol != "SASL_PLAINTEXT" && upperProtocol != "SASL_SSL")
-            {
+            return conf;
+        }
+
+        var protocol = securityProtocol.ToUpperInvariant();
+        switch (protocol)
+        {
+            case "PLAINTEXT":
+            case "SSL":
+                break;
+            case "SASL_PLAINTEXT":
+            case "SASL_SSL":
+                break;
+            default:
                 throw new InvalidOperationException(
                     $"Unsupported KAFKA_SECURITY_PROTOCOL: {securityProtocol}. " +
                     "Supported values: PLAINTEXT, SSL, SASL_PLAINTEXT, SASL_SSL"
                 );
-            }
+        }
 
-            conf.Set("security.protocol", securityProtocol.ToUpperInvariant());
+        conf.Set("security.protocol", protocol);
 
-            if (securityProtocol.StartsWith("SASL_", StringComparison.OrdinalIgnoreCase))
+        if (protocol.StartsWith("SASL_", StringComparison.Ordinal))
+        {
+            var mechanism = string.IsNullOrEmpty(saslMechanism) ? "PLAIN" : saslMechanism.ToUpperInvariant();
+            switch (mechanism)
             {
-                var mechanism = Environment.GetEnvironmentVariable("KAFKA_SASL_MECHANISM") is { Length: > 0 } m ? m : "PLAIN";
-
-                // Validate SASL mechanism
-                var upperMechanism = mechanism.ToUpperInvariant();
-                if (upperMechanism != "PLAIN" && upperMechanism != "SCRAM-SHA-256" && upperMechanism != "SCRAM-SHA-512")
-                {
+                case "PLAIN":
+                case "SCRAM-SHA-256":
+                case "SCRAM-SHA-512":
+                    break;
+                default:
                     throw new InvalidOperationException(
-                        $"Unsupported KAFKA_SASL_MECHANISM: {mechanism}. " +
+                        $"Unsupported KAFKA_SASL_MECHANISM: {saslMechanism}. " +
                         "Supported values: PLAIN, SCRAM-SHA-256, SCRAM-SHA-512"
                     );
-                }
+            }
 
-                conf.Set("sasl.mechanism", mechanism.ToUpperInvariant());
-                conf.SaslUsername = Environment.GetEnvironmentVariable("KAFKA_SASL_USERNAME");
-                conf.SaslPassword = Environment.GetEnvironmentVariable("KAFKA_SASL_PASSWORD");
+            conf.Set("sasl.mechanism", mechanism);
+            conf.SaslUsername = saslUsername;
+            conf.SaslPassword = saslPassword;
 
-                // Ensure credentials are provided when SASL is enabled
-                if (string.IsNullOrEmpty(conf.SaslUsername))
-                {
-                    throw new InvalidOperationException("KAFKA_SASL_USERNAME is required when SASL is enabled");
-                }
-                if (string.IsNullOrEmpty(conf.SaslPassword))
-                {
-                    throw new InvalidOperationException("KAFKA_SASL_PASSWORD is required when SASL is enabled");
-                }
+            if (string.IsNullOrEmpty(conf.SaslUsername))
+            {
+                throw new InvalidOperationException("KAFKA_SASL_USERNAME is required when SASL is enabled");
+            }
+            if (string.IsNullOrEmpty(conf.SaslPassword))
+            {
+                throw new InvalidOperationException("KAFKA_SASL_PASSWORD is required when SASL is enabled");
             }
         }
 
-        return new ConsumerBuilder<string, byte[]>(conf)
-            .Build();
+        return conf;
     }
 
     public override void Dispose()
     {
         _consumer?.Dispose();
         base.Dispose();
-        GC.SuppressFinalize(this);
     }
 }
