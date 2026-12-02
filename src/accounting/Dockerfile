@@ -8,13 +8,22 @@ WORKDIR /src
 COPY ["/src/accounting/", "Accounting/"]
 COPY ["/pb/", "/pb/"]
 RUN dotnet restore "./Accounting/Accounting.csproj" --locked-mode
+RUN dotnet restore "./tests/Accounting.Tests.csproj" --locked-mode
 WORKDIR "/src/Accounting"
 
 RUN dotnet build "./Accounting.csproj" -r linux-$TARGETARCH -c $BUILD_CONFIGURATION --no-restore -o /app/build
 
 # -----------------------------------------------------------------------------
 
+FROM builder AS test
+RUN dotnet test --project ./tests/Accounting.Tests.csproj --no-restore --configuration Release \
+  && touch /tmp/accounting-tests-passed
+
+# -----------------------------------------------------------------------------
+
 FROM builder AS publish
+# BuildKit skips unused stages, so depend on the test marker to require tests before publishing.
+COPY --from=test /tmp/accounting-tests-passed /tmp/accounting-tests-passed
 ARG TARGETARCH
 ARG BUILD_CONFIGURATION=Release
 RUN dotnet publish "./Accounting.csproj" -r linux-$TARGETARCH -c $BUILD_CONFIGURATION --no-restore -o /app/publish /p:UseAppHost=false
