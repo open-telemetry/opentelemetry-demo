@@ -1,7 +1,7 @@
 # Copyright The OpenTelemetry Authors
 # SPDX-License-Identifier: Apache-2.0
 
-file_format: "1.0"
+file_format: "1.2"
 disabled: false
 log_level: info
 logger_provider:
@@ -35,3 +35,12 @@ resource:
       - host:
       - process:
       - service:
+instrumentation/development:
+  java:
+    log4j_appender:
+      mdc_attributes/development:
+        included:
+          - demo.ad.request_type
+          - demo.ad.response_type
+    otel_sdk:
+      internal_telemetry_version: latest
