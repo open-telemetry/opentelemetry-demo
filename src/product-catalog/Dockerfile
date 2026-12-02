@@ -15,6 +15,7 @@ COPY ./src/product-catalog/genproto/oteldemo/ genproto/oteldemo/
 COPY ./src/product-catalog/flags/ flags/
 COPY ./src/product-catalog/main.go main.go
 COPY ./src/product-catalog/opamp.go opamp.go
+COPY ./src/product-catalog/otel.go otel.go
 
 RUN CGO_ENABLED=0 GOOS=linux GO111MODULE=on go build -ldflags "-s -w" -o product-catalog .
 
