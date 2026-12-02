@@ -211,7 +211,10 @@ The `fixtures/vcr_cassettes` directory is used when `USE_VCR=True`. Cassette
  appending `_cassette.yaml`.
 
 This mode is useful for deterministic development and tests that should not
-call the live LLM API.
+call the live LLM API. When `USE_VCR=True` and `API_KEY` is unset, VCR runs in
+replay-only mode (`record_mode="none"`) and `/prompt` returns HTTP 422 for
+unrecorded prompts instead of calling the placeholder model URL. Set `API_KEY`
+or `VCR_RECORD_MODE=new_episodes` to record new interactions.
 
 Both cassettes have been updated with real looping interactions recorded
 with `aiRunawayAgent` enabled, and replay the looping behavior

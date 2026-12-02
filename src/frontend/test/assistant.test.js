@@ -137,6 +137,18 @@ test('treats non-array history as an empty conversation', async () => {
   assert.deepEqual(requests[0].body.history, []);
 });
 
+test('maps agent HTTP 422 replay misses to 422 without returning upstream text', async () => {
+  agentStatus = 422;
+  agentReply = { detail: 'private agent detail' };
+  const response = await invoke();
+  assert.equal(response.statusCode, 422);
+  assert.equal(
+    response.body.error,
+    'No recorded answer matches that question. Try a recorded prompt or configure a live model.'
+  );
+  assert.equal(JSON.stringify(response.body).includes('private agent detail'), false);
+});
+
 test('maps agent HTTP errors to 502 without returning upstream text', async () => {
   agentStatus = 500;
   agentReply = { detail: 'private agent detail' };

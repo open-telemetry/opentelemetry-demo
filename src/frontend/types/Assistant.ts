@@ -11,3 +11,6 @@ export interface IAssistantMessage {
 export interface IAssistantReply {
   reply: string;
 }
+
+export const ASSISTANT_REPLAY_MISS_ERROR =
+  'No recorded answer matches that question. Try a recorded prompt or configure a live model.';

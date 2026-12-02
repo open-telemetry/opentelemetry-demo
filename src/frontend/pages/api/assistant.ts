@@ -3,7 +3,7 @@
 
 import type { NextApiRequest, NextApiResponse } from 'next';
 import InstrumentationMiddleware from '../../utils/telemetry/InstrumentationMiddleware';
-import type { IAssistantMessage } from '../../types/Assistant';
+import { ASSISTANT_REPLAY_MISS_ERROR, type IAssistantMessage } from '../../types/Assistant';
 
 const { ASSISTANT_ENABLED = '', AGENT_ADDR = '' } = process.env;
 
@@ -49,6 +49,9 @@ const handler = async ({ method, body }: NextApiRequest, res: NextApiResponse<TR
     });
 
     if (!response.ok) {
+      if (response.status === 422) {
+        return res.status(422).json({ error: ASSISTANT_REPLAY_MISS_ERROR });
+      }
       return res.status(502).json({ error: 'The assistant is unavailable. Please try again.' });
     }
 

@@ -4,7 +4,7 @@
 import { FormEvent, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { ROOT_CONTEXT, SpanStatusCode, trace } from '@opentelemetry/api';
 import ApiGateway from '../../gateways/Api.gateway';
-import type { IAssistantMessage } from '../../types/Assistant';
+import { ASSISTANT_REPLAY_MISS_ERROR, type IAssistantMessage } from '../../types/Assistant';
 import { CypressFields } from '../../utils/enums/CypressFields';
 import * as S from './AssistantPanel.styled';
 
@@ -55,10 +55,14 @@ const AssistantPanel = () => {
       try {
         const { reply } = await ApiGateway.askAssistant(message, history);
         setMessages([...history, { role: 'user', content: message }, { role: 'assistant', content: reply }]);
-      } catch {
+      } catch (err) {
         span.setStatus({ code: SpanStatusCode.ERROR });
         setInput(message);
-        setError('The assistant could not answer. Please try again.');
+        setError(
+          err instanceof Error && err.message === ASSISTANT_REPLAY_MISS_ERROR
+            ? ASSISTANT_REPLAY_MISS_ERROR
+            : 'The assistant could not answer. Please try again.'
+        );
       } finally {
         span.end();
         submittingRef.current = false;

@@ -34,7 +34,8 @@ The separate Gradio chatbot remains available.
 
 The demo agent uses recorded model responses by default. Try
 `Show all available products in the store.` for a recorded question. Free-form
-questions and follow-ups require a live model if they miss the recordings.
+questions and follow-ups that miss the recordings return HTTP 422 in replay mode
+instead of calling the placeholder model URL, and require a live model to answer.
 
 The panel is off by default. With `make start`, the button is hidden and
 `POST /api/assistant` returns 404. The agentic Compose overlay sets
@@ -44,14 +45,15 @@ frontend to enable it. For example, use `AGENT_ADDR=localhost:8010` for a local 
 
 The route accepts `{ "message": "Show products", "history": [] }` and returns
 `{ "reply": "..." }`. Only user and assistant text entries are forwarded in
-history. Answers are buffered, with a two-minute timeout. Connection failures or
-invalid agent responses return 502, and a timeout returns 504. Failed questions
-stay in the input for retry and are excluded from subsequent history.
+history. Answers are buffered, with a two-minute timeout. Unrecorded replay-mode
+questions return 422, connection failures or invalid agent responses return 502,
+and a timeout returns 504. Failed questions stay in the input for retry and are
+excluded from subsequent history.
 
 Each submitted question starts an `assistant.submit` span on the existing browser
 tracer. The same-origin fetch and server instrumentation provide the frontend
 hops. The panel does not add prompt text, replies or conversation history to span
-attributes. Streaming and changes to MCP trace propagation are separate work.
+attributes. Streaming responses are separate work.
 
 Run the assistant API tests locally with `npm run test:assistant` from
 `src/frontend`. They use Node's test runner and a local HTTP stand-in for the agent.
