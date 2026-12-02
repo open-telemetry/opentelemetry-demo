@@ -545,7 +545,6 @@ services:
       - OTEL_GO_X_OBSERVABILITY=true
       - OTEL_RESOURCE_ATTRIBUTES=${OTEL_RESOURCE_ATTRIBUTES},service.criticality=high
       - OTEL_SERVICE_NAME=product-catalog
-      - OTEL_CONFIG_FILE=/otel-config.yml
       - OTEL_SEMCONV_STABILITY_OPT_IN=database
       - DB_CONNECTION_STRING=postgres://astronomy_user:${POSTGRES_ASTRONOMY_PASSWORD}@${POSTGRES_HOST}/astronomy_db?sslmode=disable
     healthcheck:
@@ -561,8 +560,6 @@ services:
         condition: service_started
       astronomy-db:
         condition: service_healthy
-    volumes:
-      - ./otel-config.yml:/otel-config.yml
     read_only: true
     tmpfs:
       - /tmp
