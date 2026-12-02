@@ -8,21 +8,21 @@ logger_provider:
   processors:
     - batch:
         exporter:
-          otlp_grpc:
-            endpoint: ${OTEL_EXPORTER_OTLP_ENDPOINT}
+          otlp_http:
+            endpoint: ${OTEL_EXPORTER_OTLP_ENDPOINT}/v1/logs
 meter_provider:
   readers:
     - periodic:
         exporter:
-          otlp_grpc:
-            endpoint: ${OTEL_EXPORTER_OTLP_ENDPOINT}
+          otlp_http:
+            endpoint: ${OTEL_EXPORTER_OTLP_ENDPOINT}/v1/metrics
             temporality_preference: ${OTEL_EXPORTER_OTLP_METRICS_TEMPORALITY_PREFERENCE:-cumulative}
 tracer_provider:
   processors:
     - batch:
         exporter:
-          otlp_grpc:
-            endpoint: ${OTEL_EXPORTER_OTLP_ENDPOINT}
+          otlp_http:
+            endpoint: ${OTEL_EXPORTER_OTLP_ENDPOINT}/v1/traces
 propagator:
   composite:
     - tracecontext:
