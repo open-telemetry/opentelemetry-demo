@@ -27,11 +27,8 @@ import (
 	"go.opentelemetry.io/contrib/instrumentation/google.golang.org/grpc/otelgrpc"
 	"go.opentelemetry.io/contrib/instrumentation/google.golang.org/grpc/otelgrpc/filters"
 	"go.opentelemetry.io/contrib/instrumentation/runtime"
-	"go.opentelemetry.io/contrib/otelconf"
-	"go.opentelemetry.io/otel"
 	"go.opentelemetry.io/otel/attribute"
 	otelcodes "go.opentelemetry.io/otel/codes"
-	"go.opentelemetry.io/otel/log/global"
 	"go.opentelemetry.io/otel/metric"
 	semconv "go.opentelemetry.io/otel/semconv/v1.38.0"
 	"go.opentelemetry.io/otel/trace"
@@ -109,24 +106,17 @@ func main() {
 		logger.Error(fmt.Sprintf("Failed to prepare OpAMP identity: %v", err))
 	}
 
-	// Initialize OpenTelemetry SDK with otelconf
-	sdk, err := otelconf.NewSDK(otelconf.WithContext(ctx))
+	shutdownOTel, err := initOpenTelemetry(ctx)
 	if err != nil {
 		logger.Error(fmt.Sprintf("Failed to initialize OpenTelemetry SDK: %v", err))
 		os.Exit(1)
 	}
 	defer func() {
-		if err := sdk.Shutdown(ctx); err != nil {
+		if err := shutdownOTel(ctx); err != nil {
 			logger.Error(fmt.Sprintf("Error shutting down OpenTelemetry SDK: %v", err))
 		}
 		logger.Info("Shutdown OpenTelemetry SDK")
 	}()
-
-	// Set global providers and propagator
-	otel.SetTracerProvider(sdk.TracerProvider())
-	otel.SetMeterProvider(sdk.MeterProvider())
-	global.SetLoggerProvider(sdk.LoggerProvider())
-	otel.SetTextMapPropagator(sdk.Propagator())
 
 	// Initialize database connection
 	if err := initDatabase(); err != nil {
