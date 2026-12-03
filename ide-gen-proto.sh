@@ -58,7 +58,6 @@ gen_proto_ts() {
   cd "$base_dir" || return
 }
 
-gen_proto_dotnet accounting
 # gen_proto_java ad
 gen_proto_dotnet cart
 gen_proto_go checkout
