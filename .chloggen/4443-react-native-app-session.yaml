@@ -1,0 +1,11 @@
+change_type: breaking
+component: react-native-app
+note: Align `session.id` and `enduser.id` with the frontend browser SDK
+issues: [4443]
+subtext: |-
+  `session.id` is now a telemetry session persisted in AsyncStorage and rotated
+  after 30 minutes of inactivity or 4 hours, matching the frontend. The user id
+  moves to `enduser.id`. Both are set on the app spans and propagated to the
+  backend through baggage. The baggage is now set right before `fetch`, as the
+  stack context manager dropped it across the `await` in `request`, so it never
+  reached the frontend server spans.

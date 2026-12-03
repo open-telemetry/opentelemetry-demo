@@ -31,6 +31,9 @@ import {
 } from "react-native-device-info";
 import { Platform } from "react-native";
 import { SessionIdProcessor } from "@/utils/SessionIdProcessor";
+import { EnduserIdProcessor } from "@/utils/EnduserIdProcessor";
+import { sessionManager } from "@/utils/TelemetrySession";
+import SessionGateway from "@/gateways/Session.gateway";
 import getFrontendProxyURL from "@/utils/Settings";
 
 // React Native 0.83's Performance API only supports the "mark" and "measure"
@@ -50,7 +53,7 @@ if (originalGetEntriesByType) {
   };
 }
 
-export const setupTracerProvider = (proxyURL: string) => {
+export const setupTracerProvider = (proxyURL: string, userId: string) => {
   // TODO Should add a resource detector for React Native that provides this automatically
   const resource = resourceFromAttributes({
     [ATTR_SERVICE_NAME]: "react-native-app",
@@ -73,12 +76,17 @@ export const setupTracerProvider = (proxyURL: string) => {
       // TODO introduce a React Native session processor package that could be used here, taking into account mobile
       // specific considerations for the session such as putting the app into the background
       new SessionIdProcessor(),
+      new EnduserIdProcessor(userId),
     ],
   });
 }
 
 const Tracer = async () => {
-  const proxyURL = await getFrontendProxyURL();
+  const [proxyURL, { userId }] = await Promise.all([
+    getFrontendProxyURL(),
+    SessionGateway.getSession(),
+    sessionManager.start(),
+  ]);
 
   context.setGlobalContextManager(new StackContextManager().enable());
   propagation.setGlobalPropagator(new CompositePropagator({
@@ -87,7 +95,7 @@ const Tracer = async () => {
       new W3CTraceContextPropagator(),
     ],
   }));
-  trace.setGlobalTracerProvider(setupTracerProvider(proxyURL));
+  trace.setGlobalTracerProvider(setupTracerProvider(proxyURL, userId));
 
   registerInstrumentations({
     instrumentations: [
