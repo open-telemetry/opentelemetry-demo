@@ -73,8 +73,7 @@ export const setupTracerProvider = (proxyURL: string, userId: string) => {
           scheduledDelayMillis: 500,
         },
       ),
-      // TODO introduce a React Native session processor package that could be used here, taking into account mobile
-      // specific considerations for the session such as putting the app into the background
+      // TODO replace with a React Native session processor package once OpenTelemetry provides one
       new SessionIdProcessor(),
       new EnduserIdProcessor(userId),
     ],
