@@ -1,0 +1,9 @@
+change_type: enhancement
+component: react-native-app
+note: Detect the app resource with a local React Native resource detector
+issues: [4444]
+subtext: |-
+  `reactNativeDetector` builds the resource from `react-native-device-info`
+  and adds `device.manufacturer`, `device.model.identifier`,
+  `device.model.name`, `os.type` and `os.build_id`. `os.name` now reports the
+  system name, such as `iOS`, instead of `Platform.OS`.

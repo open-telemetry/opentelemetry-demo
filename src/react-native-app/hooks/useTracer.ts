@@ -14,22 +14,15 @@ import {
 import { XMLHttpRequestInstrumentation } from "@opentelemetry/instrumentation-xml-http-request";
 import { FetchInstrumentation } from "@opentelemetry/instrumentation-fetch";
 import { registerInstrumentations } from "@opentelemetry/instrumentation";
-import { resourceFromAttributes } from "@opentelemetry/resources";
+import { detectResources, resourceFromAttributes } from "@opentelemetry/resources";
 import {
-  ATTR_DEVICE_ID,
-  ATTR_OS_NAME,
-  ATTR_OS_VERSION,
   ATTR_SERVICE_NAME,
   ATTR_SERVICE_VERSION,
 } from "@opentelemetry/semantic-conventions/incubating";
 import { OTLPTraceExporter } from "@opentelemetry/exporter-trace-otlp-http";
 import { useEffect, useState } from "react";
-import {
-  getSystemVersion,
-  getUniqueIdSync,
-  getVersion,
-} from "react-native-device-info";
-import { Platform } from "react-native";
+import { getVersion } from "react-native-device-info";
+import { reactNativeDetector } from "@/utils/ReactNativeResourceDetector";
 import { SessionIdProcessor } from "@/utils/SessionIdProcessor";
 import { EnduserIdProcessor } from "@/utils/EnduserIdProcessor";
 import { sessionManager } from "@/utils/TelemetrySession";
@@ -54,14 +47,13 @@ if (originalGetEntriesByType) {
 }
 
 export const setupTracerProvider = (proxyURL: string, userId: string) => {
-  // TODO Should add a resource detector for React Native that provides this automatically
-  const resource = resourceFromAttributes({
-    [ATTR_SERVICE_NAME]: "react-native-app",
-    [ATTR_OS_NAME]: Platform.OS,
-    [ATTR_OS_VERSION]: getSystemVersion(),
-    [ATTR_SERVICE_VERSION]: getVersion(),
-    [ATTR_DEVICE_ID]: getUniqueIdSync(),
-  });
+  // TODO replace with a React Native resource detector package once OpenTelemetry provides one
+  const resource = detectResources({ detectors: [reactNativeDetector] }).merge(
+    resourceFromAttributes({
+      [ATTR_SERVICE_NAME]: "react-native-app",
+      [ATTR_SERVICE_VERSION]: getVersion(),
+    }),
+  );
 
   return new TracerProvider({
     resource,
