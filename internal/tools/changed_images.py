@@ -172,8 +172,11 @@ def main():
     parser = argparse.ArgumentParser()
     base = parser.add_mutually_exclusive_group(required=True)
     base.add_argument('--base', help='commit to compare HEAD against')
-    base.add_argument('--registry', action='store_true',
-                      help='compare each image against the commit its registry image was built from')
+    base.add_argument(
+        '--registry',
+        action='store_true',
+        help='compare each image against the commit its registry image was built from',
+    )
     parser.add_argument('head')
     parser.add_argument('-f', dest='compose_files', action='append', required=True)
     args = parser.parse_args()
