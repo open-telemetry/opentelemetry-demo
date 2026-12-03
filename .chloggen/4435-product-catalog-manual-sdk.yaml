@@ -1,0 +1,5 @@
+change_type: enhancement
+component: product-catalog
+note: "Configure the OpenTelemetry SDK manually instead of using declarative configuration"
+issues: [4435]
+subtext:

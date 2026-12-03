@@ -1,28 +1,29 @@
 # Copyright The OpenTelemetry Authors
 # SPDX-License-Identifier: Apache-2.0
 
-file_format: "1.0"
+file_format: "1.2"
 disabled: false
 log_level: info
 logger_provider:
   processors:
     - batch:
         exporter:
-          otlp_grpc:
-            endpoint: ${OTEL_EXPORTER_OTLP_ENDPOINT}
+          otlp_http:
+            endpoint: ${OTEL_EXPORTER_OTLP_ENDPOINT}/v1/logs
 meter_provider:
   readers:
     - periodic:
         exporter:
-          otlp_grpc:
-            endpoint: ${OTEL_EXPORTER_OTLP_ENDPOINT}
+          otlp_http:
+            endpoint: ${OTEL_EXPORTER_OTLP_ENDPOINT}/v1/metrics
             temporality_preference: ${OTEL_EXPORTER_OTLP_METRICS_TEMPORALITY_PREFERENCE:-cumulative}
+            default_histogram_aggregation: ${OTEL_EXPORTER_OTLP_METRICS_DEFAULT_HISTOGRAM_AGGREGATION:-explicit_bucket_histogram}
 tracer_provider:
   processors:
     - batch:
         exporter:
-          otlp_grpc:
-            endpoint: ${OTEL_EXPORTER_OTLP_ENDPOINT}
+          otlp_http:
+            endpoint: ${OTEL_EXPORTER_OTLP_ENDPOINT}/v1/traces
 propagator:
   composite:
     - tracecontext:
@@ -35,3 +36,12 @@ resource:
       - host:
       - process:
       - service:
+instrumentation/development:
+  java:
+    log4j_appender:
+      mdc_attributes/development:
+        included:
+          - demo.ad.request_type
+          - demo.ad.response_type
+    otel_sdk:
+      internal_telemetry_version: latest

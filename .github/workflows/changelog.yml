@@ -1,0 +1,26 @@
+# Copyright The OpenTelemetry Authors
+# SPDX-License-Identifier: Apache-2.0
+name: Changelog
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, labeled, unlabeled]
+    branches: [main]
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  changelog:
+    permissions:
+      contents: read  # for actions/checkout
+      pull-requests: read  # for dorny/paths-filter to list changed files
+    uses: open-telemetry/shared-workflows/.github/workflows/chloggen.yml@38321f3f264e820a68c4d8dc4bb207638626bc54  # v0.27.0
+    with:
+      go-version: '1.27.4'
+      # Only maintainers and approvers can add labels, so a title marker would
+      # let any author opt out.
+      skip-title-marker: ''

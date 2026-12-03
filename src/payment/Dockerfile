@@ -2,11 +2,7 @@
 # SPDX-License-Identifier: Apache-2.0
 
 
-FROM ghcr.io/open-telemetry/opentelemetry-operator/autoinstrumentation-nodejs:0.78.0@sha256:bec336cd9581df9be51b4dfb8fb19e76723c275b8f824b60d7a18c7ae5943942 AS otelagent
-
-# -----------------------------------------------------------------------------
-
-FROM docker.io/library/node:26.4.0-slim@sha256:a1d9d671994fc2d26e297ac56b4b1522a8bc7fa71c43b14cd1b1fe6c5116f7dc AS builder
+FROM docker.io/library/node:26.13.1-slim@sha256:abe7e5a82b61a8ef67b315b85497c9e65173387ccf2f4a029248184b8e020be5 AS builder
 
 WORKDIR /usr/src/app/
 
@@ -17,16 +13,11 @@ RUN npm ci --omit=dev
 
 # -----------------------------------------------------------------------------
 
-FROM gcr.io/distroless/nodejs22-debian12:nonroot@sha256:13593b7570658e8477de39e2f4a1dd25db2f836d68a0ba771251572d23bb4f8e
+FROM gcr.io/distroless/nodejs24-debian13:nonroot@sha256:675c532423b908f9e56f9d60a4e62309b63cd2a3175acb90a46b96f7ee68e121
 
 WORKDIR /usr/src/app/
 
 COPY --from=builder /usr/src/app/node_modules/ node_modules/
-
-# Path and NODE_OPTIONS value match what the OpenTelemetry Operator injects, so a
-# statically built image and an operator-injected pod behave identically. Changing
-# either breaks that equivalence.
-COPY --from=otelagent /autoinstrumentation /otel-auto-instrumentation-nodejs
 
 COPY ./pb/demo.proto demo.proto
 
@@ -36,7 +27,5 @@ COPY ./src/payment/logger.js logger.js
 
 ARG PAYMENT_PORT=50051
 EXPOSE ${PAYMENT_PORT}
-
-ENV NODE_OPTIONS="--require /otel-auto-instrumentation-nodejs/autoinstrumentation.js"
 
 CMD ["index.js"]
