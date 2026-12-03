@@ -8,7 +8,7 @@ WORKDIR /src
 COPY ["/src/accounting/", "Accounting/"]
 COPY ["/pb/", "/pb/"]
 RUN dotnet restore "./Accounting/Accounting.csproj" --locked-mode
-RUN dotnet restore "./tests/Accounting.Tests.csproj" --locked-mode
+RUN dotnet restore "./Accounting/tests/Accounting.Tests.csproj" --locked-mode
 WORKDIR "/src/Accounting"
 
 RUN dotnet build "./Accounting.csproj" -r linux-$TARGETARCH -c $BUILD_CONFIGURATION --no-restore -o /app/build
