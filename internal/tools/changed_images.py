@@ -2,15 +2,20 @@
 # Copyright The OpenTelemetry Authors
 # SPDX-License-Identifier: Apache-2.0
 
-# Prints the compose services whose images are affected by the changes between
-# two commits, so CI can rebuild only those and pull the rest from the registry.
-# A service is affected when a changed file is its Dockerfile or something the
-# Dockerfile copies in, or when its compose build config (args, dockerfile,
-# target, ...) differs between the two commits.
+# Prints the compose services whose images would differ between two commits, so
+# CI can rebuild only those and pull the rest from the registry. A service is
+# affected when a changed file is its Dockerfile or something the Dockerfile
+# copies in, or when its compose build config (args, dockerfile, target, ...)
+# differs between the two commits.
 #
-# Usage: changed_images.py BASE HEAD -f compose.yaml [-f compose.full.yaml ...]
+# With --registry, each service is compared against the commit its image in
+# the registry was built from, read from the image's build provenance. Services
+# whose image or provenance can't be read are always reported.
+#
+# Usage: changed_images.py (--base BASE | --registry) HEAD -f compose.yaml [-f ...]
 
 import argparse
+import functools
 import json
 import os
 import re
@@ -18,19 +23,29 @@ import shlex
 import subprocess
 import sys
 import tempfile
+import urllib.error
+import urllib.parse
+import urllib.request
+from concurrent.futures import ThreadPoolExecutor
 
 # Matches a COPY or ADD instruction and captures everything after the keyword.
 COPY_RE = re.compile(r'^\s*(?:COPY|ADD)\s+(.*)$', re.IGNORECASE)
 # Splits leading --flag or --flag=value options from the rest of the arguments.
 FLAGS_RE = re.compile(r'^((?:--\S+\s+)*)(.*)$')
+# Captures the key="value" pairs of a WWW-Authenticate challenge.
+CHALLENGE_RE = re.compile(r'(\w+)="([^"]*)"')
 GLOBAL_PATHS = ['.dockerignore']
+INDEX_TYPES = ', '.join([
+    'application/vnd.oci.image.index.v1+json',
+    'application/vnd.docker.distribution.manifest.list.v2+json',
+])
 
 
 def run(args, cwd=None):
     return subprocess.run(args, cwd=cwd, check=True, capture_output=True, text=True).stdout
 
 
-def build_configs(compose_files, cwd):
+def compose_services(compose_files, cwd):
     open(os.path.join(cwd, '.env.override'), 'a').close()
     cmd = shlex.split(os.environ.get('DOCKER_COMPOSE_CMD', 'docker compose'))
     cmd += ['--env-file', '.env', '--env-file', '.env.override']
@@ -38,13 +53,12 @@ def build_configs(compose_files, cwd):
         cmd += ['-f', f]
     cmd += ['config', '--no-path-resolution', '--format', 'json']
     services = json.loads(run(cmd, cwd=cwd))['services']
-    configs = {}
+    built = {}
     for name, service in services.items():
-        build = service.get('build')
-        if build:
-            build.pop('cache_from', None)
-            configs[name] = build
-    return configs
+        if service.get('build'):
+            service['build'].pop('cache_from', None)
+            built[name] = service
+    return built
 
 
 def normalize(path):
@@ -71,41 +85,127 @@ def dockerfile_inputs(dockerfile):
     return inputs
 
 
+def registry_get(url, token, accept=None):
+    request = urllib.request.Request(url)
+    if token:
+        request.add_header('Authorization', f'Bearer {token}')
+    if accept:
+        request.add_header('Accept', accept)
+    with urllib.request.urlopen(request, timeout=30) as response:
+        return json.load(response)
+
+
+@functools.cache
+def registry_token(host, repo):
+    try:
+        urllib.request.urlopen(f'https://{host}/v2/{repo}/tags/list', timeout=30)
+        return ''
+    except urllib.error.HTTPError as e:
+        if e.code != 401:
+            raise
+        challenge = dict(CHALLENGE_RE.findall(e.headers.get('WWW-Authenticate', '')))
+    query = urllib.parse.urlencode({
+        'service': challenge.get('service', host),
+        'scope': f'repository:{repo}:pull',
+    })
+    with urllib.request.urlopen(f"{challenge['realm']}?{query}", timeout=30) as response:
+        return json.load(response)['token']
+
+
+def image_revision(image):
+    name, _, tag = image.rpartition(':')
+    host, _, repo = name.partition('/')
+    token = registry_token(host, repo)
+    url = f'https://{host}/v2/{repo}'
+    index = registry_get(f'{url}/manifests/{tag}', token, INDEX_TYPES)
+    for manifest in index.get('manifests', []):
+        annotations = manifest.get('annotations') or {}
+        if annotations.get('vnd.docker.reference.type') != 'attestation-manifest':
+            continue
+        attestation = registry_get(
+            f"{url}/manifests/{manifest['digest']}", token, manifest['mediaType'])
+        for layer in attestation['layers']:
+            predicate_type = (layer.get('annotations') or {}).get('in-toto.io/predicate-type', '')
+            if 'slsa.dev/provenance' not in predicate_type:
+                continue
+            predicate = registry_get(f"{url}/blobs/{layer['digest']}", token)['predicate']
+            if predicate_type.endswith('/v1'):
+                metadata = predicate['runDetails']['metadata']['buildkit_metadata']
+            else:
+                metadata = predicate['metadata']['https://mobyproject.org/buildkit@v1#metadata']
+            return metadata['vcs']['revision']
+    raise LookupError('no provenance attestation found')
+
+
+def registry_revisions(services):
+    def revision(name):
+        try:
+            return image_revision(services[name]['image'])
+        except Exception as e:
+            print(f'{name}: could not read registry image revision: {e}', file=sys.stderr)
+            return None
+
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        return dict(zip(services, pool.map(revision, services)))
+
+
+def compare(base, head, compose_files):
+    try:
+        run(['git', 'cat-file', '-e', f'{base}^{{commit}}'])
+    except subprocess.CalledProcessError:
+        run(['git', 'fetch', '--quiet', 'origin', base])
+    changed = run(['git', 'diff', '--name-only', base, head]).split()
+    with tempfile.TemporaryDirectory() as tmp:
+        base_dir = os.path.join(tmp, 'base')
+        run(['git', 'worktree', 'add', '--detach', base_dir, base])
+        try:
+            base_services = compose_services(compose_files, base_dir)
+        except subprocess.CalledProcessError as e:
+            print(f'Could not read compose config at {base}: {e.stderr}', file=sys.stderr)
+            base_services = {}
+        finally:
+            run(['git', 'worktree', 'remove', '--force', base_dir])
+    return changed, base_services
+
+
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument('base')
+    base = parser.add_mutually_exclusive_group(required=True)
+    base.add_argument('--base', help='commit to compare HEAD against')
+    base.add_argument('--registry', action='store_true',
+                      help='compare each image against the commit its registry image was built from')
     parser.add_argument('head')
     parser.add_argument('-f', dest='compose_files', action='append', required=True)
     args = parser.parse_args()
 
-    merge_base = run(['git', 'merge-base', args.base, args.head]).strip()
-    changed = run(['git', 'diff', '--name-only', merge_base, args.head]).split()
+    head_services = compose_services(args.compose_files, os.getcwd())
+    if args.registry:
+        revisions = registry_revisions(head_services)
+    else:
+        revisions = dict.fromkeys(head_services, args.base)
 
-    head_configs = build_configs(args.compose_files, os.getcwd())
-    with tempfile.TemporaryDirectory() as tmp:
-        base_dir = os.path.join(tmp, 'base')
-        run(['git', 'worktree', 'add', '--detach', base_dir, merge_base])
+    affected = {name for name, revision in revisions.items() if revision is None}
+    for revision in sorted(set(revisions.values()) - {None}):
+        names = sorted(name for name in head_services if revisions[name] == revision)
+        print(f'Comparing {args.head} against {revision} for: {" ".join(names)}', file=sys.stderr)
         try:
-            base_configs = build_configs(args.compose_files, base_dir)
+            changed, base_services = compare(revision, args.head, args.compose_files)
         except subprocess.CalledProcessError as e:
-            print(f'Could not read base compose config, rebuilding all: {e.stderr}', file=sys.stderr)
-            base_configs = {}
-        finally:
-            run(['git', 'worktree', 'remove', '--force', base_dir])
+            print(f'Could not compare against {revision}: {e.stderr}', file=sys.stderr)
+            affected.update(names)
+            continue
+        global_change = any(path in GLOBAL_PATHS for path in changed)
+        for name in names:
+            build = head_services[name]['build']
+            inputs = dockerfile_inputs(os.path.join(build.get('context', '.'), build['dockerfile']))
+            if (
+                global_change
+                or base_services.get(name, {}).get('build') != build
+                or any(path.startswith(prefix) for path in changed for prefix in inputs)
+            ):
+                affected.add(name)
 
-    global_change = any(path in GLOBAL_PATHS for path in changed)
-    affected = []
-    for name, build in sorted(head_configs.items()):
-        dockerfile = os.path.join(build.get('context', '.'), build['dockerfile'])
-        inputs = dockerfile_inputs(dockerfile)
-        if (
-            global_change
-            or base_configs.get(name) != build
-            or any(path.startswith(prefix) for path in changed for prefix in inputs)
-        ):
-            affected.append(name)
-
-    print(' '.join(affected))
+    print(' '.join(sorted(affected)))
 
 
 if __name__ == '__main__':

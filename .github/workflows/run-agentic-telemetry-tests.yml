@@ -115,8 +115,9 @@ jobs:
 
           echo "should_run=false" >> "$GITHUB_OUTPUT"
 
-  # Build only the images affected by the PR's changes; the test job pulls the
-  # rest from the registry. Pushes to main and manual runs build everything.
+  # Build only the images whose registry `latest-*` copy differs from what the
+  # PR head would build; the test job pulls the rest from the registry. Pushes
+  # to main and manual runs build everything.
   build-images:
     name: "Build demo images"
     needs: gate
@@ -142,12 +143,10 @@ jobs:
         id: changes
         env:
           EVENT_NAME: ${{ github.event_name }}
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
           if [[ "$EVENT_NAME" == "pull_request" || "$EVENT_NAME" == "pull_request_review" ]]; then
-            git fetch --quiet origin "$BASE_SHA"
-            SERVICES=$(python3 ./internal/tools/changed_images.py "$BASE_SHA" "$HEAD_SHA" $COMPOSE_FILES)
+            SERVICES=$(python3 ./internal/tools/changed_images.py --registry "$HEAD_SHA" $COMPOSE_FILES)
           else
             SERVICES=all
           fi

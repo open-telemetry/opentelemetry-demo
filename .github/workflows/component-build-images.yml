@@ -115,7 +115,11 @@ jobs:
             build_all "No usable base SHA available, building all images."
           fi
 
-          SERVICES=$(python3 ./internal/tools/changed_images.py "$BASE_SHA" "$HEAD_SHA" \
+          if ! MERGE_BASE=$(git merge-base "$BASE_SHA" "$HEAD_SHA"); then
+            build_all "No common ancestor with ${BASE_SHA}, building all images."
+          fi
+
+          SERVICES=$(python3 ./internal/tools/changed_images.py --base "$MERGE_BASE" "$HEAD_SHA" \
             -f compose.yaml -f compose.full.yaml -f compose.observability.yaml \
             -f compose.extras.yaml -f compose.agent.yaml -f compose.tests.yaml)
           echo "Images to build: ${SERVICES:-none}"
