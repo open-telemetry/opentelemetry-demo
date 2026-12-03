@@ -146,7 +146,8 @@ internal class Consumer : BackgroundService
             Environment.GetEnvironmentVariable("KAFKA_SECURITY_PROTOCOL"),
             Environment.GetEnvironmentVariable("KAFKA_SASL_MECHANISM"),
             Environment.GetEnvironmentVariable("KAFKA_SASL_USERNAME"),
-            Environment.GetEnvironmentVariable("KAFKA_SASL_PASSWORD"));
+            Environment.GetEnvironmentVariable("KAFKA_SASL_PASSWORD"),
+            Environment.GetEnvironmentVariable("KAFKA_SSL_CA_LOCATION"));
 
         return new ConsumerBuilder<string, byte[]>(config).Build();
     }
@@ -156,7 +157,8 @@ internal class Consumer : BackgroundService
         string? securityProtocol,
         string? saslMechanism,
         string? saslUsername,
-        string? saslPassword)
+        string? saslPassword,
+        string? sslCaLocation = null)
     {
         var conf = new ConsumerConfig
         {
@@ -167,8 +169,19 @@ internal class Consumer : BackgroundService
             EnableAutoCommit = true
         };
 
+        var saslConfigured = !string.IsNullOrEmpty(saslMechanism)
+            || !string.IsNullOrEmpty(saslUsername)
+            || !string.IsNullOrEmpty(saslPassword);
+
         if (string.IsNullOrEmpty(securityProtocol))
         {
+            if (saslConfigured)
+            {
+                throw new InvalidOperationException(
+                    "KAFKA_SASL_MECHANISM, KAFKA_SASL_USERNAME and KAFKA_SASL_PASSWORD require " +
+                    "KAFKA_SECURITY_PROTOCOL to be set to SASL_PLAINTEXT or SASL_SSL"
+                );
+            }
             return conf;
         }
 
@@ -185,6 +198,14 @@ internal class Consumer : BackgroundService
                     $"Unsupported KAFKA_SECURITY_PROTOCOL: {securityProtocol}. " +
                     "Supported values: PLAINTEXT, SSL, SASL_PLAINTEXT, SASL_SSL"
                 );
+        }
+
+        if (!protocol.StartsWith("SASL_", StringComparison.Ordinal) && saslConfigured)
+        {
+            throw new InvalidOperationException(
+                $"KAFKA_SECURITY_PROTOCOL={securityProtocol} does not support SASL settings; " +
+                "use SASL_PLAINTEXT or SASL_SSL"
+            );
         }
 
         conf.Set("security.protocol", protocol);
@@ -217,6 +238,11 @@ internal class Consumer : BackgroundService
             {
                 throw new InvalidOperationException("KAFKA_SASL_PASSWORD is required when SASL is enabled");
             }
+        }
+
+        if (!string.IsNullOrEmpty(sslCaLocation))
+        {
+            conf.SslCaLocation = sslCaLocation;
         }
 
         return conf;
