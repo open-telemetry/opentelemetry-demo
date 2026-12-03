@@ -1,0 +1,21 @@
+# Use this changelog template to create an entry for release notes.
+
+# One of 'breaking', 'deprecation', 'new_component', 'enhancement', 'bug_fix'
+change_type: enhancement
+
+# The name of the component, or a single word describing the area of concern, (e.g. frontend, checkout, collector, load-generator)
+component: flagd
+
+# A brief description of the change. Surround your text with quotes ("") if it needs to start with a backtick (`).
+note: Make the flagd protocol configurable via `FLAGD_PROTOCOL=grpc|ofrep` in checkout, product-catalog and agent
+
+# One or more tracking issues or pull requests related to the change. You can use the PR number here if no issue exists.
+issues: [4287]
+
+# (Optional) One or more lines of additional information to render under the primary note.
+subtext: |-
+  Services that support the OpenFeature Remote Evaluation Protocol (OFREP)
+  can now connect to flagd's OFREP endpoint on `FLAGD_OFREP_PORT` (default 8016)
+  by setting `FLAGD_PROTOCOL=ofrep`. The default remains `grpc` on `FLAGD_PORT`
+  (default 8013). Services without an OFREP provider keep their existing gRPC
+  behavior.

@@ -28,6 +28,7 @@ import (
 	"github.com/google/uuid"
 	otelhooks "github.com/open-feature/go-sdk-contrib/hooks/open-telemetry/pkg"
 	flagd "github.com/open-feature/go-sdk-contrib/providers/flagd/pkg"
+	"github.com/open-feature/go-sdk-contrib/providers/ofrep"
 	"github.com/open-feature/go-sdk/openfeature"
 
 	"go.opentelemetry.io/contrib/bridges/otelslog"
@@ -196,9 +197,9 @@ func main() {
 		logger.Error((err.Error()))
 	}
 
-	provider, err := flagd.NewProvider()
+	provider, err := newFeatureFlagProvider()
 	if err != nil {
-		logger.Error("Error creating flagd provider", slog.Any("error", err))
+		logger.Error("Error creating feature flag provider", slog.Any("error", err))
 	}
 
 	err = openfeature.SetProvider(provider)
@@ -815,4 +816,26 @@ func createProducerSpan(ctx context.Context, msg *sarama.ProducerMessage) trace.
 	}
 
 	return span
+}
+
+// newFeatureFlagProvider selects the OpenFeature provider based on FLAGD_PROTOCOL.
+// Supported values are "grpc" (default) and "ofrep".
+func newFeatureFlagProvider() (openfeature.FeatureProvider, error) {
+	protocol := os.Getenv("FLAGD_PROTOCOL")
+	switch protocol {
+	case "", "grpc":
+		return flagd.NewProvider()
+	case "ofrep":
+		host := os.Getenv("FLAGD_HOST")
+		if host == "" {
+			host = "localhost"
+		}
+		port := os.Getenv("FLAGD_OFREP_PORT")
+		if port == "" {
+			port = "8016"
+		}
+		return ofrep.NewProvider(fmt.Sprintf("http://%s:%s", host, port)), nil
+	default:
+		return nil, fmt.Errorf("unsupported FLAGD_PROTOCOL %q: expected \"grpc\" or \"ofrep\"", protocol)
+	}
 }

@@ -144,3 +144,36 @@ func TestMustCreateKafkaProducerPanicsOnInvalidSecurityConfig(t *testing.T) {
 
 	mustCreateKafkaProducer([]string{"localhost:9092"}, slog.New(slog.NewTextHandler(io.Discard, nil)))
 }
+
+func TestNewFeatureFlagProvider(t *testing.T) {
+	tests := []struct {
+		name      string
+		protocol  string
+		wantError bool
+	}{
+		{name: "default is grpc", protocol: "", wantError: false},
+		{name: "explicit grpc", protocol: "grpc", wantError: false},
+		{name: "ofrep", protocol: "ofrep", wantError: false},
+		{name: "invalid", protocol: "bogus", wantError: true},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Setenv("FLAGD_PROTOCOL", tt.protocol)
+			t.Setenv("FLAGD_HOST", "flagd")
+			t.Setenv("FLAGD_OFREP_PORT", "8016")
+			provider, err := newFeatureFlagProvider()
+			if tt.wantError {
+				if err == nil {
+					t.Fatal("expected error for invalid FLAGD_PROTOCOL")
+				}
+				return
+			}
+			if err != nil {
+				t.Fatalf("unexpected error: %v", err)
+			}
+			if provider == nil {
+				t.Fatal("expected a provider")
+			}
+		})
+	}
+}
