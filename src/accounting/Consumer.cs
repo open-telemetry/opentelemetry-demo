@@ -148,7 +148,7 @@ internal class Consumer : BackgroundService
             Environment.GetEnvironmentVariable("KAFKA_SASL_USERNAME"),
             Environment.GetEnvironmentVariable("KAFKA_SASL_PASSWORD"));
 
-        return new ConsumerBuilder<string, byte[]>(config ).Build();
+        return new ConsumerBuilder<string, byte[]>(config).Build();
     }
 
     internal static ConsumerConfig BuildConfig(
