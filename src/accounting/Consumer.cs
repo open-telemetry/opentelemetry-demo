@@ -141,14 +141,14 @@ internal class Consumer : BackgroundService
 
     private static IConsumer<string, byte[]> BuildConsumer(string servers)
     {
-        var conf = BuildConfig(
+        var config = BuildConfig(
             servers,
             Environment.GetEnvironmentVariable("KAFKA_SECURITY_PROTOCOL"),
             Environment.GetEnvironmentVariable("KAFKA_SASL_MECHANISM"),
             Environment.GetEnvironmentVariable("KAFKA_SASL_USERNAME"),
             Environment.GetEnvironmentVariable("KAFKA_SASL_PASSWORD"));
 
-        return new ConsumerBuilder<string, byte[]>(conf).Build();
+        return new ConsumerBuilder<string, byte[]>(config ).Build();
     }
 
     internal static ConsumerConfig BuildConfig(
