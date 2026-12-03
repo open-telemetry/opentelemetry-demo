@@ -29,7 +29,7 @@ FROM builder AS publish
 COPY --from=test /tmp/accounting-tests-passed /tmp/accounting-tests-passed
 ARG TARGETARCH
 ARG BUILD_CONFIGURATION=Release
-RUN dotnet publish "./Accounting.csproj" -r linux-$TARGETARCH -c $BUILD_CONFIGURATION --no-restore -o /app/publish /p:UseAppHost=false
+RUN dotnet publish "./Accounting/Accounting.csproj" -r linux-$TARGETARCH -c $BUILD_CONFIGURATION --no-restore -o /app/publish /p:UseAppHost=false
 
 # -----------------------------------------------------------------------------
 
