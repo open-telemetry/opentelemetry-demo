@@ -35,6 +35,7 @@ import (
 
 	otelhooks "github.com/open-feature/go-sdk-contrib/hooks/open-telemetry/pkg"
 	flagd "github.com/open-feature/go-sdk-contrib/providers/flagd/pkg"
+	"github.com/open-feature/go-sdk-contrib/providers/ofrep"
 	"github.com/open-feature/go-sdk/openfeature"
 	pb "github.com/opentelemetry/opentelemetry-demo/src/product-catalog/genproto/oteldemo"
 	"google.golang.org/grpc"
@@ -121,6 +122,7 @@ func main() {
 	// Initialize database connection
 	if err := initDatabase(); err != nil {
 		logger.Error(fmt.Sprintf("Error initializing database: %v", err))
+		_ = shutdownOTel(ctx)
 		os.Exit(1)
 	}
 	defer func() {
@@ -141,9 +143,11 @@ func main() {
 	}()
 
 	openfeature.AddHooks(otelhooks.NewTracesHook())
-	provider, err := flagd.NewProvider()
+	provider, err := newFeatureFlagProvider()
 	if err != nil {
-		logger.Error("Error creating flagd provider", slog.Any("error", err))
+		logger.Error("Error creating feature flag provider", slog.Any("error", err))
+		_ = shutdownOTel(ctx)
+		os.Exit(1)
 	}
 
 	err = openfeature.SetProvider(provider)
@@ -530,5 +534,25 @@ func triggerLockContention(ctx context.Context) {
 	select {
 	case <-ctx.Done():
 	case <-time.After(holdDuration):
+	}
+}
+
+func newFeatureFlagProvider() (openfeature.FeatureProvider, error) {
+	protocol := strings.ToLower(strings.TrimSpace(os.Getenv("FLAGD_PROTOCOL")))
+	switch protocol {
+	case "", "grpc":
+		return flagd.NewProvider()
+	case "ofrep":
+		host := os.Getenv("FLAGD_HOST")
+		if host == "" {
+			host = "localhost"
+		}
+		port := os.Getenv("FLAGD_OFREP_PORT")
+		if port == "" {
+			port = "8016"
+		}
+		return ofrep.NewProvider(fmt.Sprintf("http://%s:%s", host, port), ofrep.WithTimeout(time.Second)), nil
+	default:
+		return nil, fmt.Errorf("unsupported FLAGD_PROTOCOL %q: expected \"grpc\" or \"ofrep\"", protocol)
 	}
 }
