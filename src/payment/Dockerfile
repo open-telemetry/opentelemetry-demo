@@ -28,4 +28,4 @@ COPY ./src/payment/logger.js logger.js
 ARG PAYMENT_PORT=50051
 EXPOSE ${PAYMENT_PORT}
 
-CMD ["index.js"]
+CMD ["--require", "@opentelemetry/auto-instrumentations-node/register", "index.js"]
