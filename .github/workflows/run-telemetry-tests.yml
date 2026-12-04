@@ -77,16 +77,22 @@ jobs:
             echo "should_run=false" >> "$GITHUB_OUTPUT"
           fi
 
-  # Build the demo images from the PR's source ONCE, then hand them to the test
-  # jobs as an artifact. Without this the test jobs ran `docker compose up`,
-  # which pulls the released `ghcr.io/open-telemetry/demo:latest-*` images from
-  # the registry — so a PR's own changes were never actually exercised.
+  # Build ONCE the images whose registry `latest-*` copy differs from what the
+  # PR head would build, then hand them to the test jobs as an artifact. The
+  # test jobs pull every other image from the registry by the digests checked
+  # here, so images main publishes in between are not used. Pushes to main and
+  # manual runs still build everything.
   build-images:
     name: "Build demo images"
     needs: gate
     if: ${{ needs.gate.outputs.should_run == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    env:
+      COMPOSE_FILES: -f compose.yaml -f compose.full.yaml -f compose.observability.yaml -f compose.extras.yaml
+    outputs:
+      pinned: ${{ steps.changes.outputs.pinned }}
+      services: ${{ steps.changes.outputs.services }}
     steps:
       - name: check out code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
@@ -95,23 +101,50 @@ jobs:
           # the PR head so we build the proposed changes. Falls back to the
           # default ref for push and workflow_dispatch events.
           ref: ${{ github.event.pull_request.head.sha || github.ref }}
+          fetch-depth: 0
           persist-credentials: false
 
+      - name: Create .env.override if missing
+        run: touch .env.override
+
+      - name: Detect images affected by the changes
+        id: changes
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          if [[ "$EVENT_NAME" == "pull_request" || "$EVENT_NAME" == "pull_request_review" ]]; then
+            SERVICES=$(python3 ./internal/tools/changed_images.py --registry --pins "$RUNNER_TEMP/pins" "$HEAD_SHA" $COMPOSE_FILES)
+            echo "pinned=$(cat "$RUNNER_TEMP/pins")" >> "$GITHUB_OUTPUT"
+          else
+            SERVICES=all
+          fi
+          echo "Images to build: ${SERVICES:-none}"
+          echo "services=$SERVICES" >> "$GITHUB_OUTPUT"
+
       - name: Free disk space
+        if: ${{ steps.changes.outputs.services != '' }}
         run: |
           sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc
           docker system prune -af
 
       - name: Set up Docker Buildx
+        if: ${{ steps.changes.outputs.services != '' }}
         uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069  # v4.4.1
 
-      - name: Create .env.override if missing
-        run: touch .env.override
-
       - name: Build demo images
-        run: make build
+        if: ${{ steps.changes.outputs.services != '' }}
+        env:
+          SERVICES: ${{ steps.changes.outputs.services }}
+        run: |
+          if [[ "$SERVICES" == "all" ]]; then
+            make build
+          else
+            make build service="$SERVICES"
+          fi
 
       - name: Save demo images to an artifact tarball
+        if: ${{ steps.changes.outputs.services != '' }}
         run: |
           # Only the images we build (demo:latest-*) need shipping; third-party
           # images (jaeger, prometheus, grafana, ...) are pulled from their own
@@ -122,6 +155,7 @@ jobs:
           ls -lh demo-images.tar.zst
 
       - name: Upload demo images artifact
+        if: ${{ steps.changes.outputs.services != '' }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
         with:
           name: demo-images-${{ github.run_id }}
@@ -135,6 +169,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     name: "Telemetry Tests (full)"
+    env:
+      COMPOSE_FILES: -f compose.yaml -f compose.full.yaml -f compose.observability.yaml -f compose.extras.yaml
     steps:
       - name: check out code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
@@ -147,16 +183,36 @@ jobs:
           sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc
           docker system prune -af
 
+      - name: Create .env.override if missing
+        run: touch .env.override
+
+      - name: Pull images from the registry
+        if: ${{ needs.build-images.outputs.services != 'all' }}
+        env:
+          PINNED: ${{ needs.build-images.outputs.pinned }}
+        run: |
+          docker compose --env-file .env --env-file .env.override $COMPOSE_FILES pull --quiet --ignore-buildable
+          IMAGES=" $(docker compose --env-file .env --env-file .env.override $COMPOSE_FILES config --images | xargs) "
+          PINS=()
+          for pin in $PINNED; do
+            if [[ "$IMAGES" == *" ${pin%%=*} "* ]]; then
+              PINS+=("$pin")
+            fi
+          done
+          printf '%s\n' "${PINS[@]#*=}" | xargs -r -P 8 -n 1 docker pull --quiet
+          for pin in "${PINS[@]}"; do
+            docker tag "${pin#*=}" "${pin%%=*}"
+          done
+
       - name: Download demo images artifact
+        if: ${{ needs.build-images.outputs.services != '' }}
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
         with:
           name: demo-images-${{ github.run_id }}
 
       - name: Load demo images
+        if: ${{ needs.build-images.outputs.services != '' }}
         run: zstd -d -c demo-images.tar.zst | docker load
-
-      - name: Create .env.override if missing
-        run: touch .env.override
 
       - name: Run telemetry tests
         timeout-minutes: 15
@@ -183,6 +239,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     name: "Telemetry Tests (minimal)"
+    env:
+      COMPOSE_FILES: -f compose.yaml -f compose.observability.yaml -f compose.extras.yaml
     steps:
       - name: check out code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
@@ -195,16 +253,36 @@ jobs:
           sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc
           docker system prune -af
 
+      - name: Create .env.override if missing
+        run: touch .env.override
+
+      - name: Pull images from the registry
+        if: ${{ needs.build-images.outputs.services != 'all' }}
+        env:
+          PINNED: ${{ needs.build-images.outputs.pinned }}
+        run: |
+          docker compose --env-file .env --env-file .env.override $COMPOSE_FILES pull --quiet --ignore-buildable
+          IMAGES=" $(docker compose --env-file .env --env-file .env.override $COMPOSE_FILES config --images | xargs) "
+          PINS=()
+          for pin in $PINNED; do
+            if [[ "$IMAGES" == *" ${pin%%=*} "* ]]; then
+              PINS+=("$pin")
+            fi
+          done
+          printf '%s\n' "${PINS[@]#*=}" | xargs -r -P 8 -n 1 docker pull --quiet
+          for pin in "${PINS[@]}"; do
+            docker tag "${pin#*=}" "${pin%%=*}"
+          done
+
       - name: Download demo images artifact
+        if: ${{ needs.build-images.outputs.services != '' }}
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
         with:
           name: demo-images-${{ github.run_id }}
 
       - name: Load demo images
+        if: ${{ needs.build-images.outputs.services != '' }}
         run: zstd -d -c demo-images.tar.zst | docker load
-
-      - name: Create .env.override if missing
-        run: touch .env.override
 
       - name: Run telemetry tests (minimal)
         timeout-minutes: 15
