@@ -120,8 +120,7 @@ class TestSnapshotSerialization(unittest.TestCase):
             os.unlink(path)
 
     def test_backend_error(self):
-        with mock.patch.object(td, '_get_json',
-                               side_effect=td.BackendError('down')):
+        with mock.patch.object(td, '_get_json', side_effect=td.BackendError('down')):
             with self.assertRaises(td.BackendError):
                 td.collect_traces('ad')
 
@@ -133,9 +132,8 @@ class TestSnapshotSerialization(unittest.TestCase):
         processes = {'data': {'ad': [{
             'processID': 'p1',
             'tags': [{'key': 'service.name', 'value': 'ad'},
-                     {'key': 'process.pid', 'value': '1234'}]}]}}
-        with mock.patch.object(td, '_get_json',
-                               side_effect=[traces, processes]):
+                {'key': 'process.pid', 'value': '1234'}]}]}}
+        with mock.patch.object(td, '_get_json', side_effect=[traces, processes]):
             spans = td.collect_traces('ad')
         self.assertIn('op', spans)
         self.assertEqual(spans['op'].get('service.name'), 'ad')
