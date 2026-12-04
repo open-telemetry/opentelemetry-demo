@@ -1,0 +1,19 @@
+# Use this changelog template to create an entry for release notes.
+
+# One of 'breaking', 'deprecation', 'new_component', 'enhancement', 'bug_fix'
+change_type: enhancement
+
+# The name of the component, or a single word describing the area of concern, (e.g. frontend, checkout, collector, load-generator)
+component: load-generator
+
+# A brief description of the change. Surround your text with quotes ("") if it needs to start with a backtick (`).
+note: Add Flagd-controlled agentic load via the `loadGeneratorAgenticLoad` percentage flag
+
+# One or more tracking issues or pull requests related to the change. You can use the PR number here if no issue exists.
+issues: [3762]
+
+# (Optional) One or more lines of additional information to render under the primary note.
+subtext: |-
+  Agent prompts moved to `prompts.json`. The flag accepts a percentage
+  from 0 to 100 controlling how often `ask_agent` sends requests to the
+  agent service; it defaults to off.
