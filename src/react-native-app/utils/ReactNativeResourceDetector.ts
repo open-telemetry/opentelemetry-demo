@@ -36,16 +36,20 @@ const osType = () => {
 };
 
 export const reactNativeDetector: ResourceDetector = {
-  detect: () => ({
-    attributes: {
-      [ATTR_DEVICE_ID]: getUniqueIdSync(),
-      [ATTR_DEVICE_MANUFACTURER]: getManufacturerSync(),
-      [ATTR_DEVICE_MODEL_IDENTIFIER]: getDeviceId(),
-      [ATTR_DEVICE_MODEL_NAME]: getModel(),
-      [ATTR_OS_TYPE]: osType(),
-      [ATTR_OS_NAME]: getSystemName(),
-      [ATTR_OS_VERSION]: getSystemVersion(),
-      [ATTR_OS_BUILD_ID]: getBuildIdSync(),
-    },
-  }),
+  detect: () => {
+    const type = osType();
+    return {
+      attributes: {
+        [ATTR_DEVICE_ID]: getUniqueIdSync(),
+        [ATTR_DEVICE_MANUFACTURER]: getManufacturerSync(),
+        [ATTR_DEVICE_MODEL_IDENTIFIER]:
+          Platform.OS === "android" ? getModel() : getDeviceId(),
+        [ATTR_DEVICE_MODEL_NAME]: getModel(),
+        [ATTR_OS_NAME]: getSystemName(),
+        [ATTR_OS_VERSION]: getSystemVersion(),
+        [ATTR_OS_BUILD_ID]: getBuildIdSync(),
+        ...(type && { [ATTR_OS_TYPE]: type }),
+      },
+    };
+  },
 };

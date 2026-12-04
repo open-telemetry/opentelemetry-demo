@@ -13,6 +13,7 @@ interface TelemetrySession {
 const storageKey = "telemetry_session";
 const maxDurationMs = 4 * 60 * 60 * 1000;
 const inactivityTimeoutMs = 30 * 60 * 1000;
+const persistIntervalMs = 5 * 1000;
 
 const createSession = (now: number): TelemetrySession => ({
   id: v4(),
@@ -24,15 +25,42 @@ const isActive = (session: TelemetrySession, now: number) =>
   now - session.startedAt < maxDurationMs &&
   now - session.lastActivityAt < inactivityTimeoutMs;
 
+const parseSession = (value: string | null): TelemetrySession | undefined => {
+  if (!value) {
+    return undefined;
+  }
+
+  try {
+    const session = JSON.parse(value);
+    if (
+      typeof session?.id === "string" &&
+      typeof session.startedAt === "number" &&
+      typeof session.lastActivityAt === "number"
+    ) {
+      return session;
+    }
+  } catch {
+    return undefined;
+  }
+
+  return undefined;
+};
+
 const SessionManager = () => {
   let current: TelemetrySession | undefined;
+  let lastPersistedAt = 0;
+
+  const persist = (session: TelemetrySession, now: number) => {
+    lastPersistedAt = now;
+    AsyncStorage.setItem(storageKey, JSON.stringify(session)).catch(() =>
+      console.warn("failed to persist the telemetry session"),
+    );
+  };
 
   return {
     async start() {
-      const stored = await AsyncStorage.getItem(storageKey);
-      current = stored
-        ? (JSON.parse(stored) as TelemetrySession)
-        : createSession(Date.now());
+      const stored = await AsyncStorage.getItem(storageKey).catch(() => null);
+      current = parseSession(stored) ?? createSession(Date.now());
     },
 
     getSessionId(): string | undefined {
@@ -41,13 +69,14 @@ const SessionManager = () => {
       }
 
       const now = Date.now();
-      current = isActive(current, now)
-        ? { ...current, lastActivityAt: now }
-        : createSession(now);
+      const rotated = !isActive(current, now);
+      current = rotated
+        ? createSession(now)
+        : { ...current, lastActivityAt: now };
 
-      AsyncStorage.setItem(storageKey, JSON.stringify(current)).catch(() =>
-        console.warn("failed to persist the telemetry session"),
-      );
+      if (rotated || now - lastPersistedAt >= persistIntervalMs) {
+        persist(current, now);
+      }
 
       return current.id;
     },
