@@ -27,15 +27,14 @@ After that the app should be available at <http://localhost:8080/>.
 
 ## Shop assistant
 
-`make start-agentic` enables the **Ask the assistant** button in the storefront.
-Open it to ask a question, then send a follow-up to continue the conversation.
+`make start-agentic` enables the storefront chat button labeled **Ask the assistant**.
+Open it to select a sample question or type your own, then send a follow-up.
 Conversation history stays in the current page and is cleared on reload.
 The separate Gradio chatbot remains available.
 
-The demo agent uses recorded model responses by default. Try
-`Show all available products in the store.` for a recorded question. Free-form
-questions and follow-ups that miss the recordings return HTTP 422 in replay mode
-instead of calling the placeholder model URL, and require a live model to answer.
+The demo agent uses recorded model responses by default. All three sample
+questions have recorded answers. Free-form questions and follow-ups that miss
+the recordings return HTTP 422 in replay mode and require a live model to answer.
 
 The panel is off by default. With `make start`, the button is hidden and
 `POST /api/assistant` returns 404. The agentic Compose overlay sets
@@ -55,5 +54,5 @@ tracer. The same-origin fetch and server instrumentation provide the frontend
 hops. The panel does not add prompt text, replies or conversation history to span
 attributes. Streaming responses are separate work.
 
-Run the assistant API tests locally with `npm run test:assistant` from
+Run the assistant panel and API tests locally with `npm run test:assistant` from
 `src/frontend`. They use Node's test runner and a local HTTP stand-in for the agent.

@@ -209,3 +209,101 @@ for (const flag of [undefined, 'false', 'true']) {
     }
   });
 }
+
+const sampleQuestions = [
+  'Show all available products in the store.',
+  'What currencies are supported by the Astronomy Shop?',
+  'What current promotions are available on binoculars?',
+];
+
+async function renderAssistant(t) {
+  const { Window } = await import('happy-dom');
+  const { act, createElement } = require('react');
+  const window = new Window();
+  window.ENV = { NEXT_PUBLIC_ASSISTANT_ENABLED: 'true' };
+
+  const globals = { window, document: window.document, localStorage: window.localStorage, IS_REACT_ACT_ENVIRONMENT: true };
+  const previous = Object.keys(globals).map(key => [key, Object.getOwnPropertyDescriptor(globalThis, key)]);
+  let root;
+  t.after(async () => {
+    try {
+      if (root) await act(() => root.unmount());
+    } finally {
+      for (const [key, descriptor] of previous) {
+        if (descriptor) Object.defineProperty(globalThis, key, descriptor);
+        else delete globalThis[key];
+      }
+      await window.happyDOM.close();
+    }
+  });
+  for (const [key, value] of Object.entries(globals)) {
+    Object.defineProperty(globalThis, key, { value, writable: true, configurable: true });
+  }
+
+  const { createRoot } = require('react-dom/client');
+  const { StyleSheetManager, ThemeProvider } = require('styled-components');
+  const theme = require('../styles/Theme').default;
+  const AssistantPanel = require('../components/AssistantPanel/AssistantPanel').default;
+  root = createRoot(window.document.body);
+  const panel = createElement(ThemeProvider, { theme }, createElement(AssistantPanel));
+  await act(() => root.render(createElement(StyleSheetManager, { target: window.document.head }, panel)));
+  return { window, act, toggle: window.document.querySelector('button[data-cy="assistant-toggle"]') };
+}
+
+test('shows an accessible icon toggle and the three sample questions', async t => {
+  const { window, act, toggle } = await renderAssistant(t);
+  assert.ok(toggle, 'expected the assistant toggle button');
+  assert.equal(toggle.getAttribute('aria-label'), 'Ask the assistant');
+  assert.equal(toggle.title, 'Ask the assistant');
+  assert.equal(toggle.textContent.trim(), '');
+  const icon = toggle.querySelector('svg');
+  assert.ok(icon, 'expected an SVG icon');
+  assert.equal(icon.getAttribute('width'), '24');
+  assert.equal(icon.getAttribute('height'), '24');
+  assert.equal(icon.getAttribute('aria-hidden'), 'true');
+  assert.equal(icon.getAttribute('stroke'), 'currentColor');
+
+  await act(() => toggle.click());
+  const buttons = window.document.querySelectorAll('[aria-label="Sample questions"] button');
+  assert.deepEqual(Array.from(buttons, button => button.textContent), sampleQuestions);
+  assert.deepEqual(require('../types/Assistant').ASSISTANT_SAMPLE_QUESTIONS, sampleQuestions);
+});
+
+test('submits a sample, shows the pending question and sends a typed follow-up with history', async t => {
+  const { window, act, toggle } = await renderAssistant(t);
+  const { document } = window;
+  const first = Promise.withResolvers();
+  const { sessionManager } = require('../utils/telemetry/BrowserSession');
+  t.after(() => sessionManager.shutdown());
+  const ask = t.mock.method(require('../gateways/Api.gateway').default, 'askAssistant', async () => ({ reply: 'USD.' }));
+  ask.mock.mockImplementationOnce(() => first.promise);
+
+  await act(() => toggle.click());
+  const log = document.querySelector('[role="log"]');
+  const question = sampleQuestions[0];
+  await act(() => log.querySelector('button').click());
+  assert.deepEqual(ask.mock.calls.map(call => call.arguments), [[question, []]]);
+  assert.equal(log.querySelector('button'), null);
+  const label = log.querySelector('span');
+  assert.equal(label.textContent, 'You: ');
+  assert.equal(label.parentElement.textContent, `You: ${question}`);
+
+  const reply = 'Here are the products.';
+  await act(async () => first.resolve({ reply }));
+  assert.equal(log.querySelector('button'), null);
+  assert.deepEqual(Array.from(log.children, child => child.textContent), [`You: ${question}`, `Assistant: ${reply}`]);
+
+  const followUp = 'Which currency is used?';
+  const input = document.querySelector('#assistant-question');
+  await act(() => {
+    // Use the native setter so React sees the same value change as a browser input event.
+    Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set.call(input, `  ${followUp}  `);
+    input.dispatchEvent(new window.Event('input', { bubbles: true }));
+  });
+  await act(async () => document.querySelector('button[type="submit"]').click());
+  assert.deepEqual(ask.mock.calls.map(call => call.arguments), [
+    [question, []],
+    [followUp, [{ role: 'user', content: question }, { role: 'assistant', content: reply }]],
+  ]);
+  assert.equal(log.lastElementChild.textContent, 'Assistant: USD.');
+});

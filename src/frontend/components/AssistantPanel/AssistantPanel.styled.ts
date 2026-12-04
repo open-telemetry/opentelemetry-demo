@@ -8,10 +8,23 @@ export const Toggle = styled(Button)`
   position: fixed;
   right: 20px;
   bottom: 20px;
-  min-height: 44px;
-  height: auto;
-  font-size: ${({ theme }) => theme.sizes.dSmall};
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border-radius: 50%;
   z-index: 1000;
+
+  & svg {
+    color: inherit;
+    flex-shrink: 0;
+  }
+
+  & path {
+    color: inherit;
+  }
 
   &:focus-visible {
     outline: 2px solid ${({ theme }) => theme.colors.otelBlue};
@@ -93,6 +106,30 @@ export const Message = styled.p<{ $role: 'user' | 'assistant' }>`
   align-self: ${({ $role }) => ($role === 'user' ? 'flex-end' : 'flex-start')};
   color: ${({ $role, theme }) => ($role === 'user' ? theme.colors.white : theme.colors.textGray)};
   background: ${({ $role, theme }) => ($role === 'user' ? theme.colors.otelBlue : theme.colors.backgroundGray)};
+
+  & span {
+    color: inherit;
+  }
+`;
+
+export const SampleList = styled.ul`
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+`;
+
+export const SampleQuestion = styled(Button)`
+  width: 100%;
+  min-height: 44px;
+  height: auto;
+  text-align: left;
+  font-size: ${({ theme }) => theme.sizes.dSmall};
+
+  &:enabled:hover {
+    background: ${({ theme }) => theme.colors.backgroundGray};
+  }
 `;
 
 export const Status = styled.p`
