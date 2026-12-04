@@ -56,3 +56,9 @@ src/frontend/cypress/screenshots
 src/shipping/target/
 
 !src/currency/build
+
+
+# Local secret files
+.env.secrets
+.env.secrets.*
+!.env.secrets.example
