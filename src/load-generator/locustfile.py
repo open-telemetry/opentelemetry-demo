@@ -119,11 +119,10 @@ people = json.load(people_file)
 # Prompts the AstronomyShopAgent's bundled VCR fixtures
 # (src/agent/fixtures/vcr_cassettes) have canned responses for, so
 # USE_VCR=True replays cleanly without a real LLM.
-agent_prompts = [
-    "Show all available products in the store.",
-    "What currencies are supported by the Astronomy Shop?",
-    "What current promotions are available on binoculars?",
-]
+with open(os.path.join(os.path.dirname(__file__), "prompts.json")) as prompts_file:
+    agent_prompts = json.load(prompts_file).get("prompts", [])
+if not agent_prompts or not all(isinstance(p, str) and p for p in agent_prompts):
+    raise ValueError("prompts.json must contain a non-empty 'prompts' list of strings")
 agent_endpoint = os.environ.get("AGENT_ENDPOINT", "agent")
 agent_port = os.environ.get("AGENT_PORT", "8010")
 
@@ -226,6 +225,13 @@ class WebsiteUser(HttpUser):
 
     @task(3)
     def ask_agent(self):
+        # loadGeneratorAgenticLoad is a percentage (0-100): 0 disables
+        # agentic traffic, 1-99 generates it probabilistically, 100 always.
+        agentic_pct = get_flagd_value("loadGeneratorAgenticLoad")
+        if agentic_pct <= 0:
+            return
+        if agentic_pct < 100 and random.random() * 100 >= agentic_pct:
+            return
         prompt = random.choice(agent_prompts)
         input_messages = json.dumps([{"role": "user", "parts": [{"type": "text", "content": prompt}]}])
         with self.tracer.start_as_current_span("user_ask_agent", context=context.get_current(), attributes={"gen_ai.input.messages": input_messages}):
