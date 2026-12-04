@@ -5,7 +5,7 @@ telemetry a service emits at runtime and diffs two snapshots. It helps
 reviewers spot telemetry regressions (missing spans, metrics, attributes)
 when a service's OpenTelemetry configuration changes.
 
-This compares **observed runtime telemetry** — it is not a replacement for
+This compares **observed runtime telemetry** - it is not a replacement for
 Weaver registry validation or the existing telemetry tests.
 
 ## Prerequisites

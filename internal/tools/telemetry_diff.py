@@ -3,10 +3,10 @@
 # SPDX-License-Identifier: Apache-2.0
 """Capture and diff runtime telemetry snapshots for a demo service.
 
-Backends queried (all configurable via environment variables or CLI flags):
-  Jaeger      JAEGER_URL      default http://localhost:16686
-  Prometheus  PROMETHEUS_URL  default http://localhost:9090
-  OpenSearch  OPENSEARCH_URL  default http://localhost:9200
+Backends queried (all configurable via environment variables):
+- Jaeger: JAEGER_URL, default http://localhost:16686
+- Prometheus: PROMETHEUS_URL, default http://localhost:9090
+- OpenSearch: OPENSEARCH_URL, default http://localhost:9200
 
 Snapshots contain only attribute names/values needed for regression
 comparison: no log bodies, span payloads, or credentials.
