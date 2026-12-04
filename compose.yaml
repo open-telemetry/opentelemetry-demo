@@ -133,6 +133,8 @@ services:
     environment:
       - FLAGD_HOST
       - FLAGD_PORT
+      - FLAGD_PROTOCOL
+      - FLAGD_OFREP_PORT
       - CHECKOUT_PORT
       - CART_ADDR
       - CURRENCY_ADDR
