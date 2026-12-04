@@ -1,0 +1,13 @@
+change_type: enhancement
+
+component: agent
+
+note: >-
+  Default VCR to replay-only mode (`record_mode="none"`) when no LLM API key is
+  set and return HTTP 422 on unrecorded replay misses, so the chatbot,
+  load-generator and storefront assistant work out of the box with recorded
+  responses.
+
+issues: [4147]
+
+subtext:

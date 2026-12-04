@@ -12,8 +12,9 @@ service graph (e.g. the LangGraph workflow span emitted by Traceloop).
 import os
 
 import pytest
+import requests
 
-from conftest import jaeger_resource_spans, poll_until
+from conftest import FRONTEND_PROXY_URL, jaeger_resource_spans, poll_until
 
 TEST_SCOPE = os.environ.get("TEST_SCOPE", "minimal")
 
@@ -40,4 +41,38 @@ def test_agent_has_workflow_span(jaeger_url):
     poll_until(
         check,
         "span containing 'astronomy_shop_agent_workflow' in Jaeger for service 'agent'",
+    )
+
+
+@pytest.mark.skipif(TEST_SCOPE != "agentic", reason="agentic scope only")
+def test_storefront_assistant_route(jaeger_url):
+    """POST /api/assistant through the frontend proxy and verify the frontend
+    emits a span for the route."""
+
+    resp = requests.post(
+        f"{FRONTEND_PROXY_URL}/api/assistant",
+        json={
+            "message": "Show all available products in the store.",
+            "history": [],
+        },
+        timeout=60,
+    )
+    assert resp.status_code == 200, (
+        f"Expected 200 from /api/assistant, got {resp.status_code}: "
+        f"{resp.text[:300]}"
+    )
+    data = resp.json()
+    assert "reply" in data and data["reply"].strip(), (
+        f"Expected a non-empty 'reply' field, got: {data}"
+    )
+
+    def check():
+        resource_spans = jaeger_resource_spans(
+            jaeger_url, "frontend", num_traces=20
+        )
+        return _find_span_by_name(resource_spans, "/api/assistant")
+
+    poll_until(
+        check,
+        "span containing '/api/assistant' in Jaeger for service 'frontend'",
     )

@@ -27,7 +27,7 @@ After that the app should be available at <http://localhost:8080/>.
 
 ## Shop assistant
 
-`make start-agentic` enables the storefront chat button labeled **Ask the assistant**.
+`make start-agentic` enables the storefront chat button (the speech-bubble icon in the bottom-right corner).
 Open it to select a sample question or type your own, then send a follow-up.
 Conversation history stays in the current page and is cleared on reload.
 The separate Gradio chatbot remains available.
@@ -53,6 +53,3 @@ Each submitted question starts an `assistant.submit` span on the existing browse
 tracer. The same-origin fetch and server instrumentation provide the frontend
 hops. The panel does not add prompt text, replies or conversation history to span
 attributes. Streaming responses are separate work.
-
-Run the assistant panel and API tests locally with `npm run test:assistant` from
-`src/frontend`. They use Node's test runner and a local HTTP stand-in for the agent.

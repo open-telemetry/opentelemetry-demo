@@ -4,8 +4,7 @@ component: frontend
 
 note: >-
   Add an opt-in shop assistant panel to the storefront that sends questions to
-  the agent through a new `/api/assistant` route, traced from the browser, and
-  return HTTP 422 on unrecorded agent VCR misses in replay mode. It is only
-  shown with `make start-agentic`.
+  the agent through a new `/api/assistant` route, traced from the browser. It is
+  only shown with `make start-agentic`.
 
 issues: [4147]
