@@ -66,6 +66,12 @@ dependencies {
 
         runtimeOnly "com.fasterxml.jackson.core:jackson-core:${jacksonVersion}",
                 "com.fasterxml.jackson.core:jackson-databind:${jacksonVersion}"
+
+        constraints {
+            implementation("com.fasterxml.jackson.core:jackson-databind:${jacksonVersion}") {
+                because "CVE-2026-110879: pull the compile classpath off 2.22.3"
+            }
+        }
     }
 }
 
