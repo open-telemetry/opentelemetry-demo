@@ -21,3 +21,4 @@ aiohttp==3.14.5
 greenlet==3.5.6
 openfeature-hooks-opentelemetry==0.3.1
 openfeature-provider-flagd==0.6.1
+openfeature-provider-ofrep==0.3.0

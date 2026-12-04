@@ -8,15 +8,26 @@ import os
 from openfeature import api
 from openfeature.contrib.hook.opentelemetry import TracingHook
 from openfeature.contrib.provider.flagd import FlagdProvider
+from openfeature.contrib.provider.ofrep import OFREPProvider
 
 
 def init_feature_flags() -> None:
-    api.set_provider(
-        FlagdProvider(
-            host=os.environ.get("FLAGD_HOST", "flagd"),
-            port=int(os.environ.get("FLAGD_PORT", 8013)),
+    protocol = (os.environ.get("FLAGD_PROTOCOL") or "grpc").strip().lower()
+    host = os.environ.get("FLAGD_HOST") or "flagd"
+    if protocol == "grpc":
+        provider = FlagdProvider(
+            host=host,
+            port=int(os.environ.get("FLAGD_PORT") or 8013),
         )
-    )
+    elif protocol == "ofrep":
+        port = os.environ.get("FLAGD_OFREP_PORT") or "8016"
+        provider = OFREPProvider(base_url=f"http://{host}:{port}")
+    else:
+        raise ValueError(
+            f"Unsupported FLAGD_PROTOCOL: {protocol}. "
+            "Supported values: grpc, ofrep"
+        )
+    api.set_provider(provider)
     api.add_hooks([TracingHook()])
 
 
