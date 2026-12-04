@@ -10,12 +10,15 @@
 #
 # With --registry, each service is compared against the commit its image in
 # the registry was built from, read from the image's build provenance. Services
-# whose image or provenance can't be read are always reported.
+# whose image or provenance can't be read are always reported. --pins writes
+# IMAGE=REPO@DIGEST for every service that isn't reported, so the exact images
+# that were checked can be pulled even if the tags move afterwards.
 #
-# Usage: changed_images.py (--base BASE | --registry) HEAD -f compose.yaml [-f ...]
+# Usage: changed_images.py (--base BASE | --registry [--pins FILE]) HEAD -f compose.yaml [-f ...]
 
 import argparse
 import functools
+import hashlib
 import json
 import os
 import re
@@ -103,7 +106,7 @@ def registry_get(url, token, accept=None):
     if accept:
         request.add_header('Accept', accept)
     with urllib.request.urlopen(request, timeout=30) as response:
-        return json.load(response)
+        return response.read()
 
 
 @functools.cache
@@ -128,23 +131,25 @@ def image_revision(image):
     host, _, repo = name.partition('/')
     token = registry_token(host, repo)
     url = f'https://{host}/v2/{repo}'
-    index = registry_get(f'{url}/manifests/{tag}', token, INDEX_TYPES)
+    raw_index = registry_get(f'{url}/manifests/{tag}', token, INDEX_TYPES)
+    pin = f'{name}@sha256:{hashlib.sha256(raw_index).hexdigest()}'
+    index = json.loads(raw_index)
     for manifest in index.get('manifests', []):
         annotations = manifest.get('annotations') or {}
         if annotations.get('vnd.docker.reference.type') != 'attestation-manifest':
             continue
-        attestation = registry_get(
-            f"{url}/manifests/{manifest['digest']}", token, manifest['mediaType'])
+        attestation = json.loads(registry_get(
+            f"{url}/manifests/{manifest['digest']}", token, manifest['mediaType']))
         for layer in attestation['layers']:
             predicate_type = (layer.get('annotations') or {}).get('in-toto.io/predicate-type', '')
             if 'slsa.dev/provenance' not in predicate_type:
                 continue
-            predicate = registry_get(f"{url}/blobs/{layer['digest']}", token)['predicate']
+            predicate = json.loads(registry_get(f"{url}/blobs/{layer['digest']}", token))['predicate']
             if predicate_type.endswith('/v1'):
                 metadata = predicate['runDetails']['metadata']['buildkit_metadata']
             else:
                 metadata = predicate['metadata']['https://mobyproject.org/buildkit@v1#metadata']
-            return metadata['vcs']['revision']
+            return metadata['vcs']['revision'], pin
     raise LookupError('no provenance attestation found')
 
 
@@ -154,7 +159,7 @@ def registry_revisions(services):
             return image_revision(services[name]['image'])
         except Exception as e:
             print(f'{name}: could not read registry image revision: {e}', file=sys.stderr)
-            return None
+            return None, None
 
     with ThreadPoolExecutor(max_workers=8) as pool:
         return dict(zip(services, pool.map(revision, services)))
@@ -188,13 +193,19 @@ def main():
         action='store_true',
         help='compare each image against the commit its registry image was built from',
     )
+    parser.add_argument('--pins', help='with --registry, file to write the pinned images to')
     parser.add_argument('head')
     parser.add_argument('-f', dest='compose_files', action='append', required=True)
     args = parser.parse_args()
+    if args.pins and not args.registry:
+        parser.error('--pins requires --registry')
 
     head_services = compose_services(args.compose_files, os.getcwd())
+    pins = {}
     if args.registry:
-        revisions = registry_revisions(head_services)
+        images = registry_revisions(head_services)
+        revisions = {name: revision for name, (revision, _) in images.items()}
+        pins = {name: pin for name, (_, pin) in images.items()}
     else:
         revisions = dict.fromkeys(head_services, args.base)
 
@@ -218,6 +229,12 @@ def main():
             ):
                 affected.add(name)
 
+    if args.pins:
+        with open(args.pins, 'w') as f:
+            f.write(' '.join(
+                f"{head_services[name]['image']}={pins[name]}"
+                for name in sorted(set(head_services) - affected)
+            ))
     print(' '.join(sorted(affected)))
 
 

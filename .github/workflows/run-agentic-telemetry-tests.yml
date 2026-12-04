@@ -116,8 +116,8 @@ jobs:
           echo "should_run=false" >> "$GITHUB_OUTPUT"
 
   # Build only the images whose registry `latest-*` copy differs from what the
-  # PR head would build; the test job pulls the rest from the registry. Pushes
-  # to main and manual runs build everything.
+  # PR head would build; the test job pulls the rest from the registry by the
+  # digests checked here. Pushes to main and manual runs build everything.
   build-images:
     name: "Build demo images"
     needs: gate
@@ -127,6 +127,7 @@ jobs:
     env:
       COMPOSE_FILES: -f compose.yaml -f compose.full.yaml -f compose.observability.yaml -f compose.extras.yaml -f compose.agent.yaml
     outputs:
+      pinned: ${{ steps.changes.outputs.pinned }}
       services: ${{ steps.changes.outputs.services }}
     steps:
       - name: check out code
@@ -146,7 +147,8 @@ jobs:
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
           if [[ "$EVENT_NAME" == "pull_request" || "$EVENT_NAME" == "pull_request_review" ]]; then
-            SERVICES=$(python3 ./internal/tools/changed_images.py --registry "$HEAD_SHA" $COMPOSE_FILES)
+            SERVICES=$(python3 ./internal/tools/changed_images.py --registry --pins "$RUNNER_TEMP/pins" "$HEAD_SHA" $COMPOSE_FILES)
+            echo "pinned=$(cat "$RUNNER_TEMP/pins")" >> "$GITHUB_OUTPUT"
           else
             SERVICES=all
           fi
@@ -216,7 +218,21 @@ jobs:
 
       - name: Pull images from the registry
         if: ${{ needs.build-images.outputs.services != 'all' }}
-        run: docker compose --env-file .env --env-file .env.override $COMPOSE_FILES pull --quiet --ignore-pull-failures
+        env:
+          PINNED: ${{ needs.build-images.outputs.pinned }}
+        run: |
+          docker compose --env-file .env --env-file .env.override $COMPOSE_FILES pull --quiet --ignore-buildable
+          IMAGES=" $(docker compose --env-file .env --env-file .env.override $COMPOSE_FILES config --images | xargs) "
+          PINS=()
+          for pin in $PINNED; do
+            if [[ "$IMAGES" == *" ${pin%%=*} "* ]]; then
+              PINS+=("$pin")
+            fi
+          done
+          printf '%s\n' "${PINS[@]#*=}" | xargs -r -P 8 -n 1 docker pull --quiet
+          for pin in "${PINS[@]}"; do
+            docker tag "${pin#*=}" "${pin%%=*}"
+          done
 
       - name: Download demo images artifact
         if: ${{ needs.build-images.outputs.services != '' }}
