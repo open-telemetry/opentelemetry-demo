@@ -1882,6 +1882,7 @@ openfeature-sdk==0.11.0 \
     #   openfeature-flagd-core
     #   openfeature-hooks-opentelemetry
     #   openfeature-provider-flagd
+    #   openfeature-provider-ofrep
 opentelemetry-api==1.45.2 \
     --hash=sha256:2cbd737377e710ee740d261c94e93fa0f08e6d037c18f17513cc0a2d94479a34 \
     --hash=sha256:d7b0008e21e5fd61cbe7a7f34ca3b6905a78ab677d9bc395e299359c75cda6b4
@@ -2988,6 +2989,7 @@ requests==2.34.2 \
     # via
     #   -r requirements.in
     #   langsmith
+    #   openfeature-provider-ofrep
     #   opentelemetry-exporter-http-transport
     #   opentelemetry-exporter-otlp-proto-http
     #   requests-toolbelt
