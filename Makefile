@@ -233,6 +233,12 @@ run-frontend-tests:
 	$(DOCKER_COMPOSE_CMD) $(DOCKER_COMPOSE_ENV) $(DOCKER_COMPOSE_FILES) $(DOCKER_COMPOSE_FILES_TESTS) run frontendTests
 
 .PHONY: run-telemetry-tests
+telemetry-snapshot:
+	python internal/tools/telemetry_diff.py snapshot --service $(SERVICE) --output $(OUTPUT)
+
+telemetry-diff:
+	python internal/tools/telemetry_diff.py diff --baseline $(BASELINE) --candidate $(CANDIDATE)
+
 run-telemetry-tests: start
 	$(DOCKER_CMD) build -t opentelemetry-demo-telemetry-tests ./test/telemetry
 	@touch .env.override
