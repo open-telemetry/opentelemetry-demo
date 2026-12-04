@@ -8,7 +8,9 @@ import logging
 import os
 from difflib import SequenceMatcher
 
+import httpx
 import vcr
+import vcr.patch
 import vcr.stubs.httpx_stubs
 
 logging.getLogger("vcr").setLevel(logging.ERROR)
@@ -32,6 +34,52 @@ def patched_deserialize_response(vcr_response, httpx_module):
 use_vcr = os.getenv("USE_VCR", "False").lower() == "true"
 if use_vcr:
     vcr.stubs.httpx_stubs._deserialize_response = patched_deserialize_response
+
+
+# vcrpy keeps the httpx transport methods it finds when it is imported, which
+# is before run.py instruments httpx, so the requests it sends to the real
+# server skip the OpenTelemetry wrapper and carry no trace context. Point it at
+# the instrumented methods through plain functions: vcrpy's force_reset()
+# compares the saved methods by identity, which wrapt wrappers never pass.
+# See https://github.com/open-telemetry/opentelemetry-demo/issues/4388
+#
+# The two vcr.patch attributes below are private to vcrpy. If an upgrade
+# renames or removes them, warn instead of silently patching names vcrpy no
+# longer reads, so a lost fix shows up in the agent logs.
+_VCR_HTTPX_TRANSPORT_ATTRS = (
+    "_HttpxHttpTransport_handle_request",
+    "_HttpxAsyncHttpTransport_handle_async_request",
+)
+
+
+def use_instrumented_httpx_transports():
+    missing = [
+        name
+        for name in _VCR_HTTPX_TRANSPORT_ATTRS
+        if not hasattr(vcr.patch, name)
+    ]
+    if missing:
+        logging.warning(
+            "vcrpy no longer defines %s; requests that vcrpy sends to the "
+            "real server will not carry trace context. See "
+            "https://github.com/open-telemetry/opentelemetry-demo/"
+            "issues/4388",
+            ", ".join(f"vcr.patch.{name}" for name in missing),
+        )
+        return False
+
+    instrumented_handle_request = httpx.HTTPTransport.handle_request
+    instrumented_handle_async_request = httpx.AsyncHTTPTransport.handle_async_request
+
+    def handle_request(self, request):
+        return instrumented_handle_request(self, request)
+
+    async def handle_async_request(self, request):
+        return await instrumented_handle_async_request(self, request)
+
+    vcr.patch._HttpxHttpTransport_handle_request = handle_request
+    vcr.patch._HttpxAsyncHttpTransport_handle_async_request = handle_async_request
+    return True
 
 
 def normalize_body(request):
