@@ -24,3 +24,8 @@ learn more about modifying the locustfile.
   defaulting to `9` and `1`. Raise `LOCUST_BROWSER_USER_WEIGHT` for more
   browser/frontend traffic, at the cost of more concurrent Chromium
   processes.
+* `loadGeneratorAgenticLoad` (flagd): percentage (0-100) of `ask_agent` task
+  invocations that send a request to the agent service. `0` disables agentic
+  traffic, `1`-`99` enables it probabilistically, `100` sends a request on every
+  invocation. Defaults to `off` (0). Prompts are loaded from `prompts.json`;
+  only prompts with matching VCR cassettes replay cleanly without a real LLM.
