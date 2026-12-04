@@ -1,0 +1,7 @@
+change_type: bug_fix
+
+component: payment
+
+note: Load the auto-instrumentation through the image `CMD` instead of `NODE_OPTIONS`, so the healthcheck no longer boots the OpenTelemetry SDK and drives the container into memory thrashing and very high block I/O.
+
+issues: [4454]
