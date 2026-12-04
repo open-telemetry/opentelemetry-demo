@@ -1870,6 +1870,10 @@ openfeature-provider-flagd==0.6.1 \
     --hash=sha256:51abf745af31fccc2029d093f87f5769af488c2634794cee935fc3594add8d52 \
     --hash=sha256:f6a3f9b9873923f0ba8cae10248f3503e1f6929b5b60909f54677cdb8868f4b8
     # via -r requirements.in
+openfeature-provider-ofrep==0.3.0 \
+    --hash=sha256:7d12cba212a863aa837fa56019281e19c484cf922c5962a24dc041eda32d0672 \
+    --hash=sha256:aab6f08a56008b338b24de1c180130db902df7d5b702ed37e961e2f1ad73e0fb
+    # via -r requirements.in
 openfeature-sdk==0.11.0 \
     --hash=sha256:117bdd8f742bbf9e433816e63f4eaf6db48ab64409855b6d5eb79f686b67e16c \
     --hash=sha256:3e59e4943e6a9077de722da110ebfb0efe0e9510c63185a10931807a82fb4b55
@@ -1878,6 +1882,7 @@ openfeature-sdk==0.11.0 \
     #   openfeature-flagd-core
     #   openfeature-hooks-opentelemetry
     #   openfeature-provider-flagd
+    #   openfeature-provider-ofrep
 opentelemetry-api==1.45.2 \
     --hash=sha256:2cbd737377e710ee740d261c94e93fa0f08e6d037c18f17513cc0a2d94479a34 \
     --hash=sha256:d7b0008e21e5fd61cbe7a7f34ca3b6905a78ab677d9bc395e299359c75cda6b4
@@ -2984,6 +2989,7 @@ requests==2.34.2 \
     # via
     #   -r requirements.in
     #   langsmith
+    #   openfeature-provider-ofrep
     #   opentelemetry-exporter-http-transport
     #   opentelemetry-exporter-otlp-proto-http
     #   requests-toolbelt
