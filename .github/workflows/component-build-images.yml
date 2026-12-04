@@ -57,7 +57,12 @@ jobs:
   detect:
     name: Detect images to build
     runs-on: ubuntu-latest
+    env:
+      COMPOSE_FILES: >-
+        -f compose.yaml -f compose.full.yaml -f compose.observability.yaml
+        -f compose.extras.yaml -f compose.agent.yaml -f compose.tests.yaml
     outputs:
+      known: ${{ steps.compose.outputs.services }}
       services: ${{ steps.changes.outputs.services }}
     steps:
       - name: Checkout code
@@ -65,6 +70,13 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
+      - name: List the services compose builds
+        id: compose
+        run: |
+          set -o pipefail
+          SERVICES=$(docker compose --env-file .env --env-file .env.override $COMPOSE_FILES config --format json \
+            | jq -r '.services | to_entries[] | select(.value.build) | .key' | xargs)
+          echo "services=$SERVICES" >> "$GITHUB_OUTPUT"
       - name: Detect images affected by the changes
         id: changes
         env:
@@ -101,7 +113,14 @@ jobs:
           fi
 
           case "${GITHUB_EVENT_NAME}" in
-            pull_request|merge_group)
+            pull_request)
+              if git rev-parse --quiet --verify "${HEAD_SHA}^2" > /dev/null; then
+                BASE_SHA=$(git rev-parse "${HEAD_SHA}^1")
+              else
+                commit_exists "$BASE_SHA" || use_default_branch
+              fi
+              ;;
+            merge_group)
               commit_exists "$BASE_SHA" || use_default_branch
               ;;
             push)
@@ -119,9 +138,7 @@ jobs:
             build_all "No common ancestor with ${BASE_SHA}, building all images."
           fi
 
-          SERVICES=$(python3 ./internal/tools/changed_images.py --base "$MERGE_BASE" "$HEAD_SHA" \
-            -f compose.yaml -f compose.full.yaml -f compose.observability.yaml \
-            -f compose.extras.yaml -f compose.agent.yaml -f compose.tests.yaml)
+          SERVICES=$(python3 ./internal/tools/changed_images.py --base "$MERGE_BASE" "$HEAD_SHA" $COMPOSE_FILES)
           echo "Images to build: ${SERVICES:-none}"
           echo "services=$SERVICES" >> "$GITHUB_OUTPUT"
 
@@ -262,9 +279,14 @@ jobs:
       - name: Check whether this image needs a build
         id: check_changes
         env:
+          KNOWN: ${{ needs.detect.outputs.known }}
           SERVICES: ${{ needs.detect.outputs.services }}
           SERVICE: ${{ matrix.file_tag.service || matrix.file_tag.tag_suffix }}
         run: |
+          if [[ " $KNOWN " != *" $SERVICE "* ]]; then
+            echo "::error::${SERVICE} is not a compose service with a build section, set the service field of its matrix entry."
+            exit 1
+          fi
           if [[ "$SERVICES" == "all" || " $SERVICES " == *" $SERVICE "* ]]; then
             echo "skip=false" >> "$GITHUB_OUTPUT"
           else

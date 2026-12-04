@@ -34,7 +34,6 @@ COPY_RE = re.compile(r'^\s*(?:COPY|ADD)\s+(.*)$', re.IGNORECASE)
 FLAGS_RE = re.compile(r'^((?:--\S+\s+)*)(.*)$')
 # Captures the key="value" pairs of a WWW-Authenticate challenge.
 CHALLENGE_RE = re.compile(r'(\w+)="([^"]*)"')
-GLOBAL_PATHS = ['.dockerignore']
 INDEX_TYPES = ', '.join([
     'application/vnd.oci.image.index.v1+json',
     'application/vnd.docker.distribution.manifest.list.v2+json',
@@ -61,18 +60,30 @@ def compose_services(compose_files, cwd):
     return built
 
 
-def normalize(path):
-    path = re.sub(r'^(\./|/)+', '', path)
-    for i, ch in enumerate(path):
+def source_prefix(context, src):
+    glob = False
+    for i, ch in enumerate(src):
         if ch in '*?[$':
-            return path[:i]
-    return path
+            src = src[:i]
+            glob = src != '' and not src.endswith('/')
+            break
+    prefix = os.path.normpath(os.path.join(context, src.lstrip('/')))
+    return ('' if prefix == '.' else prefix), glob
 
 
-def dockerfile_inputs(dockerfile):
+def matches(path, prefix, glob):
+    if glob or not prefix:
+        return path.startswith(prefix)
+    return path == prefix or path.startswith(prefix + '/')
+
+
+def dockerfile_inputs(context, dockerfile):
     with open(dockerfile) as f:
         text = f.read().replace('\\\n', ' ')
-    inputs = [normalize(dockerfile)]
+    inputs = [
+        (os.path.normpath(dockerfile), False),
+        (os.path.normpath(os.path.join(context, '.dockerignore')), False),
+    ]
     for line in text.splitlines():
         match = COPY_RE.match(line)
         if not match:
@@ -81,7 +92,7 @@ def dockerfile_inputs(dockerfile):
         if '--from' in flags:
             continue
         parts = json.loads(rest) if rest.startswith('[') else shlex.split(rest)
-        inputs += [normalize(src) for src in parts[:-1] if '://' not in src]
+        inputs += [source_prefix(context, src) for src in parts[:-1] if '://' not in src]
     return inputs
 
 
@@ -154,7 +165,7 @@ def compare(base, head, compose_files):
         run(['git', 'cat-file', '-e', f'{base}^{{commit}}'])
     except subprocess.CalledProcessError:
         run(['git', 'fetch', '--quiet', 'origin', base])
-    changed = run(['git', 'diff', '--name-only', base, head]).split()
+    changed = run(['git', 'diff', '--name-only', '--no-renames', base, head]).split()
     with tempfile.TemporaryDirectory() as tmp:
         base_dir = os.path.join(tmp, 'base')
         run(['git', 'worktree', 'add', '--detach', base_dir, base])
@@ -197,14 +208,13 @@ def main():
             print(f'Could not compare against {revision}: {e.stderr}', file=sys.stderr)
             affected.update(names)
             continue
-        global_change = any(path in GLOBAL_PATHS for path in changed)
         for name in names:
             build = head_services[name]['build']
-            inputs = dockerfile_inputs(os.path.join(build.get('context', '.'), build['dockerfile']))
+            context = build.get('context', '.')
+            inputs = dockerfile_inputs(context, os.path.join(context, build['dockerfile']))
             if (
-                global_change
-                or base_services.get(name, {}).get('build') != build
-                or any(path.startswith(prefix) for path in changed for prefix in inputs)
+                base_services.get(name, {}).get('build') != build
+                or any(matches(path, *source) for path in changed for source in inputs)
             ):
                 affected.add(name)
 
