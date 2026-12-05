@@ -2,6 +2,6 @@ change_type: bug_fix
 
 component: frontend
 
-note: Split the comma-joined `productIds` query parameter on `/api/recommendations` into whole product ids before calling the recommendation service, and drop the recommendation service's workaround for ids arriving one character per element.
+note: Send whole product ids from `/api/recommendations` to the recommendation service instead of one character per element, and drop the service's workaround for it.
 
 issues: [4462]
