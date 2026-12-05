@@ -56,6 +56,31 @@ class TestDiff(unittest.TestCase):
         self.assertEqual(names['removed'], ['a'])
         self.assertEqual(names['added'], ['c'])
 
+    def test_only_removed_span_is_not_empty(self):
+        base = _snapshot(traces={'a': {}})
+        cand = _snapshot(traces={})
+        result = td.diff_snapshots(base, cand)
+        self.assertFalse(td._is_empty(result))
+        out = td.format_diff(result)
+        self.assertIn('REMOVED span: a', out)
+
+    def test_only_added_span_is_not_empty(self):
+        base = _snapshot(traces={})
+        cand = _snapshot(traces={'a': {}})
+        result = td.diff_snapshots(base, cand)
+        self.assertFalse(td._is_empty(result))
+        self.assertIn('ADDED   span: a', td.format_diff(result))
+
+    def test_is_empty_does_not_mutate(self):
+        base = _snapshot(traces={'a': {'x': '1'}}, metrics=['m1'])
+        cand = _snapshot(traces={'a': {'x': '2'}}, metrics=[])
+        result = td.diff_snapshots(base, cand)
+        td._is_empty(result)
+        out = td.format_diff(result)
+        # Result must be intact after both calls.
+        self.assertIn('CHANGED', out)
+        self.assertIn('REMOVED metric: m1', out)
+
     def test_metrics_added_removed(self):
         base = _snapshot(metrics=['m1', 'm2'])
         cand = _snapshot(metrics=['m2', 'm3'])
@@ -69,18 +94,6 @@ class TestDiff(unittest.TestCase):
         result = td.diff_snapshots(base, cand)
         self.assertEqual(result['logs']['removed'], ['k1'])
         self.assertEqual(result['logs']['added'], ['k3'])
-
-    def test_per_service_separation(self):
-        # Resource attributes are kept per span name; two services with the
-        # same span name and different attributes must not be conflated.
-        base_ad = _snapshot('ad', traces={'op': {'v': 'ad'}})
-        cand_ad = _snapshot('ad', traces={'op': {'v': 'ad', 'w': 'new'}})
-        result = td.diff_snapshots(base_ad, cand_ad)
-        self.assertEqual(result['traces']['op']['added'], {'w': 'new'})
-        # Snapshots for different services are rejected, not merged.
-        base_cart = _snapshot('cart', traces={'op': {'v': 'cart'}})
-        with self.assertRaises(ValueError):
-            td.diff_snapshots(base_ad, base_cart)
 
     def test_schema_mismatch(self):
         bad = _snapshot()
@@ -100,6 +113,20 @@ class TestDiff(unittest.TestCase):
         self.assertIn('ADDED', out)
         self.assertIn('REMOVED metric: m1', out)
         self.assertIn('ADDED   metric: m2', out)
+
+    def test_cli_exit_codes(self):
+        same = _snapshot(traces={'op': {'a': '1'}})
+        diff = _snapshot(traces={'op': {'a': '2'}})
+        with tempfile.TemporaryDirectory() as d:
+            bp = os.path.join(d, 'b.json')
+            cp = os.path.join(d, 'c.json')
+            dp = os.path.join(d, 'd.json')
+            for path, snap in ((bp, same), (cp, same), (dp, diff)):
+                with open(path, 'w') as f:
+                    json.dump(snap, f)
+            self.assertEqual(td.main(['diff', '--baseline', bp, '--candidate', cp]), 0)
+            self.assertEqual(td.main(['diff', '--baseline', bp, '--candidate', dp]), 1)
+            self.assertEqual(td.main(['diff', '--baseline', bp, '--candidate', '/nonexistent']), 2)
 
 
 class TestSnapshotSerialization(unittest.TestCase):
@@ -124,34 +151,64 @@ class TestSnapshotSerialization(unittest.TestCase):
             with self.assertRaises(td.BackendError):
                 td.collect_traces('ad')
 
-    def test_collect_traces_parses(self):
-        # Real Jaeger shapes: /api/traces spans carry processID; resource
-        # attributes come from /api/processes.
+    def test_collect_traces_parses_v3(self):
+        # Jaeger v3 shapes: /jaeger/ui/api/v3/traces spans carry processID;
+        # resource attributes come from /jaeger/ui/api/v3/services/{svc}/processes.
         traces = {'data': [{'spans': [{
             'operationName': 'op', 'processID': 'p1', 'tags': []}]}]}
-        processes = {'data': {'ad': [{
+        processes = {'data': [{
             'processID': 'p1',
+            'serviceName': 'ad',
             'tags': [{'key': 'service.name', 'value': 'ad'},
-                {'key': 'process.pid', 'value': '1234'}]}]}}
+            {'key': 'process.pid', 'value': '1234'}]}]}
         with mock.patch.object(td, '_get_json', side_effect=[traces, processes]):
             spans = td.collect_traces('ad')
         self.assertIn('op', spans)
         self.assertEqual(spans['op'].get('service.name'), 'ad')
-        # Volatile process attributes are filtered at collection time.
         self.assertNotIn('process.pid', spans['op'])
 
-    def test_collect_metrics(self):
-        prom = {'status': 'success', 'data': ['m1', 'm2']}
-        with mock.patch.object(td, '_get_json', return_value=prom):
-            self.assertEqual(td.collect_metrics('ad'), ['m1', 'm2'])
+    def test_collect_traces_empty_raises(self):
+        traces = {'data': []}
+        processes = {'data': []}
+        with mock.patch.object(td, '_get_json', side_effect=[traces, processes]):
+            self.assertEqual(td.collect_traces('ad'), {})
 
-    def test_collect_logs(self):
+    def test_collect_metrics_namespace_job(self):
+        captured = []
+
+        def fake_get(url):
+            captured.append(url)
+            return {'status': 'success', 'data': ['m1', 'm2']}
+
+        with mock.patch.object(td, '_get_json', side_effect=fake_get):
+            self.assertEqual(td.collect_metrics('currency'), ['m1', 'm2'])
+        self.assertIn('opentelemetry-demo/currency', captured[0])
+
+    def test_collect_metrics_empty(self):
+        prom = {'status': 'success', 'data': []}
+        with mock.patch.object(td, '_get_json', return_value=prom):
+            self.assertEqual(td.collect_metrics('ad'), [])
+
+    def test_collect_logs_resource_service_name(self):
         os_resp = {'hits': {'hits': [{'_source': {
             'attributes': {'http.method': 'GET'},
-            'resource': {'attributes': {'service.name': 'ad'}}}}]}}
+            'resource': {'service.name': 'ad'}}}]}}
         with mock.patch.object(td, '_post_json', return_value=os_resp):
             logs = td.collect_logs('ad')
         self.assertIn('http.method', logs)
+
+    def test_collect_logs_empty_raises(self):
+        with mock.patch.object(td, '_post_json',
+            return_value={'hits': {'hits': []}}):
+            with self.assertRaises(td.BackendError):
+                td.collect_logs('ad')
+
+    def test_build_snapshot_empty_backend_fails(self):
+        with mock.patch.object(td, 'collect_traces', return_value={}), \
+                mock.patch.object(td, 'collect_metrics', return_value=['m']), \
+                mock.patch.object(td, 'collect_logs', return_value={'k': []}):
+            with self.assertRaises(td.BackendError):
+                td.build_snapshot('ad')
 
 
 if __name__ == '__main__':

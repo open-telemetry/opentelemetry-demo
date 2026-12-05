@@ -10,31 +10,41 @@ Weaver registry validation or the existing telemetry tests.
 
 ## Prerequisites
 
-Start the demo with the observability stack so Jaeger, Prometheus and
-OpenSearch are running:
+Start the demo with the observability stack:
 
 ```sh
 docker compose -f compose.yaml -f compose.observability.yaml up
 ```
 
-Backend endpoints default to `localhost` ports 16686 (Jaeger), 9090
-(Prometheus) and 9200 (OpenSearch). Override with `JAEGER_URL`,
-`PROMETHEUS_URL`, `OPENSEARCH_URL` and `OPENSEARCH_INDEX` if needed.
+The tool queries three backends. All are configurable via environment
+variables:
+
+| Variable | Default | Notes |
+| --- | --- | --- |
+| `JAEGER_URL` | `http://localhost:16686` | Jaeger v3 API under `/jaeger/ui/api/v3/` |
+| `PROMETHEUS_URL` | `http://localhost:9090` | Metrics API |
+| `OPENSEARCH_URL` | `http://localhost:9200` | Logs index `otel-logs-*` |
+| `OPENSEARCH_INDEX` | `otel-logs-*` | Index pattern |
+
+Port publishing depends on your Compose setup: `JAEGER_UI_PORT`,
+`PROMETHEUS_PORT` and the OpenSearch port may not be published to the host
+by default. Either publish them or point the variables at reachable
+endpoints (e.g. a running container's address).
 
 ## Capture a baseline
 
-With the baseline service image running, generate some traffic, then:
+With the baseline service image running, generate traffic, then:
 
 ```sh
 make telemetry-snapshot SERVICE=ad OUTPUT=ad-baseline.json
-# or directly:
+# or:
 python internal/tools/telemetry_diff.py snapshot --service ad --output ad-baseline.json
 ```
 
 ## Capture a candidate
 
-Manually switch the service image to the PR build, generate the same kind of
-traffic, and capture again:
+Manually switch the service image to the PR build, generate the same kind
+of traffic, and capture again:
 
 ```sh
 make telemetry-snapshot SERVICE=ad OUTPUT=ad-candidate.json
@@ -49,24 +59,30 @@ python internal/tools/telemetry_diff.py diff --baseline ad-baseline.json --candi
 ```
 
 The output labels differences as `REMOVED` (in baseline only), `ADDED`
-(in candidate only) and `CHANGED` (same key, different value). The command
-exits non-zero when differences are found.
+(in candidate only) and `CHANGED` (same key, different value).
+
+Exit codes: `0` no differences, `1` differences found, `2` invalid
+snapshots or backend/processing errors.
 
 ## What is captured
 
-- **Traces**: span names and their resource attributes (from Jaeger).
-- **Metrics**: metric names reported by Prometheus for the service.
-- **Logs**: log attribute keys and associated resource attribute keys
-  (from OpenSearch). Log bodies are never stored.
+- **Traces**: span names and resource attributes from Jaeger v3
+  (`/jaeger/ui/api/v3/traces` and `/services/{svc}/processes`).
+- **Metrics**: metric names from Prometheus where
+  `job="opentelemetry-demo/<service>"` (the OTLP `service.name` maps to a
+  namespace-qualified `job` label).
+- **Logs**: log attribute keys and resource attribute keys from
+  OpenSearch (`resource.service.name` field). Log bodies are never
+  stored.
 
 Per-instance values (`service.instance.id`, `process.pid`,
 `telemetry.sdk.version`) are ignored during diffing.
 
 ## Limitations
 
-- Telemetry is sampled; short-lived or rare spans may not appear in either
-  snapshot. Use a representative traffic window.
-- Query windows matter: the Jaeger lookback defaults to `1h`. Capture both
-  snapshots over similar time windows.
-- Resource attributes are compared per span/metric context, not globally.
-- An unavailable backend is an error, not an empty result.
+- Telemetry is sampled; rare spans may not appear in either snapshot.
+- The Jaeger lookback defaults to `1h`; capture both snapshots over
+  similar windows.
+- A backend returning no data for the requested service is an error, not
+  an empty result - snapshots are never silently empty.
+- Resource attributes are compared per span/metric context.
