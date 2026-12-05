@@ -104,7 +104,7 @@ public class RecommendationService extends RecommendationServiceGrpc.Recommendat
       span.setAttribute("demo.product.count", products.count());
 
       List<String> filtered = new ArrayList<>(products.unique());
-      filtered.removeAll(requestedIds(requestProductIds));
+      filtered.removeAll(new HashSet<>(requestProductIds));
       span.setAttribute("demo.product.filtered.count", filtered.size());
 
       Collections.shuffle(filtered, ThreadLocalRandom.current());
@@ -119,18 +119,6 @@ public class RecommendationService extends RecommendationServiceGrpc.Recommendat
     } finally {
       span.end();
     }
-  }
-
-  // The frontend sends the ids as one repeated element per character: its API route
-  // (src/frontend/pages/api/recommendations.ts) hands the comma-joined query string to the
-  // gRPC client as if it were an array. Those elements are joined back together before
-  // splitting on the commas between ids. A client that sends whole ids still works.
-  private static Set<String> requestedIds(List<String> requestProductIds) {
-    boolean oneCharacterEach =
-        !requestProductIds.isEmpty()
-            && requestProductIds.stream().allMatch(id -> id.length() == 1);
-    String joined = String.join(oneCharacterEach ? "" : ",", requestProductIds);
-    return new HashSet<>(List.of(joined.split(",")));
   }
 
   // Simulates the memory leak behind the recommendationCacheFailure feature flag: every
