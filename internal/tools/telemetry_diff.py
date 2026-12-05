@@ -4,9 +4,9 @@
 """Capture and diff runtime telemetry snapshots for a demo service.
 
 Backends queried (all configurable via environment variables):
-- Jaeger: JAEGER_URL, default http://localhost:16686
+- Jaeger: JAEGER_URL, default http://localhost:16686 (v3 API under /jaeger/ui/api/v3/)
 - Prometheus: PROMETHEUS_URL, default http://localhost:9090
-- OpenSearch: OPENSEARCH_URL, default http://localhost:9200
+- OpenSearch: OPENSEARCH_URL, default http://localhost:9200 (index otel-logs-*)
 
 Snapshots contain only attribute names/values needed for regression
 comparison: no log bodies, span payloads, or credentials.
@@ -32,8 +32,10 @@ VOLATILE_ATTRIBUTES = frozenset({
 JAEGER_URL = os.environ.get('JAEGER_URL', 'http://localhost:16686')
 PROMETHEUS_URL = os.environ.get('PROMETHEUS_URL', 'http://localhost:9090')
 OPENSEARCH_URL = os.environ.get('OPENSEARCH_URL', 'http://localhost:9200')
-# OpenSearch index pattern used by the collector's logs pipeline.
 OPENSEARCH_INDEX = os.environ.get('OPENSEARCH_INDEX', 'otel-logs-*')
+# Prometheus job label is "<service.namespace>/<service.name>".
+PROMETHEUS_NAMESPACE = os.environ.get('PROMETHEUS_NAMESPACE',
+    'opentelemetry-demo')
 
 
 class BackendError(Exception):
@@ -59,61 +61,8 @@ def _post_json(url, body, timeout=15):
         raise BackendError(f'POST {url} failed: {exc}') from exc
 
 
-# ---------------------------------------------------------------------------
-# Collection
-# ---------------------------------------------------------------------------
-
-def _jaeger_processes(service):
-    """Return {process_id: {attr: value}} of resource attributes.
-
-    Jaeger v3 stores resource attributes on the process object.
-    GET /jaeger/ui/api/v3/services/{svc}/processes returns
-    {"data": [{"processID": ..., "serviceName": ..., "tags": [{"key","value"}]}]}
-    """
-    params = urllib.parse.urlencode({'limit': 1000})
-    data = _get_json(
-        f'{JAEGER_URL}/jaeger/ui/api/v3/services/'
-        f'{urllib.parse.quote(service)}/processes?{params}')
-    processes = {}
-    for proc in data.get('data', []):
-        pid = proc.get('processID', proc.get('process_id', ''))
-        processes[pid] = {
-            t['key']: t.get('value')
-            for t in proc.get('tags', [])
-            if not _is_volatile(t['key'])
-        }
-    return processes
-
-
-def collect_traces(service, lookback='1h', limit=100):
-    """Return {span_name: {resource_attr: value}} from Jaeger v3."""
-    # v3 uses absolute time bounds; lookback is converted to start_time_min.
-    now = datetime.now(timezone.utc)
-    try:
-        delta = _parse_lookback(lookback)
-    except ValueError:
-        delta = timedelta(hours=1)
-    params = urllib.parse.urlencode({
-        'query.service_name': service,
-        'query.start_time_min': int((now - delta).timestamp() * 1_000_000),
-        'query.start_time_max': int(now.timestamp() * 1_000_000),
-        'query.limit': limit,
-    })
-    data = _get_json(f'{JAEGER_URL}/jaeger/ui/api/v3/traces?{params}')
-    processes = _jaeger_processes(service)
-    spans = {}
-    for trace in data.get('data', []):
-        for span in trace.get('spans', []):
-            resource = processes.get(
-                span.get('processID', span.get('process_id', '')), {})
-            name = span.get('operationName', span.get('operation_name',
-                                                    '<unknown>'))
-            spans.setdefault(name, dict(resource))
-    return spans
-
-
 def _parse_lookback(lookback):
-    """Parse '1h'/'30m'/'2d' style durations into a timedelta."""
+    """Parse '1h'/'30m'/'2d' durations into a timedelta."""
     units = {'s': 'seconds', 'm': 'minutes', 'h': 'hours', 'd': 'days'}
     value, unit = lookback[:-1], lookback[-1]
     if unit not in units or not value.isdigit():
@@ -121,40 +70,119 @@ def _parse_lookback(lookback):
     return timedelta(**{units[unit]: int(value)})
 
 
-def collect_metrics(service, lookback=None):
-    """Return metric names scraped by Prometheus for the service.
+def _window(lookback):
+    """Return (start, end) datetimes for the lookback window."""
+    end = datetime.now(timezone.utc)
+    return end - _parse_lookback(lookback), end
 
-    The collector's OTLP metrics endpoint maps the OTel ``service.name``
-    resource attribute to the Prometheus ``job`` label as
-    ``<service.namespace>/<service.name>``.
+
+def _is_volatile(key):
+    return key in VOLATILE_ATTRIBUTES
+
+
+# ---------------------------------------------------------------------------
+# Collection
+# ---------------------------------------------------------------------------
+
+def _otlp_attr_value(value):
+    """Extract a scalar from an OTLP JSON attribute value object."""
+    for k in ('stringValue', 'intValue', 'doubleValue', 'boolValue'):
+        if k in value:
+            return value[k]
+    if 'arrayValue' in value or 'kvlistValue' in value:
+        return json.dumps(value, sort_keys=True)
+    return value
+
+
+def _otlp_attrs(attributes):
+    """Convert OTLP JSON attributes list to {key: value}."""
+    result = {}
+    for attr in attributes or []:
+        key = attr.get('key')
+        if key and not _is_volatile(key):
+            result[key] = _otlp_attr_value(attr.get('value', {}))
+    return result
+
+
+def collect_traces(service, start, end, limit=100):
+    """Return {span_name: {resource_attr: value}} from Jaeger v3.
+
+    GET /jaeger/ui/api/v3/traces returns OTLP-shaped JSON:
+    {"result": {"resourceSpans": [{"resource": {"attributes": [...]},
+    "scopeSpans": [{"spans": [{"name": ...}]}]}]}}
     """
-    selector = urllib.parse.quote('{job="opentelemetry-demo/' + service + '"}')
-    data = _get_json(
-        f'{PROMETHEUS_URL}/api/v1/label/__name__/values?match[]={selector}')
+    params = urllib.parse.urlencode({
+        'query.service_name': service,
+        'query.start_time_min': start.strftime('%Y-%m-%dT%H:%M:%SZ'),
+        'query.start_time_max': end.strftime('%Y-%m-%dT%H:%M:%SZ'),
+        'query.num_traces': limit,
+    })
+    data = _get_json(f'{JAEGER_URL}/jaeger/ui/api/v3/traces?{params}')
+    spans = {}
+    for rs in data.get('result', {}).get('resourceSpans', []):
+        resource = _otlp_attrs(rs.get('resource', {}).get('attributes'))
+        for ss in rs.get('scopeSpans', []):
+            for span in ss.get('spans', []):
+                name = span.get('name', '<unknown>')
+                spans.setdefault(name, dict(resource))
+    return spans
+
+
+def collect_metrics(service, start, end):
+    """Return metric names emitted within the window.
+
+    Prometheus /api/v1/series with start/end returns only series active in
+    the window, avoiding stale historical series metadata.
+    """
+    selector = urllib.parse.quote(
+        '{job="' + PROMETHEUS_NAMESPACE + '/' + service + '"}')
+    params = urllib.parse.urlencode({
+        'match[]': selector,
+        'start': start.timestamp(),
+        'end': end.timestamp(),
+    })
+    data = _get_json(f'{PROMETHEUS_URL}/api/v1/series?{params}')
     if data.get('status') != 'success':
         raise BackendError(f'Prometheus query failed: {data}')
-    return sorted(data.get('data', []))
+    names = set()
+    for series in data.get('data', []):
+        name = series.get('__name__')
+        if name:
+            names.add(name)
+    return sorted(names)
 
 
-def collect_logs(service, size=200):
-    """Return {attribute_key: set(resource_attr_keys)} from OpenSearch."""
+def collect_logs(service, start, end, size=200):
+    """Return {attribute_key: set(resource_attr_keys)} from OpenSearch.
+
+    Filters on @timestamp within the lookback window, newest first, and
+    uses an exact term match on resource.service.name.keyword.
+    """
     query = {
         'size': size,
-        'query': {'match': {'resource.service.name': service}},
+        'sort': [{'@timestamp': {'order': 'desc'}}],
+        'query': {
+            'bool': {
+                'filter': [
+                    {'term': {'resource.service.name.keyword': service}},
+                    {'range': {
+                        '@timestamp': {
+                            'gte': start.isoformat(),
+                            'lte': end.isoformat(),
+                        },
+                    }},
+                ],
+            },
+        },
         '_source': [
             'attributes',
             'resource.service.name',
             'resource.attributes',
-            'dropped_attributes_count',
         ],
     }
     data = _post_json(f'{OPENSEARCH_URL}/{OPENSEARCH_INDEX}/_search', query)
-    hits = data.get('hits', {}).get('hits', [])
-    if not hits:
-        raise BackendError(
-            f'OpenSearch returned no log documents for service {service!r}')
     attr_keys = {}
-    for hit in hits:
+    for hit in data.get('hits', {}).get('hits', []):
         src = hit.get('_source', {})
         attrs = src.get('attributes', {})
         resource = src.get('resource', {})
@@ -169,25 +197,22 @@ def collect_logs(service, size=200):
 # ---------------------------------------------------------------------------
 
 def build_snapshot(service, lookback='1h'):
+    start, end = _window(lookback)
     telemetry = {
-        'traces': collect_traces(service, lookback),
-        'metrics': collect_metrics(service),
-        'logs': collect_logs(service),
+        'traces': collect_traces(service, start, end),
+        'metrics': collect_metrics(service, start, end),
+        'logs': collect_logs(service, start, end),
     }
-    # Fail loudly rather than writing a snapshot of silently empty results.
-    if not telemetry['traces']:
+    # A service emitting no telemetry at all is almost certainly a typo or
+    # a service that is not running; empty individual signals are fine.
+    if not any(telemetry.values()):
         raise BackendError(
-            f'Jaeger returned no spans for service {service!r}')
-    if not telemetry['metrics']:
-        raise BackendError(
-            f'Prometheus returned no metrics for service {service!r}')
-    if not telemetry['logs']:
-        raise BackendError(
-            f'OpenSearch returned no log attributes for service {service!r}')
+            f'No telemetry found for service {service!r} in any backend')
     return {
         'schema_version': SCHEMA_VERSION,
         'service': service,
-        'captured_at': datetime.now(timezone.utc).isoformat(),
+        'captured_at': end.isoformat(),
+        'lookback': lookback,
         'telemetry': telemetry,
     }
 
@@ -195,10 +220,6 @@ def build_snapshot(service, lookback='1h'):
 # ---------------------------------------------------------------------------
 # Diff
 # ---------------------------------------------------------------------------
-
-def _is_volatile(key):
-    return key in VOLATILE_ATTRIBUTES
-
 
 def _diff_attrs(baseline, candidate):
     """Diff two {key: value} dicts, ignoring volatile keys."""
@@ -226,59 +247,50 @@ def diff_snapshots(baseline, candidate):
 
     bsvc, csvc = baseline.get('service'), candidate.get('service')
     if bsvc != csvc:
-        raise ValueError(
-            f'Snapshot service mismatch: {bsvc!r} vs {csvc!r}')
+        raise ValueError(f'Snapshot service mismatch: {bsvc!r} vs {csvc!r}')
 
     bt = baseline.get('telemetry', {})
     ct = candidate.get('telemetry', {})
     result = {'service': bsvc, 'traces': {}, 'metrics': {}, 'logs': {}}
 
-    # Resource attributes per span operation.
-    for name in sorted(set(bt.get('traces', {})) | set(ct.get('traces', {}))):
-        b_attrs = bt.get('traces', {}).get(name, {})
-        c_attrs = ct.get('traces', {}).get(name, {})
-        removed, added, changed = _diff_attrs(b_attrs, c_attrs)
+    b_traces, c_traces = bt.get('traces', {}), ct.get('traces', {})
+    # Span names: added/removed reported once, without per-attribute noise.
+    b_names, c_names = set(b_traces), set(c_traces)
+    removed_names = b_names - c_names
+    added_names = c_names - b_names
+
+    # Resource attribute diffs only for spans present in both snapshots.
+    for name in sorted(b_names & c_names):
+        removed, added, changed = _diff_attrs(b_traces[name], c_traces[name])
         if removed or added or changed:
             result['traces'][name] = {
                 'removed': removed, 'added': added, 'changed': changed}
+    if removed_names or added_names:
+        result['traces']['<span-names>'] = {
+            'removed': sorted(removed_names),
+            'added': sorted(added_names),
+        }
 
-    # Span names.
-    b_names, c_names = set(bt.get('traces', {})), set(ct.get('traces', {}))
-    result['traces']['<span-names>'] = {
-        'removed': sorted(b_names - c_names),
-        'added': sorted(c_names - b_names),
-    } if (b_names - c_names or c_names - b_names) else {}
-
-    # Metrics: names only.
     b_metrics, c_metrics = set(bt.get('metrics', [])), set(ct.get('metrics', []))
     result['metrics'] = {
         'removed': sorted(b_metrics - c_metrics),
         'added': sorted(c_metrics - b_metrics),
     }
 
-    # Logs: attribute keys.
     b_logs, c_logs = bt.get('logs', {}), ct.get('logs', {})
     result['logs'] = {
         'removed': sorted(set(b_logs) - set(c_logs)),
         'added': sorted(set(c_logs) - set(b_logs)),
     }
-
-    # Resource attributes captured at top level are compared per telemetry
-    # type where available; volatile keys are filtered by _diff_attrs.
     return result
 
 
 def _is_empty(result):
     """Pure predicate: True when the diff contains no differences."""
     traces = result.get('traces', {})
-    span_names = traces.get('<span-names>', {})
     for name, diff in traces.items():
-        if name == '<span-names>':
-            continue
         if diff.get('removed') or diff.get('added') or diff.get('changed'):
             return False
-    if span_names.get('removed') or span_names.get('added'):
-        return False
     if result.get('metrics', {}).get('removed') or \
             result.get('metrics', {}).get('added'):
         return False
@@ -369,7 +381,8 @@ def main(argv=None):
 
     snap = sub.add_parser('snapshot', help='capture telemetry for a service')
     snap.add_argument('--service', required=True, help='service name (e.g. ad)')
-    snap.add_argument('--lookback', default='1h', help='Jaeger lookback window')
+    snap.add_argument('--lookback', default='1h',
+        help='time window for all backends (e.g. 1h, 30m)')
     snap.add_argument('--output', '-o', help='output JSON file')
     snap.set_defaults(func=cmd_snapshot)
 
