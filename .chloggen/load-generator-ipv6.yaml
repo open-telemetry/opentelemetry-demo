@@ -1,0 +1,7 @@
+change_type: bug_fix
+
+component: load-generator
+
+note: Honor IPV6_ENABLED for the default Compose network and bind Locust's web UI to "::" (dual-stack) when IPv6 is enabled, fixing frontend-proxy access to /loadgen
+
+issues: [4053]
