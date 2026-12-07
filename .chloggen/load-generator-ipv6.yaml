@@ -1,0 +1,7 @@
+change_type: bug_fix
+
+component: load-generator
+
+note: Bind Locust's web UI to "::" when IPV6_ENABLED is true, fixing frontend-proxy access to /loadgen on IPv6-enabled networks
+
+issues: [4053]
