@@ -58,6 +58,10 @@ make telemetry-diff BASELINE=ad-baseline.json CANDIDATE=ad-candidate.json
 python internal/tools/telemetry_diff.py diff --baseline ad-baseline.json --candidate ad-candidate.json
 ```
 
+Snapshot files written to the repository root as `*-baseline.json` and
+`*-candidate.json` are covered by `.gitignore` and are not meant to be
+committed.
+
 The output labels differences as `REMOVED` (in baseline only), `ADDED`
 (in candidate only) and `CHANGED` (same key, different value).
 
