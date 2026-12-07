@@ -6,6 +6,7 @@ require "pony"
 require "sinatra"
 require "open_feature/sdk"
 require "openfeature/flagd/provider"
+require "openfeature/ofrep/provider"
 
 require "opentelemetry/sdk"
 require "opentelemetry-logs-sdk"
@@ -17,16 +18,32 @@ require "opentelemetry/instrumentation/sinatra"
 
 set :port, ENV["EMAIL_PORT"]
 
-# Initialize OpenFeature SDK with flagd provider
-flagd_client = OpenFeature::Flagd::Provider.build_client
-flagd_client.configure do |config|
-  config.host = ENV.fetch("FLAGD_HOST", "localhost")
-  config.port = ENV.fetch("FLAGD_PORT", 8013).to_i
-  config.tls = ENV.fetch("FLAGD_TLS", "false") == "true"
+# Initialize OpenFeature SDK with a flagd (gRPC) or OFREP provider
+def build_feature_flag_provider
+  protocol = ENV.fetch("FLAGD_PROTOCOL", "").strip.downcase
+  host = ENV.fetch("FLAGD_HOST", "localhost")
+
+  case protocol
+  when "", "grpc"
+    flagd_client = OpenFeature::Flagd::Provider.build_client
+    flagd_client.configure do |config|
+      config.host = host
+      config.port = ENV.fetch("FLAGD_PORT", 8013).to_i
+      config.tls = ENV.fetch("FLAGD_TLS", "false") == "true"
+    end
+    flagd_client
+  when "ofrep"
+    port = ENV.fetch("FLAGD_OFREP_PORT", 8016)
+    OpenFeature::OFREP::Provider.new(
+      configuration: OpenFeature::OFREP::Configuration.new(base_url: "http://#{host}:#{port}")
+    )
+  else
+    raise ArgumentError, "unsupported FLAGD_PROTOCOL #{protocol.inspect}: expected \"grpc\" or \"ofrep\""
+  end
 end
 
 OpenFeature::SDK.configure do |config|
-  config.set_provider(flagd_client)
+  config.set_provider(build_feature_flag_provider)
 end
 
 OpenTelemetry::SDK.configure do |c|
@@ -64,7 +81,9 @@ def send_email(data)
   tracer.in_span("send_email") do |span|
     # Check if memory leak flag is enabled
     client = OpenFeature::SDK.build_client
-    memory_leak_multiplier = client.fetch_number_value(flag_key: "emailMemoryLeak", default_value: 0)
+    # The OFREP provider requires a targeting key; the order ID identifies this evaluation
+    evaluation_context = OpenFeature::SDK::EvaluationContext.new(targeting_key: data.order.order_id)
+    memory_leak_multiplier = client.fetch_integer_value(flag_key: "emailMemoryLeak", default_value: 0, evaluation_context: evaluation_context)
 
     # To speed up the memory leak we create a long email body
     confirmation_content = erb(:confirmation, locals: { order: data.order })

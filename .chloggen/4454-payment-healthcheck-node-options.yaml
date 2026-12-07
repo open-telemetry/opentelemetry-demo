@@ -1,0 +1,7 @@
+change_type: bug_fix
+
+component: payment
+
+note: Load the auto-instrumentation through the image `CMD` instead of `NODE_OPTIONS`, so the healthcheck no longer boots the SDK and causes memory thrashing and high block I/O.
+
+issues: [4454]
