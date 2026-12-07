@@ -52,7 +52,7 @@ receivers:
   otlp:
     protocols:
       grpc:
-        endpoint: ${env:JAEGER_HOST}:${env:JAEGER_GRPC_PORT}
+        endpoint: ":${env:JAEGER_GRPC_PORT}"
 
 processors:
   batch:

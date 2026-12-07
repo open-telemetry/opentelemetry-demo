@@ -22,6 +22,7 @@ networks:
   default:
     name: opentelemetry-demo
     driver: bridge
+    enable_ipv6: ${IPV6_ENABLED:-false}
 
 services:
   # ******************
@@ -273,6 +274,7 @@ services:
       - "${FRONTEND_PORT}"
     environment:
       - PORT=${FRONTEND_PORT}
+      - IPV6_ENABLED
       - FRONTEND_ADDR
       - AD_ADDR
       - CART_ADDR
@@ -373,6 +375,7 @@ services:
       - TELEMETRY_DOCS_PORT
       - CHATBOT_HOST
       - CHATBOT_PORT
+      - IPV6_ENABLED
     healthcheck:
       test: ["CMD", "bash", "-c", "echo > /dev/tcp/localhost/${ENVOY_PORT}"]
       start_period: 10s
