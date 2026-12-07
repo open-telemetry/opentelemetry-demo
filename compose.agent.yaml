@@ -52,6 +52,7 @@ services:
       - FLAGD_PROTOCOL
       - FLAGD_OFREP_PORT
       - OTEL_PYTHON_SDK_INTERNAL_METRICS_ENABLED=true
+      - IPV6_ENABLED
     depends_on:
       otel-collector:
         condition: service_started
@@ -90,6 +91,7 @@ services:
       - OTEL_RESOURCE_ATTRIBUTES=${OTEL_RESOURCE_ATTRIBUTES},service.criticality=low
       - OTEL_SERVICE_NAME=mcp
       - OTEL_PYTHON_SDK_INTERNAL_METRICS_ENABLED=true
+      - IPV6_ENABLED
     depends_on:
       frontend:
         condition: service_started
@@ -125,6 +127,7 @@ services:
       - OTEL_PYTHON_SDK_INTERNAL_METRICS_ENABLED=true
       - OPAMP_SERVER_ENDPOINT=https://${OPAMP_SERVER_HOST}:4320/v1/opamp
       - OPAMP_SERVER_TLS_INSECURE_SKIP_VERIFY=true
+      - IPV6_ENABLED
     depends_on:
       agent:
         condition: service_started

@@ -110,7 +110,7 @@ class Agent:
         agent_port = int(os.getenv("AGENT_PORT", "8010"))
         agent_config = uvicorn.Config(
             app=self.app,
-            host="0.0.0.0",
+            host="::" if os.getenv("IPV6_ENABLED") == "true" else "0.0.0.0",
             port=agent_port,
             log_level="info",
         )

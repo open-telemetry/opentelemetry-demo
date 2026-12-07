@@ -50,6 +50,8 @@ services:
     restart: unless-stopped
     environment:
       - "GF_INSTALL_PLUGINS=grafana-opensearch-datasource"
+      # Bind the dual-stack wildcard so Grafana accepts IPv4 and IPv6.
+      - "GF_SERVER_HTTP_ADDR=[::]"
     volumes:
       - ./src/grafana/grafana.ini:/etc/grafana/grafana.ini
       - ./src/grafana/provisioning/:/etc/grafana/provisioning/
@@ -74,6 +76,7 @@ services:
       - --web.enable-lifecycle
       - --web.route-prefix=/
       - --web.enable-otlp-receiver
+      - --web.listen-address=[::]:${PROMETHEUS_PORT}
       - --enable-feature=exemplar-storage
     volumes:
       - ./src/prometheus/prometheus-config.yaml:/etc/prometheus/prometheus-config.yaml

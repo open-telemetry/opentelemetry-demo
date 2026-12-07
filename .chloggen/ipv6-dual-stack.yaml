@@ -1,0 +1,7 @@
+change_type: bug_fix
+
+component: demo
+
+note: Enable IPv6 on the Compose network and dual-stack listeners for demo services, preserving IPv4 connectivity.
+
+issues: [4467]
