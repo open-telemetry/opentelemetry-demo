@@ -18,6 +18,14 @@ const {envDetector, hostDetector, osDetector, processDetector} = require('@opent
 
 const BAGGAGE_SPAN_ATTRIBUTES = ['session.id', 'enduser.id'];
 
+// The Next.js standalone server binds to HOSTNAME. When IPv6 is enabled on the
+// Compose network, bind the dual-stack wildcard so the frontend accepts both
+// IPv4 and IPv6 connections.
+// https://github.com/open-telemetry/opentelemetry-demo/issues/4467
+if (process.env.IPV6_ENABLED === 'true') {
+  process.env.HOSTNAME = '::';
+}
+
 const sdk = new NodeSDK({
   instrumentations: getNodeAutoInstrumentations(),
   spanProcessors: [
