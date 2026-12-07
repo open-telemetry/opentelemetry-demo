@@ -9,17 +9,8 @@ component: payment
 # A brief description of the change. Surround your text with quotes ("") if it needs to start with a backtick (`).
 note: >-
   Revert depending on the OpenTelemetry API only.
-  The payment service installs the OpenTelemetry SDK from npm again, loads it at startup,
-  and exports logs through `pino-opentelemetry-transport`.
+  The payment service installs the OpenTelemetry SDK from npm again, instead of copying in the
+  OpenTelemetry Operator's auto-instrumentation, and exports logs through `pino-opentelemetry-transport`.
 
 # One or more tracking issues or pull requests related to the change. You can use the PR number here if no issue exists.
 issues: [4264]
-
-# (Optional) One or more lines of additional information to render under the primary note.
-# These lines will be padded with 2 spaces and then inserted directly into the document.
-# Use a strip-chomping block scalar (|-) for multiline entries so no trailing
-# whitespace is emitted into CHANGELOG.md.
-subtext: |-
-  The image loads the SDK through its `CMD`. Deployments that override the payment command must keep
-  `--require @opentelemetry/auto-instrumentations-node/register` in it; avoid setting it via `NODE_OPTIONS`,
-  which also loads the SDK in the healthcheck.
