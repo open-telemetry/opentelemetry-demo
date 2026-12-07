@@ -3,7 +3,17 @@ GEM
   specs:
     base64 (0.3.0)
     bigdecimal (4.1.3)
+    connection_pool (3.0.3)
     date (3.6.0)
+    faraday (2.15.1)
+      faraday-net_http (>= 2.0, < 3.6)
+      json
+      logger
+    faraday-net_http (3.5.0)
+      net-http (~> 0.5)
+    faraday-net_http_persistent (2.3.1)
+      faraday (~> 2.5)
+      net-http-persistent (>= 4.0.4, < 5)
     google-protobuf (4.36.2)
       bigdecimal
       rake (~> 13.3)
@@ -60,6 +70,7 @@ GEM
     grpc (1.86.0-x86_64-linux-musl)
       google-protobuf (>= 3.25, < 5.0)
       googleapis-common-protos-types (~> 1.0)
+    json (3.2.0)
     logger (1.7.0)
     mail (2.9.1)
       logger
@@ -69,6 +80,11 @@ GEM
       net-smtp
     mini_mime (1.1.5)
     mustermann (3.1.1)
+    net-http (0.10.0)
+      net-protocol (>= 0.3.0)
+      uri (>= 0.11.1)
+    net-http-persistent (4.0.8)
+      connection_pool (>= 2.2.4, < 4)
     net-imap (0.6.8)
       date
       net-protocol
@@ -81,6 +97,9 @@ GEM
     nio4r (2.7.5)
     openfeature-flagd-provider (0.2.2)
       grpc (~> 1.50)
+      openfeature-sdk (~> 0.8.0)
+    openfeature-ofrep-provider (0.2.1)
+      faraday-net_http_persistent (~> 2.3)
       openfeature-sdk (~> 0.8.0)
     openfeature-sdk (0.8.1)
     opentelemetry-api (1.11.1)
@@ -327,6 +346,7 @@ GEM
       tilt (~> 2.0)
     tilt (2.10.0)
     timeout (0.6.1)
+    uri (1.1.2)
 
 PLATFORMS
   aarch64-linux-gnu
@@ -343,6 +363,7 @@ DEPENDENCIES
   google-protobuf (~> 4.36.2)
   net-smtp (~> 0.5.1)
   openfeature-flagd-provider (~> 0.1)
+  openfeature-ofrep-provider (~> 0.2)
   openfeature-sdk (~> 0.8)
   opentelemetry-common (~> 0.25)
   opentelemetry-exporter-otlp (~> 0.36)
@@ -361,7 +382,11 @@ DEPENDENCIES
 CHECKSUMS
   base64 (0.3.0) sha256=27337aeabad6ffae05c265c450490628ef3ebd4b67be58257393227588f5a97b
   bigdecimal (4.1.3) sha256=61ebe1e5e559bdc3cc6f2c0ee7f427321fc838f59611c294356eb04d6e21cf66
+  connection_pool (3.0.3) sha256=e0f8ee3ee0039396753e06e8a2dde0ef028e40f7df29e97f57da7577c489cb5e
   date (3.6.0) sha256=18ac945c4e24ebd93534f8eab8c2fd8c5604b3e977105b3798d62a1e8d27b580
+  faraday (2.15.1) sha256=8708154deda739c5e86cc42b74960e23e8491fce0eba9e11639a6a34b1ac288f
+  faraday-net_http (3.5.0) sha256=2e7094c34e38754ee048cc3df47376f8657005d9375f8473bce1c3b526a22e36
+  faraday-net_http_persistent (2.3.1) sha256=23ffba37d6a27807a10f033d01918ec958aa73fa6ff0fccfbcd5ce2d2e68fca3
   google-protobuf (4.36.2) sha256=2f8daff50ae14aad36ab0ccdcf284065fa71d726c444efe114e6db82ffe62494
   google-protobuf (4.36.2-aarch64-linux-gnu) sha256=c3279ec6eaa59f6ed6276eda2a33cffb4306471183ab79a332e698b8564f5169
   google-protobuf (4.36.2-aarch64-linux-musl) sha256=0772c9dde1e6dce9a6b44d1d35c28c29adee99d9bd6aff5e21840daeb22161ce
@@ -381,16 +406,20 @@ CHECKSUMS
   grpc (1.86.0-x86_64-darwin) sha256=6491bb7918c8719f13e5c807666a4a7a4f8a8d320130f5ebd0566a76585044ef
   grpc (1.86.0-x86_64-linux-gnu) sha256=b6089aa9c38370f36ace6350fb80ca71659ad730badbdd9d1b09d34d20a2aaba
   grpc (1.86.0-x86_64-linux-musl) sha256=d8db1c9b485ca5e9fe93b75a46e7f133c309c1fc93c4ed9885f9a89438eb5d14
+  json (3.2.0) sha256=4a4e222a9ee6ffb296ab3171b6b39d85fec83afc4e7b57eee17edf68c74aec87
   logger (1.7.0) sha256=196edec7cc44b66cfb40f9755ce11b392f21f7967696af15d274dde7edff0203
   mail (2.9.1) sha256=06574eca475253d6c18145dd70af80d0eb970182d55053497c5f4d797ea160e8
   mini_mime (1.1.5) sha256=8681b7e2e4215f2a159f9400b5816d85e9d8c6c6b491e96a12797e798f8bccef
   mustermann (3.1.1) sha256=4c6170c7234d5499c345562ba7c7dfe73e1754286dcc1abb053064d66a127198
+  net-http (0.10.0) sha256=1a2ff6e37a05724973c43f2bf7bf105f59c36a4cd0a7e9b1c021a0a566987c27
+  net-http-persistent (4.0.8) sha256=ef3de8319d691537b329053fae3a33195f8b070bbbfae8bf1a58c796081960e6
   net-imap (0.6.8) sha256=eb30bb62227b64a3af6b518b04b2375113d69f68f15de59b0193b07d98acf6d9
   net-pop (0.1.2) sha256=848b4e982013c15b2f0382792268763b748cce91c9e91e36b0f27ed26420dff3
   net-protocol (0.4.0) sha256=f9f90c8c6f64794a45160bf422177a336db12809de3beeeaa26b88fcd2e8c853
   net-smtp (0.5.2) sha256=35103cc04d6b2d94632f9928ede07483c24b70b9c0db1f231fea43909b678f3c
   nio4r (2.7.5) sha256=6c90168e48fb5f8e768419c93abb94ba2b892a1d0602cb06eef16d8b7df1dca1
   openfeature-flagd-provider (0.2.2) sha256=aec41ce5a8a4f4e303380c25b57558a43d5d6a84d62493197b1afde83440d4e6
+  openfeature-ofrep-provider (0.2.1) sha256=69db68a552120831993db7b3dc393600ef0fa9ac3abf4197d95c80b05a79a0bf
   openfeature-sdk (0.8.1) sha256=848384105923a686e93c154a445c60df5c540a99926a5c75c6d9c41201e24cda
   opentelemetry-api (1.11.1) sha256=d07f9987ea6240b3fd5ed5dd7450f93c58e403e0553e804069c23ae18ba61ff7
   opentelemetry-common (0.25.2) sha256=c035d44987789356fe8feeeb870708b44fe7564ffc032dec7200c39da92a911d
@@ -466,6 +495,7 @@ CHECKSUMS
   sinatra (4.2.2) sha256=3a0e63c600eb65d7ad6fa0d597a9533f2870d1862cc63ab7b0f7f0ad449ad42f
   tilt (2.10.0) sha256=b8c832e193e7e1c70a05d1c7154702499982d383c510c89d53127be468bba4f7
   timeout (0.6.1) sha256=78f57368a7e7bbadec56971f78a3f5ecbcfb59b7fcbb0a3ed6ddc08a5094accb
+  uri (1.1.2) sha256=89292e98eabbef6248b0a0ed5e7e398e152f83f17560023a6d94a7f492b169fb
 
 BUNDLED WITH
   4.0.10
