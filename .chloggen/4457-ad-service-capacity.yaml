@@ -1,0 +1,5 @@
+change_type: enhancement
+component: ad
+note: "Tune JVM memory settings (`-Xmx128m`, `-Xss512k`, `-XX:TieredStopAtLevel=1`, `MALLOC_ARENA_MAX=2`) so the service fits comfortably within its 300M container limit"
+issues: [4457]
+subtext:
