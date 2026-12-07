@@ -519,6 +519,9 @@ services:
         condition: service_started
       flagd:
         condition: service_started
+    read_only: true
+    tmpfs:
+      - /tmp
     logging: *logging
 
   # Product Catalog service
