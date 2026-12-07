@@ -1,0 +1,18 @@
+# Use this changelog template to create an entry for release notes.
+
+# One of 'breaking', 'deprecation', 'new_component', 'enhancement', 'bug_fix'
+change_type: bug_fix
+
+# The name of the component, or a single word describing the area of concern, (e.g. frontend, checkout, collector, load-generator)
+component: email
+
+# A brief description of the change. Surround your text with quotes ("") if it needs to start with a backtick (`).
+note: Fix the `emailMemoryLeak` feature flag, which always resolved to its default
+
+# One or more tracking issues or pull requests related to the change. You can use the PR number here if no issue exists.
+issues: [4466]
+
+# (Optional) One or more lines of additional information to render under the primary note.
+subtext: |-
+  The Ruby flagd provider does not support `fetch_number_value` and returned the
+  default (0), so the flag had no effect. Use `fetch_integer_value` instead.
