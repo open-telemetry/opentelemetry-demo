@@ -26,3 +26,4 @@ gem "opentelemetry-instrumentation-all",   "~> 0.101"
 
 gem "openfeature-sdk", "~> 0.8"
 gem "openfeature-flagd-provider", "~> 0.1"
+gem "openfeature-ofrep-provider", "~> 0.2"
