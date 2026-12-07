@@ -66,9 +66,9 @@ dependencies {
     }
 
     constraints {
-        implementation("org.xerial.snappy:snappy-java:1.1.10.9") { because("CVE-2026-108106") }
-        implementation("at.yawk.lz4:lz4-java:1.11.4") { because("CVE-2026-106451") }
-        implementation("com.fasterxml.jackson.core:jackson-databind:2.22.4") { because("CVE-2026-110879") }
+        implementation("org.xerial.snappy:snappy-java:1.1.10.12") { because("CVE-2026-108106") }
+        implementation("at.yawk.lz4:lz4-java:1.15.0") { because("CVE-2026-106451") }
+        implementation("com.fasterxml.jackson.core:jackson-databind:2.23.0") { because("CVE-2026-110879") }
     }
 }
 
