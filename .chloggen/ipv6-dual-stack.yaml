@@ -1,0 +1,7 @@
+change_type: bug_fix
+
+component: demo
+
+note: Enable IPv6 on the default Compose network when IPV6_ENABLED is true and bind service listeners to dual-stack addresses so they accept both IPv4 and IPv6
+
+issues: [4467]
