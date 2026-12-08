@@ -1,0 +1,12 @@
+change_type: breaking
+
+component: configuration
+
+note: "`.env.override` is no longer tracked by git. To set overrides, copy `.env.override.example` to `.env.override`."
+
+issues: [4386]
+
+subtext: |-
+  Forks that committed changes to `.env.override`: on your next sync, Git carries them into
+  `.env.override.example`, possibly with a merge conflict there. Check that file for secrets, and copy
+  it to `.env.override` before running the demo.

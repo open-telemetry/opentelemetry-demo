@@ -82,11 +82,24 @@ cd opentelemetry-demo/
 make start
 ```
 
+### Overriding Environment Variables
+
+To override variables from `.env`, copy the example file and edit the copy,
+which git ignores:
+
+```sh
+cp .env.override.example .env.override
+```
+
+Add API keys and other secrets only to the copy.
+
 ### Using Podman Instead of Docker
 
 The demo supports both Docker and Podman. Docker is the default container
-runtime. To use Podman instead, first set the `DOCKER_SOCK` to use podman,
-in `.env.override` uncomment `# DOCKER_SOCK=/run/user/1000/podman/podman.sock`
+runtime. To use Podman instead, first set the `DOCKER_SOCK` to use podman.
+In `.env.override` (see
+[Overriding Environment Variables](#overriding-environment-variables))
+uncomment `# DOCKER_SOCK=/run/user/1000/podman/podman.sock`.
 This is needed for the otel-collector to work correctly. For example, you should
 have:
 
@@ -446,7 +459,7 @@ make build-multiplatform
 
 To build and push multi-platform images to a registry, ensure to set
 `IMAGE_NAME` to the name of the registry and image repository to use in the
-`.env.override` file and run:
+`.env.override` file (create it from `.env.override.example`) and run:
 
 ```shell
 make build-multiplatform-and-push

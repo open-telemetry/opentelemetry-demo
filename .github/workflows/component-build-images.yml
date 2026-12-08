@@ -74,6 +74,7 @@ jobs:
         id: compose
         run: |
           set -o pipefail
+          touch .env.override
           SERVICES=$(docker compose --env-file .env --env-file .env.override $COMPOSE_FILES config --format json \
             | jq -r '.services | to_entries[] | select(.value.build) | .key' | xargs)
           echo "services=$SERVICES" >> "$GITHUB_OUTPUT"
