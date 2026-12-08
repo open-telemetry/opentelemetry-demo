@@ -21,7 +21,7 @@
     <PackageVersion Include="OpenTelemetry.OpAmp.Client" Version="0.11.0-alpha.1" />
     <PackageVersion Include="OpenTelemetry.Resources.Container" Version="1.21.0-beta.1" />
     <PackageVersion Include="OpenTelemetry.Resources.Host" Version="1.21.0-beta.1" />
-    <PackageVersion Include="StackExchange.Redis" Version="3.4.35" />
-    <PackageVersion Include="xunit.v3" Version="4.0.3" />
+    <PackageVersion Include="StackExchange.Redis" Version="3.5.0" />
+    <PackageVersion Include="xunit.v3" Version="4.0.4" />
   </ItemGroup>
 </Project>
