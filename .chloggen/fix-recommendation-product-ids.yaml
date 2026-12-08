@@ -1,0 +1,7 @@
+change_type: bug_fix
+
+component: frontend
+
+note: Send whole product ids from `/api/recommendations` to the recommendation service instead of one character per element, and drop the service's workaround for it.
+
+issues: [4462]
