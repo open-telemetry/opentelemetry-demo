@@ -63,7 +63,7 @@ defmodule FlagdUi.MixProject do
       {:req, "~> 0.7.5"},
       {:telemetry_metrics, "~> 1.2.0"},
       {:telemetry_poller, "~> 1.3.0"},
-      {:gettext, "~> 1.0.2"},
+      {:gettext, "~> 1.1.0"},
       {:jason, "~> 1.4.5"},
       {:dns_cluster, "~> 0.3.1"},
       {:bandit, "~> 1.15.0"},
