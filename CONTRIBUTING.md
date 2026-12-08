@@ -91,7 +91,10 @@ which git ignores:
 cp .env.override.example .env.override
 ```
 
-Add API keys and other secrets only to the copy.
+If your fork needs overrides to run, commit them to `.env.override.example`
+instead of adding `.env.override` back to git. Anyone who clones the fork then
+copies the file before running the demo. Add API keys and other secrets only to
+the copy.
 
 ### Using Podman Instead of Docker
 
