@@ -9,7 +9,7 @@ import com.google.protobuf.gradle.*
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
-    kotlin("jvm") version "2.4.21"
+    kotlin("jvm") version "2.5.0"
     application
     id("java")
     id("idea")
@@ -63,6 +63,12 @@ dependencies {
         // Workaround for @javax.annotation.Generated
         // see: https://github.com/grpc/grpc-java/issues/3633
         implementation("javax.annotation:javax.annotation-api:1.3.2")
+    }
+
+    constraints {
+        implementation("org.xerial.snappy:snappy-java:1.1.10.12") { because("CVE-2026-108106") }
+        implementation("at.yawk.lz4:lz4-java:1.15.0") { because("CVE-2026-106451") }
+        implementation("com.fasterxml.jackson.core:jackson-databind:2.23.0") { because("CVE-2026-110879") }
     }
 }
 
