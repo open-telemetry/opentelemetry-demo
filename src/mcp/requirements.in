@@ -8,7 +8,7 @@ fastmcp==4.2.7
 fastapi==0.165.2
 opentelemetry-api==1.46.1
 opentelemetry-sdk==1.46.1
-opentelemetry-semantic-conventions==0.66b3
+opentelemetry-semantic-conventions==0.67b1
 opentelemetry-instrumentation-langchain==0.63.1
-opentelemetry-instrumentation-requests==0.66b3
-opentelemetry-instrumentation-httpx==0.66b3
+opentelemetry-instrumentation-requests==0.67b1
+opentelemetry-instrumentation-httpx==0.67b1
