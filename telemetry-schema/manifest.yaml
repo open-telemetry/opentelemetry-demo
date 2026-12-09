@@ -1,6 +1,7 @@
 # Copyright The OpenTelemetry Authors
 # SPDX-License-Identifier: Apache-2.0
 
+file_format: definition_manifest/2.0
 id: otel-demo
 name: OpenTelemetry Demo Telemetry Schema
 semconv_version: 1.45.0

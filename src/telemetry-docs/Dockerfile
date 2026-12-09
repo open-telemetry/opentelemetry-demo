@@ -20,7 +20,7 @@ RUN /weaver/weaver registry generate \
 
 RUN /weaver/weaver registry package \
     --registry=./telemetry-schema \
-    --resolved-schema-uri=https://opentelemetry.io/schemas/1.45.0 \
+    --resolved-registry-uri=https://opentelemetry.io/schemas/1.45.0 \
     --output=./docs/schema \
     --v2
 
