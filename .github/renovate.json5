@@ -134,6 +134,45 @@
       datasourceTemplate: 'github-releases',
       extractVersionTemplate: '^v(?<version>\\d+\\.\\d+\\.\\d+)$',
     },
+    {
+      customType: 'regex',
+      description: [
+        'GenAI semantic conventions version of the Weaver registry.',
+        'The version appears twice in telemetry-schema/manifest.yaml and both must stay aligned: the otel-genai dependency schema_url and the release tag in its registry_path.',
+        'A release tagged v0.1.0 publishes the schema_url semconv-genai-dev/0.1.0-dev, so the -dev suffix is kept out of the captured version.',
+        'The first pattern matches the schema_url opentelemetry.io/schemas/semconv-genai-dev/ followed by a three part version and -dev.',
+        'The second pattern matches the semantic-conventions-genai archive URL with a v-prefixed tag, such as refs/tags/v0.1.0.zip.',
+      ],
+      managerFilePatterns: [
+        '/^telemetry-schema/manifest\\.yaml$/',
+      ],
+      matchStrings: [
+        'schema_url:\\s*[\'"]?https://opentelemetry\\.io/schemas/semconv-genai-dev/(?<currentValue>\\d+\\.\\d+\\.\\d+)-dev[\'"]?',
+        'github\\.com/open-telemetry/semantic-conventions-genai/archive/refs/tags/v(?<currentValue>\\d+\\.\\d+\\.\\d+)\\.zip',
+      ],
+      depNameTemplate: 'open-telemetry/semantic-conventions-genai',
+      datasourceTemplate: 'github-releases',
+      extractVersionTemplate: '^v(?<version>\\d+\\.\\d+\\.\\d+)$',
+    },
+    {
+      customType: 'regex',
+      description: [
+        'Client side semantic conventions version of the Weaver registry.',
+        'The version appears twice in telemetry-schema/manifest.yaml and both must stay aligned: the otel-client-side dependency schema_url and the release tag in its registry_path.',
+        'The first pattern matches the schema_url opentelemetry.io/schemas/client-side-dev/ followed by a three part version with an optional pre-release suffix such as -dev.',
+        'The second pattern matches the semantic-conventions-client-side archive URL with a v-prefixed tag, such as refs/tags/v0.1.0-dev.zip.',
+      ],
+      managerFilePatterns: [
+        '/^telemetry-schema/manifest\\.yaml$/',
+      ],
+      matchStrings: [
+        'schema_url:\\s*[\'"]?https://opentelemetry\\.io/schemas/client-side-dev/(?<currentValue>\\d+\\.\\d+\\.\\d+(?:-[0-9A-Za-z.-]+)?)[\'"]?',
+        'github\\.com/open-telemetry/semantic-conventions-client-side/archive/refs/tags/v(?<currentValue>\\d+\\.\\d+\\.\\d+(?:-[0-9A-Za-z.-]+)?)\\.zip',
+      ],
+      depNameTemplate: 'open-telemetry/semantic-conventions-client-side',
+      datasourceTemplate: 'github-releases',
+      extractVersionTemplate: '^v(?<version>\\d+\\.\\d+\\.\\d+(?:-[0-9A-Za-z.-]+)?)$',
+    },
   ],
   packageRules: [
     {
@@ -411,6 +450,29 @@
       ],
       groupName: 'telemetry-schema-semconv',
       pinDigests: false,
+    },
+    {
+      description: 'Each GenAI semantic conventions release updates both occurrences in one pull request',
+      matchFileNames: [
+        'telemetry-schema/manifest.yaml',
+      ],
+      matchDepNames: [
+        'open-telemetry/semantic-conventions-genai',
+      ],
+      groupName: 'telemetry-schema-semconv-genai',
+      pinDigests: false,
+    },
+    {
+      description: 'Client side semantic conventions only publishes -dev pre-releases, so unstable versions must be allowed for it to be updated at all',
+      matchFileNames: [
+        'telemetry-schema/manifest.yaml',
+      ],
+      matchDepNames: [
+        'open-telemetry/semantic-conventions-client-side',
+      ],
+      groupName: 'telemetry-schema-semconv-client-side',
+      pinDigests: false,
+      ignoreUnstable: false,
     },
     {
       description: 'Refresh all lock files in one pull request instead of one per group',
