@@ -1,0 +1,7 @@
+change_type: bug_fix
+
+component: agent
+
+note: Stop VCR from recording and replaying tool calls and OTLP exports when `USE_VCR=True`, so that only chat requests are served from the cassette.
+
+issues: [4476]
