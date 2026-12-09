@@ -25,7 +25,7 @@ templates:
       {
         registries: [.groups[] | select(.type == "attribute_group" and (.id | startswith("registry."))) | {name: (.id | split(".") | last), id: .id}] | unique_by(.name) | sort_by(.name),
         services: ([.groups[] | select(.type == "attribute_group" and (.id | startswith("service."))) | {name: (.id | split(".") | .[1])}] + [.groups[] |
-          select(.type == "metric" and .annotations.service != null) | {name: .annotations.service}]) | unique_by(.name) | sort_by(.name)
+          select(.type == "metric" and .annotations.service != null) | .annotations.service | split(", ") | .[] | {name: .}]) | unique_by(.name) | sort_by(.name)
       }
     application_mode: single
     file_name: mkdocs.yml
@@ -38,18 +38,18 @@ templates:
 
   # Generate per-service documentation pages
   # Each service gets its own page with all its attribute groups and metrics
-  # Services are identified by service.* attribute groups
-  # Metrics are associated with services via annotations.service
+  # Services are identified by service.* attribute groups and by metric
+  # annotations.service, which may list several services separated by ", "
   - pattern: service.md.j2
     filter: >
       (.groups | map(select(.type == "attribute_group" and (.id | startswith("service."))))) as $services |
-      (.groups | map(select(.type == "metric"))) as $metrics |
-      $services | map(
-        (.id | split(".") | .[1]) as $svc_name |
+      (.groups | map(select(.type == "metric" and .annotations.service != null))) as $metrics |
+      (($services | map(.id | split(".") | .[1])) + ($metrics | map(.annotations.service | split(", ") | .[]))) | unique | map(
+        . as $svc_name |
         {
           id: $svc_name,
-          groups: [.],
-          metrics: [$metrics[] | select(.annotations.service == $svc_name)]
+          groups: [$services[] | select((.id | split(".") | .[1]) == $svc_name)],
+          metrics: [$metrics[] | select([.annotations.service | split(", ") | .[] | select(. == $svc_name)] | length > 0)]
         }
       )
     application_mode: each
