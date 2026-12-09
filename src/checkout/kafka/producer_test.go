@@ -800,3 +800,79 @@ func TestConfigureSecurity(t *testing.T) {
 		})
 	}
 }
+
+// closingProducer hands every message back as delivered and closes its input
+// on AsyncClose, as sarama's producer does, so that a send after AsyncClose
+// panics.
+type closingProducer struct {
+	sarama.AsyncProducer
+	input     chan *sarama.ProducerMessage
+	successes chan *sarama.ProducerMessage
+	errors    chan *sarama.ProducerError
+}
+
+func newClosingProducer() *closingProducer {
+	p := &closingProducer{
+		input:     make(chan *sarama.ProducerMessage),
+		successes: make(chan *sarama.ProducerMessage),
+		errors:    make(chan *sarama.ProducerError),
+	}
+	go func() {
+		for msg := range p.input {
+			p.successes <- msg
+		}
+		close(p.successes)
+		close(p.errors)
+	}()
+	return p
+}
+
+func (p *closingProducer) Input() chan<- *sarama.ProducerMessage {
+	return p.input
+}
+
+func (p *closingProducer) Successes() <-chan *sarama.ProducerMessage {
+	return p.successes
+}
+
+func (p *closingProducer) Errors() <-chan *sarama.ProducerError {
+	return p.errors
+}
+
+func (p *closingProducer) AsyncClose() {
+	close(p.input)
+}
+
+func TestSendUntrackedDuringShutdownDoesNotPanic(t *testing.T) {
+	p := newProducer(newClosingProducer(), 10, time.Hour, slog.New(slog.DiscardHandler))
+	var senders sync.WaitGroup
+	for range 100 {
+		senders.Add(1)
+		go func() {
+			defer senders.Done()
+			p.SendUntracked(newMessage("extra"))
+		}()
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+	p.Shutdown(ctx)
+	senders.Wait()
+	select {
+	case <-p.resultsDone:
+	default:
+		t.Fatal("Shutdown returned before the producer was closed")
+	}
+}
+
+func TestSendUntrackedAfterShutdown(t *testing.T) {
+	p := newProducer(newClosingProducer(), 10, time.Hour, slog.New(slog.DiscardHandler))
+	if !p.SendUntracked(newMessage("before")) {
+		t.Fatal("SendUntracked() before Shutdown = false, want true")
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+	p.Shutdown(ctx)
+	if p.SendUntracked(newMessage("after")) {
+		t.Error("SendUntracked() after Shutdown = true, want false")
+	}
+}

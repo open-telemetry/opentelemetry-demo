@@ -653,9 +653,7 @@ func (cs *checkout) sendToPostProcessor(ctx context.Context, result *pb.OrderRes
 	ffValue := flags.KafkaQueueProblems.Value(ctx, openfeature.EvaluationContext{})
 	if ffValue > 0 {
 		for range ffValue {
-			go func() {
-				cs.KafkaProducerClient.Input() <- &sarama.ProducerMessage{Topic: msg.Topic, Value: msg.Value, Headers: msg.Headers}
-			}()
+			go cs.KafkaProducerClient.SendUntracked(&sarama.ProducerMessage{Topic: msg.Topic, Value: msg.Value, Headers: msg.Headers})
 		}
 		logger.WarnContext(ctx, "Started goroutines to send extra Kafka messages for overload simulation",
 			slog.String("messaging.destination.name", kafka.Topic),

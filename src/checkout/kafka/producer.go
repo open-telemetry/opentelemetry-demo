@@ -123,6 +123,9 @@ type Producer struct {
 	queue     []*sarama.ProducerMessage
 	resending bool // a message taken from the queue is being resent
 	closed    bool // set by Shutdown, nothing is taken from the queue after it
+
+	// untracked counts the SendUntracked calls in progress.
+	untracked sync.WaitGroup
 }
 
 func newProducer(producer sarama.AsyncProducer, queueSize int, retryBackoff time.Duration, logger *slog.Logger) *Producer {
@@ -169,6 +172,28 @@ func (p *Producer) Send(ctx context.Context, msg *sarama.ProducerMessage) error 
 	case <-ctx.Done():
 		go p.awaitLateResult(msg, result)
 		return fmt.Errorf("%w: %w", ErrInFlight, ctx.Err())
+	}
+}
+
+// SendUntracked hands msg to Kafka without waiting for its result and without
+// keeping it for retry. It is meant for the extra messages of the
+// kafkaQueueProblems feature flag. Once Shutdown has been called it returns
+// false without sending msg, so that it never sends on the input that
+// AsyncClose closes. It reports whether msg was handed to Kafka.
+func (p *Producer) SendUntracked(msg *sarama.ProducerMessage) bool {
+	p.mu.Lock()
+	if p.closed {
+		p.mu.Unlock()
+		return false
+	}
+	p.untracked.Add(1)
+	p.mu.Unlock()
+	defer p.untracked.Done()
+	select {
+	case p.Input() <- msg:
+		return true
+	case <-p.stop:
+		return false
 	}
 }
 
@@ -360,7 +385,8 @@ func (p *Producer) retryQueued() {
 // Shutdown makes one last attempt to deliver the queued messages, logs how many
 // are dropped, and closes the producer. It returns when ctx is done at the
 // latest, and then leaves the producer open if the last attempt is still
-// running. Send must not be called after Shutdown.
+// running. Send must not be called after Shutdown. SendUntracked may be called
+// at any time.
 func (p *Producer) Shutdown(ctx context.Context) {
 	close(p.stop)
 	select {
@@ -377,6 +403,10 @@ func (p *Producer) Shutdown(ctx context.Context) {
 	}
 	select {
 	case <-p.retryDone:
+		// p.closed is set, so no SendUntracked call starts any more, and the
+		// ones in progress return now that p.stop is closed. Wait for them, so
+		// that none of them sends on the input that AsyncClose closes.
+		p.untracked.Wait()
 		p.AsyncClose()
 		select {
 		case <-p.resultsDone:
