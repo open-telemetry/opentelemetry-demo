@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: Apache-2.0
 
 
-FROM --platform=${BUILDPLATFORM} docker.io/library/gradle:9.9.2-jdk17-corretto@sha256:5967ccdd3bdd9f51e992911f4cbf742b22256aa912f804482c69658345ed69e0 AS base
+FROM --platform=${BUILDPLATFORM} docker.io/library/gradle:9.9.3-jdk17-corretto@sha256:cc80e497be554f59b9f2e8cdfe67023b693e9d6a662663fcd9be96a82681a0fc AS base
 
 WORKDIR /usr/src/app/
 
