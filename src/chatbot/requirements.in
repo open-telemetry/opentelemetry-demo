@@ -7,6 +7,6 @@ opentelemetry-api==1.46.1
 opentelemetry-sdk==1.46.1
 opentelemetry-opamp-client==0.6b0
 opentelemetry-exporter-otlp-proto-http==1.46.1
-opentelemetry-instrumentation-requests==0.66b3
-opentelemetry-instrumentation-httpx==0.66b3
+opentelemetry-instrumentation-requests==0.67b1
+opentelemetry-instrumentation-httpx==0.67b1
 websocket-client==1.9.2
