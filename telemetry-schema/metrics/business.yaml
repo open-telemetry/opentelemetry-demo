@@ -15,6 +15,7 @@ metrics:
     instrument: counter
     unit: "{order}"
     stability: development
+    requirement_level: recommended
     annotations:
       service: fraud-detection
   - name: demo.business.sales
@@ -22,6 +23,7 @@ metrics:
     instrument: counter
     unit: "{currency}"
     stability: development
+    requirement_level: recommended
     annotations:
       service: fraud-detection
     attributes:
