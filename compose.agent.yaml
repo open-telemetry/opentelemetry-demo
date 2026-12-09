@@ -49,6 +49,8 @@ services:
       - OTEL_SERVICE_NAME=agent
       - FLAGD_HOST
       - FLAGD_PORT
+      - FLAGD_PROTOCOL
+      - FLAGD_OFREP_PORT
       - OTEL_PYTHON_SDK_INTERNAL_METRICS_ENABLED=true
     depends_on:
       otel-collector:

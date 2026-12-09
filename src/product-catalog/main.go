@@ -11,6 +11,7 @@ package main
 import (
 	"context"
 	"database/sql"
+	"errors"
 	"fmt"
 	"log/slog"
 	"net"
@@ -26,17 +27,15 @@ import (
 	"go.opentelemetry.io/contrib/instrumentation/google.golang.org/grpc/otelgrpc"
 	"go.opentelemetry.io/contrib/instrumentation/google.golang.org/grpc/otelgrpc/filters"
 	"go.opentelemetry.io/contrib/instrumentation/runtime"
-	"go.opentelemetry.io/contrib/otelconf"
-	"go.opentelemetry.io/otel"
 	"go.opentelemetry.io/otel/attribute"
 	otelcodes "go.opentelemetry.io/otel/codes"
-	"go.opentelemetry.io/otel/log/global"
 	"go.opentelemetry.io/otel/metric"
 	semconv "go.opentelemetry.io/otel/semconv/v1.38.0"
 	"go.opentelemetry.io/otel/trace"
 
 	otelhooks "github.com/open-feature/go-sdk-contrib/hooks/open-telemetry/pkg"
 	flagd "github.com/open-feature/go-sdk-contrib/providers/flagd/pkg"
+	"github.com/open-feature/go-sdk-contrib/providers/ofrep"
 	"github.com/open-feature/go-sdk/openfeature"
 	pb "github.com/opentelemetry/opentelemetry-demo/src/product-catalog/genproto/oteldemo"
 	"google.golang.org/grpc"
@@ -108,28 +107,22 @@ func main() {
 		logger.Error(fmt.Sprintf("Failed to prepare OpAMP identity: %v", err))
 	}
 
-	// Initialize OpenTelemetry SDK with otelconf
-	sdk, err := otelconf.NewSDK(otelconf.WithContext(ctx))
+	shutdownOTel, err := initOpenTelemetry(ctx)
 	if err != nil {
 		logger.Error(fmt.Sprintf("Failed to initialize OpenTelemetry SDK: %v", err))
 		os.Exit(1)
 	}
 	defer func() {
-		if err := sdk.Shutdown(ctx); err != nil {
+		if err := shutdownOTel(ctx); err != nil {
 			logger.Error(fmt.Sprintf("Error shutting down OpenTelemetry SDK: %v", err))
 		}
 		logger.Info("Shutdown OpenTelemetry SDK")
 	}()
 
-	// Set global providers and propagator
-	otel.SetTracerProvider(sdk.TracerProvider())
-	otel.SetMeterProvider(sdk.MeterProvider())
-	global.SetLoggerProvider(sdk.LoggerProvider())
-	otel.SetTextMapPropagator(sdk.Propagator())
-
 	// Initialize database connection
 	if err := initDatabase(); err != nil {
 		logger.Error(fmt.Sprintf("Error initializing database: %v", err))
+		_ = shutdownOTel(ctx)
 		os.Exit(1)
 	}
 	defer func() {
@@ -150,9 +143,11 @@ func main() {
 	}()
 
 	openfeature.AddHooks(otelhooks.NewTracesHook())
-	provider, err := flagd.NewProvider()
+	provider, err := newFeatureFlagProvider()
 	if err != nil {
-		logger.Error("Error creating flagd provider", slog.Any("error", err))
+		logger.Error("Error creating feature flag provider", slog.Any("error", err))
+		_ = shutdownOTel(ctx)
+		os.Exit(1)
 	}
 
 	err = openfeature.SetProvider(provider)
@@ -293,7 +288,7 @@ func getProductFromDB(ctx context.Context, productID string) (*pb.Product, error
 
 	if err := row.Scan(&id, &name, &description, &picture, &currencyCode, &units, &nanos, &categoriesStr); err != nil {
 		if err == sql.ErrNoRows {
-			return nil, fmt.Errorf("product not found")
+			return nil, fmt.Errorf("product not found: %w", err)
 		}
 		return nil, fmt.Errorf("failed to scan product row: %w", err)
 	}
@@ -374,7 +369,10 @@ func (p *productCatalog) Watch(req *healthpb.HealthCheckRequest, ws healthpb.Hea
 func (p *productCatalog) ListProducts(ctx context.Context, req *pb.Empty) (*pb.ListProductsResponse, error) {
 	span := trace.SpanFromContext(ctx)
 
+	start := time.Now()
 	products, err := loadProductsFromDB(ctx)
+	elapsed := time.Since(start)
+	logSlowQuery(ctx, "ListProducts", elapsed)
 	if err != nil {
 		span.SetStatus(otelcodes.Error, err.Error())
 		return nil, status.Errorf(codes.Internal, "failed to load products: %v", err)
@@ -383,6 +381,7 @@ func (p *productCatalog) ListProducts(ctx context.Context, req *pb.Empty) (*pb.L
 	span.SetAttributes(
 		attribute.Int("demo.product.count", len(products)),
 	)
+	logger.InfoContext(ctx, fmt.Sprintf("Listed %d products in %d ms", len(products), elapsed.Milliseconds()))
 	return &pb.ListProductsResponse{Products: products}, nil
 }
 
@@ -394,18 +393,41 @@ func (p *productCatalog) GetProduct(ctx context.Context, req *pb.GetProductReque
 
 	// GetProduct will fail on a specific product when feature flag is enabled
 	if p.checkProductFailure(ctx, req.Id) {
-		msg := "Error: Product Catalog Fail Feature Flag Enabled"
+		dbErr := errors.New(`pq: could not read block in file "base/16384/24576": Input/output error`)
+		msg := fmt.Sprintf("failed to query product: %v", dbErr)
+		logger.LogAttrs(
+			ctx,
+			slog.LevelError, msg,
+			slog.String("demo.product.id", req.Id),
+			slog.Any("error", dbErr),
+		)
 		span.SetStatus(otelcodes.Error, msg)
 		span.AddEvent(msg)
 		return nil, status.Error(codes.Internal, msg)
 	}
 
+	start := time.Now()
 	found, err := getProductFromDB(ctx, req.Id)
+	elapsed := time.Since(start)
+	logSlowQuery(ctx, "GetProduct", elapsed)
 	if err != nil {
-		msg := fmt.Sprintf("Product Not Found: %s", req.Id)
-		span.SetStatus(otelcodes.Error, msg)
-		span.AddEvent(msg)
-		return nil, status.Error(codes.NotFound, msg)
+		if errors.Is(err, sql.ErrNoRows) {
+			logger.WarnContext(ctx, "product not found", slog.String("demo.product.id", req.Id))
+			msg := fmt.Sprintf("Product Not Found: %s", req.Id)
+			span.SetStatus(otelcodes.Error, msg)
+			span.AddEvent(msg)
+			return nil, status.Error(codes.NotFound, msg)
+		}
+		logger.ErrorContext(ctx, "failed to query product",
+			slog.String("demo.product.id", req.Id),
+			slog.Any("error", err),
+		)
+		span.SetStatus(otelcodes.Error, "failed to query product")
+		span.RecordError(err)
+		if errors.Is(err, context.Canceled) || errors.Is(err, context.DeadlineExceeded) {
+			return nil, status.FromContextError(err).Err()
+		}
+		return nil, status.Error(codes.Internal, "failed to query product")
 	}
 
 	span.AddEvent("Product Found")
@@ -416,7 +438,7 @@ func (p *productCatalog) GetProduct(ctx context.Context, req *pb.GetProductReque
 
 	logger.LogAttrs(
 		ctx,
-		slog.LevelInfo, "Product Found",
+		slog.LevelInfo, fmt.Sprintf("Product found: %s (%s) in %d ms", found.Name, req.Id, elapsed.Milliseconds()),
 		slog.String("demo.product.name", found.Name),
 		slog.String("demo.product.id", req.Id),
 	)
@@ -427,7 +449,10 @@ func (p *productCatalog) GetProduct(ctx context.Context, req *pb.GetProductReque
 func (p *productCatalog) SearchProducts(ctx context.Context, req *pb.SearchProductsRequest) (*pb.SearchProductsResponse, error) {
 	span := trace.SpanFromContext(ctx)
 
+	start := time.Now()
 	result, err := searchProductsFromDB(ctx, req.Query)
+	elapsed := time.Since(start)
+	logSlowQuery(ctx, "SearchProducts", elapsed)
 	if err != nil {
 		span.SetStatus(otelcodes.Error, err.Error())
 		return nil, status.Errorf(codes.Internal, "failed to search products: %v", err)
@@ -436,11 +461,33 @@ func (p *productCatalog) SearchProducts(ctx context.Context, req *pb.SearchProdu
 	span.SetAttributes(
 		attribute.Int("demo.product.search.count", len(result)),
 	)
+	logger.InfoContext(ctx, fmt.Sprintf("Search returned %d products in %d ms", len(result), elapsed.Milliseconds()),
+		slog.Int("demo.product.search.count", len(result)),
+	)
 	return &pb.SearchProductsResponse{Results: result}, nil
 }
 
 func (p *productCatalog) checkProductFailure(ctx context.Context, id string) bool {
 	return flags.ProductCatalogFailure.Value(ctx, openfeature.NewTargetlessEvaluationContext(map[string]any{"product_id": id}))
+}
+
+const slowQueryThreshold = time.Second
+
+func isSlowQuery(elapsed time.Duration) bool {
+	return elapsed > slowQueryThreshold
+}
+
+func logSlowQuery(ctx context.Context, operation string, elapsed time.Duration) {
+	if !isSlowQuery(elapsed) {
+		return
+	}
+	logger.LogAttrs(
+		ctx,
+		slog.LevelWarn,
+		fmt.Sprintf("slow query on catalog.products: %s took %s", operation, elapsed.Round(time.Millisecond)),
+		slog.String("db.operation.name", operation),
+		slog.String("db.collection.name", "products"),
+	)
 }
 
 func triggerLockContentionLoop(ctx context.Context) {
@@ -477,9 +524,35 @@ func triggerLockContention(ctx context.Context) {
 		return
 	}
 
-	logger.Info("lock contention scenario active: holding ACCESS EXCLUSIVE lock on catalog.products")
+	const holdDuration = 30 * time.Second
+	logger.LogAttrs(
+		ctx,
+		slog.LevelInfo,
+		"holding lock on catalog.products",
+		slog.Int64("demo.product.lock_duration_ms", holdDuration.Milliseconds()),
+	)
 	select {
 	case <-ctx.Done():
-	case <-time.After(30 * time.Second):
+	case <-time.After(holdDuration):
+	}
+}
+
+func newFeatureFlagProvider() (openfeature.FeatureProvider, error) {
+	protocol := strings.ToLower(strings.TrimSpace(os.Getenv("FLAGD_PROTOCOL")))
+	switch protocol {
+	case "", "grpc":
+		return flagd.NewProvider()
+	case "ofrep":
+		host := os.Getenv("FLAGD_HOST")
+		if host == "" {
+			host = "localhost"
+		}
+		port := os.Getenv("FLAGD_OFREP_PORT")
+		if port == "" {
+			port = "8016"
+		}
+		return ofrep.NewProvider(fmt.Sprintf("http://%s:%s", host, port), ofrep.WithTimeout(time.Second)), nil
+	default:
+		return nil, fmt.Errorf("unsupported FLAGD_PROTOCOL %q: expected \"grpc\" or \"ofrep\"", protocol)
 	}
 }

@@ -79,6 +79,10 @@ through Docker Compose, `.env`, `.env.override`, or the local shell environment.
 | `OTEL_EXPORTER_OTLP_INSECURE` | unset | Set to `true` in Compose for insecure local OTLP export. |
 | `OTEL_RESOURCE_ATTRIBUTES` | inherited | Additional OpenTelemetry resource attributes. |
 | `OTEL_SERVICE_NAME` | `AstronomyShopAgent` | Service name used in telemetry. |
+| `FLAGD_HOST` | `flagd` | Hostname of the flagd service. |
+| `FLAGD_PORT` | `8013` | Port for the flagd gRPC API. |
+| `FLAGD_PROTOCOL` | `grpc` | Feature flag provider protocol. Supported values: `grpc` and `ofrep`. |
+| `FLAGD_OFREP_PORT` | `8016` | Port for the flagd OFREP API. |
 
 > Do not commit real API keys. Prefer local overrides or secret management for `API_KEY`.
 > Note that VCR file is created using `LLM_MODEL` and is case sensitive.
@@ -133,7 +137,7 @@ When `MCP_ENABLED=True`, the service connects to:
 http://${MCP_ENDPOINT}:${MCP_PORT}/mcp
 ```
 
-Tools are loaded dynamically using `langchain_mcp_adapters.tools.load_mcp_tools`.
+Tools are loaded dynamically using `langchain.mcp.MCPAdapter`.
  In this mode, the built-in tools are not used.
 
 ## Observability
@@ -217,6 +221,13 @@ Both cassettes have been updated with real looping interactions recorded
 with `aiRunawayAgent` enabled, and replay the looping behavior
 deterministically under `USE_VCR=True`.
 
+Each recorded chat completion includes a `usage` block, so token metrics
+(`gen_ai.client.token.usage`) and `gen_ai.usage.*` span attributes are emitted
+during replay. The values are synthetic: they were estimated with the
+`o200k_base` tokenizer from the recorded request messages, tool schemas and
+response content, not reported by the provider. Prompt tokens grow with each
+turn of a looping interaction.
+
 ## File Layout
 
 ```text
@@ -232,7 +243,6 @@ src/agent/
     `-- agents/
         |-- agents.py       # FastAPI app and LangChain agent orchestration
         |-- llm.py          # OpenAI-compatible LLM wrapper and VCR integration
-        |-- mcp_client.py   # MCP streamable HTTP client
         `--patch_vcr.py    # VCR helper integration
 ```
 

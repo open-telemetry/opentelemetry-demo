@@ -12,11 +12,6 @@ import logging
 from locust import HttpUser, task, between
 from locust_plugins.users.playwright import PlaywrightUser, pw, PageWithRetry, event
 
-# Workaround for gRPC/gevent incompatibility on shutdown (greenlet finalization crash).
-# Mark gevent as loaded before gRPC exporter imports to prevent C-extension cleanup conflicts.
-import grpc.experimental.gevent
-grpc.experimental.gevent.gevent_loaded = True
-
 from opentelemetry import context, baggage, trace
 from opentelemetry.context import Context
 from opentelemetry.metrics import set_meter_provider
@@ -24,16 +19,16 @@ from opentelemetry.sdk.metrics import MeterProvider
 from opentelemetry.sdk.metrics.export import PeriodicExportingMetricReader
 from opentelemetry.sdk.trace import TracerProvider
 from opentelemetry.sdk.trace.export import BatchSpanProcessor
-from opentelemetry.exporter.otlp.proto.grpc.metric_exporter import OTLPMetricExporter
-from opentelemetry.exporter.otlp.proto.grpc.trace_exporter import OTLPSpanExporter
+from opentelemetry.exporter.otlp.proto.http.metric_exporter import OTLPMetricExporter
+from opentelemetry.exporter.otlp.proto.http.trace_exporter import OTLPSpanExporter
 from opentelemetry.instrumentation.jinja2 import Jinja2Instrumentor
 from opentelemetry.instrumentation.requests import RequestsInstrumentor
 from opentelemetry.instrumentation.system_metrics import SystemMetricsInstrumentor
 from opentelemetry.instrumentation.urllib3 import URLLib3Instrumentor
 from opentelemetry.instrumentation.logging import LoggingInstrumentor
 from opentelemetry._logs import set_logger_provider
-from opentelemetry.exporter.otlp.proto.grpc._log_exporter import OTLPLogExporter
-from opentelemetry.sdk._logs import LoggerProvider, LoggingHandler
+from opentelemetry.exporter.otlp.proto.http._log_exporter import OTLPLogExporter
+from opentelemetry.sdk._logs import LoggerProvider
 from opentelemetry.sdk._logs.export import BatchLogRecordProcessor
 from opentelemetry.sdk.resources import Resource
 
@@ -43,7 +38,7 @@ from openfeature.contrib.hook.opentelemetry import TracingHook
 
 from playwright.async_api import Route, Request
 
-metric_exporter = OTLPMetricExporter(insecure=True)
+metric_exporter = OTLPMetricExporter()
 meter_provider = MeterProvider(
     [PeriodicExportingMetricReader(metric_exporter)]
 )
@@ -54,7 +49,7 @@ tracer_provider = TracerProvider(meter_provider=meter_provider)
 trace.set_tracer_provider(tracer_provider)
 tracer_provider.add_span_processor(
     BatchSpanProcessor(
-        OTLPSpanExporter(insecure=True),
+        OTLPSpanExporter(),
         meter_provider=meter_provider,
     )
 )
@@ -64,7 +59,7 @@ logger_provider = LoggerProvider(meter_provider=meter_provider)
 set_logger_provider(logger_provider)
 
 # Set up log exporter and processor
-log_exporter = OTLPLogExporter(insecure=True)
+log_exporter = OTLPLogExporter()
 logger_provider.add_log_record_processor(
     BatchLogRecordProcessor(
         log_exporter,
@@ -72,16 +67,10 @@ logger_provider.add_log_record_processor(
     )
 )
 
-# Create logging handler that will include trace context
-handler = LoggingHandler(level=logging.INFO, logger_provider=logger_provider)
-
 # Configure root logger
-root_logger = logging.getLogger()
-root_logger.addHandler(handler)
-root_logger.setLevel(logging.INFO)
+logging.getLogger().setLevel(logging.INFO)
 
-# Instrument logging to automatically inject trace context
-LoggingInstrumentor().instrument(set_logging_format=True)
+LoggingInstrumentor().instrument(set_logging_format=True, log_handler_level=logging.INFO)
 
 # Instrumenting manually to avoid error with locust gevent monkey
 Jinja2Instrumentor().instrument()

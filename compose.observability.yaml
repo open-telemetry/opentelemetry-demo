@@ -109,7 +109,8 @@ services:
       - node.name=demo-node
       - bootstrap.memory_lock=true
       - discovery.type=single-node
-      - OPENSEARCH_JAVA_OPTS=-Xms400m -Xmx400m
+      - OPENSEARCH_JAVA_OPTS=-Xms400m -Xmx400m -XX:ActiveProcessorCount=2
+      - MALLOC_ARENA_MAX=2
       - DISABLE_INSTALL_DEMO_CONFIG=true
       - DISABLE_SECURITY_PLUGIN=true
       # Workaround on OSX for https://bugs.openjdk.org/browse/JDK-8345296
@@ -145,7 +146,7 @@ services:
       context: ./
       dockerfile: ${OPAMP_SERVER_DOCKERFILE}
       args:
-        OPAMP_GO_REF: ${OPAMP_GO_REF}
+        OPAMP_GO_VERSION: ${OPAMP_GO_VERSION}
       cache_from:
         - ${IMAGE_NAME}:${IMAGE_VERSION}-opamp-server
     deploy:
