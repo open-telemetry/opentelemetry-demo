@@ -875,7 +875,67 @@ func TestSendUntrackedAfterShutdown(t *testing.T) {
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
 	p.Shutdown(ctx)
-	if p.SendUntracked(newMessage("after")) {
-		t.Error("SendUntracked() after Shutdown = true, want false")
+	for range 100 {
+		if p.SendUntracked(newMessage("after")) {
+			t.Fatal("SendUntracked() after Shutdown = true, want false")
+		}
+	}
+}
+
+// stalledProducer never takes a message from its input, and closes its
+// channels on AsyncClose.
+type stalledProducer struct {
+	sarama.AsyncProducer
+	input     chan *sarama.ProducerMessage
+	successes chan *sarama.ProducerMessage
+	errors    chan *sarama.ProducerError
+}
+
+func (p *stalledProducer) Input() chan<- *sarama.ProducerMessage {
+	return p.input
+}
+
+func (p *stalledProducer) Successes() <-chan *sarama.ProducerMessage {
+	return p.successes
+}
+
+func (p *stalledProducer) Errors() <-chan *sarama.ProducerError {
+	return p.errors
+}
+
+func (p *stalledProducer) AsyncClose() {
+	close(p.input)
+	close(p.successes)
+	close(p.errors)
+}
+
+func TestShutdownDoesNotWaitForBlockedUntrackedSends(t *testing.T) {
+	fake := &stalledProducer{
+		input:     make(chan *sarama.ProducerMessage),
+		successes: make(chan *sarama.ProducerMessage),
+		errors:    make(chan *sarama.ProducerError),
+	}
+	p := newProducer(fake, 10, time.Hour, slog.New(slog.DiscardHandler))
+	sent := make(chan bool, 10)
+	for range 10 {
+		go func() { sent <- p.SendUntracked(newMessage("extra")) }()
+	}
+	time.Sleep(50 * time.Millisecond) // let the sends block on the input
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+	done := make(chan struct{})
+	go func() {
+		p.Shutdown(ctx)
+		close(done)
+	}()
+	select {
+	case <-done:
+	case <-time.After(2 * time.Second):
+		t.Fatal("Shutdown is still waiting for SendUntracked calls blocked on the input")
+	}
+	for range 10 {
+		if <-sent {
+			t.Error("SendUntracked() = true, want false: nothing took the message")
+		}
 	}
 }

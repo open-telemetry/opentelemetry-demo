@@ -177,9 +177,10 @@ func (p *Producer) Send(ctx context.Context, msg *sarama.ProducerMessage) error 
 
 // SendUntracked hands msg to Kafka without waiting for its result and without
 // keeping it for retry. It is meant for the extra messages of the
-// kafkaQueueProblems feature flag. Once Shutdown has been called it returns
-// false without sending msg, so that it never sends on the input that
-// AsyncClose closes. It reports whether msg was handed to Kafka.
+// kafkaQueueProblems feature flag. Once Shutdown has stopped waiting for its
+// last attempt to deliver the queued messages, it returns false without sending
+// msg, so that it never sends on the input that AsyncClose closes. It reports
+// whether msg was handed to Kafka.
 func (p *Producer) SendUntracked(msg *sarama.ProducerMessage) bool {
 	p.mu.Lock()
 	if p.closed {
