@@ -379,6 +379,7 @@ start-agentic:
 	@echo "Go to http://localhost:8080/feature/ to change feature flags."
 	@echo "Go to http://localhost:8080/telemetry/ for the Weaver generated telemetry documentation."
 	@echo "Go to http://localhost:8080/chatbot/ for interacting with demo application using an agent."
+	@echo "Go to http://localhost:8080 and use the chat button in the bottom-right corner for the storefront assistant."
 
 .PHONY: stop
 stop:
