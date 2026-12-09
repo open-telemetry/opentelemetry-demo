@@ -211,14 +211,18 @@ func (p *Producer) awaitLateResult(msg *sarama.ProducerMessage, result <-chan er
 // IsPermanent reports whether err means that the message itself was rejected,
 // so that every retry would fail the same way. That is the case when it is
 // larger than Producer.MaxMessageBytes (sarama returns a ConfigurationError)
-// or than the broker's limit, or when the broker finds its topic or record
-// invalid.
+// or than the broker's limit, when its record batch is too large, when the
+// broker finds its topic or record invalid, when it violates a broker policy,
+// or when the broker does not support its message format.
 func IsPermanent(err error) bool {
 	var configErr sarama.ConfigurationError
 	return errors.As(err, &configErr) ||
 		errors.Is(err, sarama.ErrMessageSizeTooLarge) ||
+		errors.Is(err, sarama.ErrMessageSetSizeTooLarge) ||
 		errors.Is(err, sarama.ErrInvalidTopic) ||
-		errors.Is(err, sarama.ErrInvalidRecord)
+		errors.Is(err, sarama.ErrInvalidRecord) ||
+		errors.Is(err, sarama.ErrPolicyViolation) ||
+		errors.Is(err, sarama.ErrUnsupportedForMessageFormat)
 }
 
 // enqueueUnlessPermanent queues msg for retry, or drops it with a log line if

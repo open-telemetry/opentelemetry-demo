@@ -291,6 +291,9 @@ func TestPermanentRejectionIsDropped(t *testing.T) {
 		sarama.ConfigurationError("Attempt to produce message larger than configured Producer.MaxMessageBytes: 1048577 > 1048576"),
 		sarama.ErrInvalidTopic,
 		sarama.ErrInvalidRecord,
+		sarama.ErrMessageSetSizeTooLarge,
+		sarama.ErrPolicyViolation,
+		sarama.ErrUnsupportedForMessageFormat,
 	} {
 		t.Run(rejection.Error(), func(t *testing.T) {
 			mock := newMockProducer(t)
