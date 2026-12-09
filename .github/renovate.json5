@@ -110,6 +110,30 @@
         '# renovate: datasource=(?<datasource>[a-zA-Z0-9-._]+?) depName=(?<depName>[^\\s]+?)\\s+version:\\s*(?<currentValue>\\S+)',
       ],
     },
+    {
+      customType: 'regex',
+      description: [
+        'Semantic conventions version of the Weaver registry.',
+        'The version appears four times and all four must stay aligned: semconv_version, the dependency schema_url and the release tag in the dependency registry_path in telemetry-schema/manifest.yaml, and --resolved-schema-uri in src/telemetry-docs/Dockerfile.',
+        'The first pattern matches semconv_version: followed by a three part version.',
+        'The second pattern matches the schema_url that ends in opentelemetry.io/schemas/ followed by a three part version.',
+        'The third pattern matches the semantic-conventions archive URL with a v-prefixed tag, such as refs/tags/v1.40.0.zip.',
+        'The fourth pattern matches --resolved-schema-uri= followed by opentelemetry.io/schemas/ and a three part version.',
+      ],
+      managerFilePatterns: [
+        '/^telemetry-schema/manifest\\.yaml$/',
+        '/^src/telemetry-docs/Dockerfile$/',
+      ],
+      matchStrings: [
+        'semconv_version:\\s*[\'"]?(?<currentValue>\\d+\\.\\d+\\.\\d+)[\'"]?',
+        'schema_url:\\s*[\'"]?https://opentelemetry\\.io/schemas/(?<currentValue>\\d+\\.\\d+\\.\\d+)[\'"]?',
+        'github\\.com/open-telemetry/semantic-conventions/archive/refs/tags/v(?<currentValue>\\d+\\.\\d+\\.\\d+)\\.zip',
+        '--resolved-schema-uri=[\'"]?https://opentelemetry\\.io/schemas/(?<currentValue>\\d+\\.\\d+\\.\\d+)[\'"]?',
+      ],
+      depNameTemplate: 'open-telemetry/semantic-conventions',
+      datasourceTemplate: 'github-releases',
+      extractVersionTemplate: '^v(?<version>\\d+\\.\\d+\\.\\d+)$',
+    },
   ],
   packageRules: [
     {
@@ -375,6 +399,18 @@
         'major',
       ],
       enabled: false,
+    },
+    {
+      description: 'The semantic conventions version is a bare version, so there is no digest to pin, and all its occurrences land in one pull request. This rule comes after the src-telemetry-docs group so it takes precedence for the Dockerfile',
+      matchFileNames: [
+        'telemetry-schema/manifest.yaml',
+        'src/telemetry-docs/Dockerfile',
+      ],
+      matchDepNames: [
+        'open-telemetry/semantic-conventions',
+      ],
+      groupName: 'telemetry-schema-semconv',
+      pinDigests: false,
     },
     {
       description: 'Refresh all lock files in one pull request instead of one per group',
