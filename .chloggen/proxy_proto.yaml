@@ -1,0 +1,10 @@
+change_type: enhancement
+component: frontend-proxy
+note: Export Envoy traces and access logs over OTLP/HTTP instead of OTLP/gRPC
+issues: [4286]
+subtext: |-
+  Switch the OpenTelemetry tracer and access logger in
+  `src/frontend-proxy/envoy.tmpl.yaml` from `grpc_service` to `http_service`
+  targeting the `opentelemetry_collector_http` cluster (`:4318`), and remove
+  the unused `opentelemetry_collector_grpc` cluster (moving the `&dns_resolver`
+  anchor onto `opentelemetry_collector_http`).
