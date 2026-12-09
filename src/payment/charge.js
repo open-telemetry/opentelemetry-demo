@@ -7,7 +7,25 @@ const { v4: uuidv4 } = require('uuid');
 
 const { OpenFeature } = require('@openfeature/server-sdk');
 const { FlagdProvider } = require('@openfeature/flagd-provider');
-OpenFeature.setProvider(new FlagdProvider());
+const { OFREPProvider } = require('@openfeature/ofrep-provider');
+
+/** Create the feature flag provider selected by FLAGD_PROTOCOL (grpc or ofrep) */
+function newFeatureFlagProvider() {
+  const protocol = (process.env.FLAGD_PROTOCOL || 'grpc').trim().toLowerCase();
+  switch (protocol) {
+    case 'grpc':
+      return new FlagdProvider();
+    case 'ofrep': {
+      const host = process.env.FLAGD_HOST || 'localhost';
+      const port = process.env.FLAGD_OFREP_PORT || '8016';
+      return new OFREPProvider({ baseUrl: `http://${host}:${port}` });
+    }
+    default:
+      throw new Error(`Unsupported FLAGD_PROTOCOL "${protocol}": expected "grpc" or "ofrep"`);
+  }
+}
+
+OpenFeature.setProvider(newFeatureFlagProvider());
 
 const logger = require('./logger');
 const tracer = trace.getTracer('payment');
