@@ -1,5 +1,0 @@
-change_type: enhancement
-component: ad
-note: "Configure the OpenTelemetry Java agent with a declarative configuration file shared with product-catalog (`otel-config.yml`)"
-issues: [4434]
-subtext:

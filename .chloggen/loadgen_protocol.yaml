@@ -1,9 +1,0 @@
-change_type: enhancement
-component: load-generator
-note: Export telemetry over OTLP/HTTP instead of OTLP/gRPC
-issues: [4286]
-subtext: |-
-  Switch `locustfile.py` from `opentelemetry.exporter.otlp.proto.grpc` to
-  `opentelemetry.exporter.otlp.proto.http`, remove the `grpc.experimental.gevent`
-  workaround and `grpcio` dependency, and point `OTEL_EXPORTER_OTLP_ENDPOINT`
-  for `load-generator` in `compose.yaml` at the collector's HTTP port (4318).
