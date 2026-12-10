@@ -1,0 +1,9 @@
+change_type: enhancement
+component: compose
+note: Switch default OTEL_EXPORTER_OTLP_ENDPOINT to OTLP/HTTP (:4318) and remove per-service overrides
+issues: [4286]
+subtext: |-
+  Update `OTEL_EXPORTER_OTLP_ENDPOINT` in `.env` from `${OTEL_COLLECTOR_PORT_GRPC}`
+  (4317) to `${OTEL_COLLECTOR_PORT_HTTP}` (4318), and simplify per-service
+  `OTEL_EXPORTER_OTLP_ENDPOINT` entries in `compose.yaml`, `compose.full.yaml`,
+  and `compose.agent.yaml` to OTEL_EXPORTER_OTLP_ENDPOINT.
