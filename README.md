@@ -68,15 +68,17 @@ keeping it up to date for you.
 | [Aspecto]                 | [Instana]      | [SolarWinds Observability]       |
 | [Axiom]                   | [Kloudfuse]    | [Splunk]                         |
 | [Axoflow]                 | [Kopai]        | [Sumo Logic]                     |
-| [Azure Data Explorer]     | [Last9]        | [Tayga]                          |
-| [Bronto]                  | [Liatrio]      | [TelemetryHub]                   |
-| [Causely]                 | [Logz.io]      | [Teletrace]                      |
-| [ClickStack]              | [New Relic]    | [Tinybird]                       |
-| [Coralogix]               | [Oodle]        | [Trace0]                         |
-| [Dash0]                   | [OpenObserve]  | [Tracetest]                      |
-| [Datadog]                 | [OpenSearch]   | [Tsuga]                          |
-| [Dynatrace]               | [Oracle]       | [Uptrace]                        |
-| [Elastic]                 | [Parseable]    | [VictoriaMetrics]                |
+| [Azure Data Explorer]     | [Last9]        | [Sysdig]                         |
+| [Bronto]                  | [Liatrio]      | [Tayga]                          |
+| [Causely]                 | [Logz.io]      | [TelemetryHub]                   |
+| [ClickStack]              | [New Relic]    | [Teletrace]                      |
+| [Coralogix]               | [Oodle]        | [Tinybird]                       |
+| [Dash0]                   | [OpenObserve]  | [Trace0]                         |
+| [Datadog]                 | [OpenSearch]   | [Tracetest]                      |
+| [Dynatrace]               | [Oracle]       | [Tsuga]                          |
+| [Elastic]                 | [Parseable]    | [Uptrace]                        |
+|                           |                | [VictoriaMetrics]                |
+
 
 ## Contributing
 
@@ -167,6 +169,7 @@ For more information about the emeritus role, see the [community repository](htt
 [SolarWinds Observability]: https://github.com/solarwinds/opentelemetry-demo
 [Splunk]: https://github.com/signalfx/opentelemetry-demo
 [Sumo Logic]: https://www.sumologic.com/blog/common-opentelemetry-demo-application/
+[Sysdig Monitor]: https://github.com/sysdiglabs/opentelemetry-demo-sysdig
 [Tayga]: https://softberries.github.io/tayga/getting-started/otel-demo/
 [TelemetryHub]: https://github.com/TelemetryHub/opentelemetry-demo/tree/telemetryhub-backend
 [Teletrace]: https://github.com/teletrace/opentelemetry-demo
