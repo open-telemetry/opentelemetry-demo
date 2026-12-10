@@ -7,7 +7,7 @@ import ProductPrice from '../ProductPrice';
 import Select from '../Select';
 import * as S from './CartItems.styled';
 
-const quantityOptions = new Array(10).fill(0).map((_, i) => i + 1);
+const MAX_SELECTABLE_QUANTITY = 10;
 
 interface IProps {
   product: Product;
@@ -26,6 +26,7 @@ const CartItem = ({
     nanos: totalNanos % 1_000_000_000,
     currencyCode: priceUsd.currencyCode,
   };
+  const quantityOptions = Array.from({ length: Math.max(MAX_SELECTABLE_QUANTITY, quantity) }, (_, i) => i + 1);
 
   return (
     <S.CartItem>
