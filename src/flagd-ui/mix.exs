@@ -59,7 +59,7 @@ defmodule FlagdUi.MixProject do
        app: false,
        compile: false,
        depth: 1},
-      {:swoosh, "~> 1.30.0"},
+      {:swoosh, "~> 1.31.0"},
       {:req, "~> 0.7.5"},
       {:telemetry_metrics, "~> 1.2.0"},
       {:telemetry_poller, "~> 1.3.0"},
