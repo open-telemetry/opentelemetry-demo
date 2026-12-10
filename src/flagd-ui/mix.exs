@@ -43,7 +43,7 @@ defmodule FlagdUi.MixProject do
   # Type `mix help deps` for examples and options.
   defp deps do
     [
-      {:phoenix, "~> 1.8.16", override: true},
+      {:phoenix, "~> 1.8.18", override: true},
       {:phoenix_html, "~> 4.4.0"},
       {:phoenix_live_reload, "== 1.7.0", only: :dev},
       {:phoenix_live_view, "~> 1.2.13"},
@@ -59,7 +59,7 @@ defmodule FlagdUi.MixProject do
        app: false,
        compile: false,
        depth: 1},
-      {:swoosh, "~> 1.30.0"},
+      {:swoosh, "~> 1.31.0"},
       {:req, "~> 0.7.5"},
       {:telemetry_metrics, "~> 1.2.0"},
       {:telemetry_poller, "~> 1.3.0"},
