@@ -54,6 +54,9 @@
     "typescript": "6.0.3"
   },
   "overrides": {
+    "@expo/fingerprint": {
+      "minimatch": "^11.0.10"
+    },
     "postcss": "8.5.34",
     "xcode": {
       "uuid": "14.0.0"
