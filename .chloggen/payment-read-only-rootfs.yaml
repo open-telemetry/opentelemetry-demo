@@ -1,0 +1,7 @@
+change_type: enhancement
+
+component: payment
+
+note: Run the payment service with a read-only root filesystem and a tmpfs mounted at /tmp in Docker Compose
+
+issues: [1731]

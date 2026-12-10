@@ -66,5 +66,8 @@
   "allowScripts": {
     "cypress": true,
     "protobufjs": true
+  },
+  "overrides": {
+    "rimraf": "^6.1.4"
   }
 }

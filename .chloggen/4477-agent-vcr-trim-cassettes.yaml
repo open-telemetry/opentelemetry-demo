@@ -1,0 +1,7 @@
+change_type: enhancement
+
+component: agent
+
+note: Remove OTLP export and analytics entries from the committed VCR cassettes, so that they only contain LLM chat requests.
+
+issues: [4477]
