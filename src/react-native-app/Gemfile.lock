@@ -13,10 +13,11 @@ GIT
       public_suffix (~> 4.0)
       typhoeus (~> 1.0)
 
-GEM
-  remote: https://rubygems.org/
+GIT
+  remote: https://github.com/rails/rails.git
+  revision: 3c292d30e8e2114ed68ce9601b184a395a963094
+  ref: 3c292d30e8e2114ed68ce9601b184a395a963094
   specs:
-    CFPropertyList (3.0.8)
     activesupport (8.0.5.2)
       base64
       benchmark (>= 0.3)
@@ -30,6 +31,11 @@ GEM
       securerandom (>= 0.3)
       tzinfo (~> 2.0, >= 2.0.5)
       uri (>= 0.13.1)
+
+GEM
+  remote: https://rubygems.org/
+  specs:
+    CFPropertyList (3.0.8)
     addressable (2.10.0)
       public_suffix (>= 2.0.2, < 8.0)
     algoliasearch (1.27.5)
@@ -144,13 +150,14 @@ PLATFORMS
   x86_64-linux-musl
 
 DEPENDENCIES
+  activesupport!
   cocoapods (= 1.17.0)
   cocoapods-core!
   nkf
 
 CHECKSUMS
   CFPropertyList (3.0.8) sha256=2c99d0d980536d3d7ab252f7bd59ac8be50fbdd1ff487c98c949bb66bb114261
-  activesupport (8.0.5.2) sha256=673acec3133cc8108a03d5ae0e3a9d0f5c7f818d02db33bcfed527a6c57bcdd1
+  activesupport (8.0.5.2)
   addressable (2.10.0) sha256=5e13b9c001adf01dd65ad6e0d2a91d2bc07885c0ff2b83f48cbcd95e08d9de62
   algoliasearch (1.27.5) sha256=26c1cddf3c2ec4bd60c148389e42702c98fdac862881dc6b07a4c0b89ffec853
   atomos (0.1.3) sha256=7d43b22f2454a36bace5532d30785b06de3711399cb1c6bf932573eda536789f
