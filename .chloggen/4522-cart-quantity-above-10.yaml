@@ -1,0 +1,7 @@
+change_type: bug_fix
+
+component: frontend
+
+note: Show the correct quantity in the cart page dropdown when a product's quantity is greater than 10.
+
+issues: [4522]
