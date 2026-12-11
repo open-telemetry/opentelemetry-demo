@@ -1,0 +1,10 @@
+change_type: bug_fix
+
+component: chatbot
+
+note: >-
+  Prevent unrelated chatbot queries from sharing a trace by excluding
+  FastAPI telemetry from the Gradio startup-events request, whose span
+  context is inherited by long-lived queue-processing tasks.
+
+issues: [4106]

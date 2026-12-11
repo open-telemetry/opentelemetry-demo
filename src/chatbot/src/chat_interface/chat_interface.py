@@ -11,6 +11,8 @@ import gradio as gr
 import requests
 from pydantic import BaseModel
 
+from src.chat_interface.telemetry import exclude_startup_events_telemetry
+
 chatbot_requests_counter = None
 
 
@@ -139,6 +141,11 @@ class ChatAgentUI:
             server_name=self.config.uiBaseUrl,
             server_port=self.config.uiPort,
             root_path=self.config.rootPath,
+            app_kwargs={
+                "telemetry": {
+                    "exclude": exclude_startup_events_telemetry,
+                }
+            },
         )
 
 
