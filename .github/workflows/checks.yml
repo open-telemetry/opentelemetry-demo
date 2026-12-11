@@ -103,6 +103,28 @@ jobs:
           path: .lycheecache
           key: ${{ steps.cache-restore.outputs.cache-primary-key }}
 
+  chatbot-tests:
+    name: Chatbot tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with:
+          python-version: '3.15'
+      - name: Install dependencies
+        run: pip install -r src/chatbot/requirements.txt
+      - name: Run chatbot tests
+        run: |
+          python -m unittest discover -s src/chatbot/tests -v 2>&1 | tee chatbot-tests.log
+          if grep -q "skipped" chatbot-tests.log; then
+            echo "::error::One or more chatbot tests were skipped"
+            exit 1
+          fi
+
   sanity:
     name: Sanity check
     runs-on: ubuntu-latest
@@ -209,6 +231,7 @@ jobs:
       sanity,
       checklicense,
       changelog,
+      chatbot-tests,
       weaver-check,
       react-native-build,
       codeql-analysis
