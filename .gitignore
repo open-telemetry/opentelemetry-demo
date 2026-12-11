@@ -49,6 +49,7 @@ vendor/
 /src/frontend/pb
 
 # Otel Demo specific
+.env.override
 docker-compose.override.yml
 
 src/frontend/cypress/videos

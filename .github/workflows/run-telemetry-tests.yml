@@ -105,7 +105,7 @@ jobs:
           persist-credentials: false
 
       - name: Create .env.override if missing
-        run: touch .env.override
+        run: '[ -f .env.override ] || cp .env.override.example .env.override'
 
       - name: Detect images affected by the changes
         id: changes
@@ -184,7 +184,7 @@ jobs:
           docker system prune -af
 
       - name: Create .env.override if missing
-        run: touch .env.override
+        run: '[ -f .env.override ] || cp .env.override.example .env.override'
 
       - name: Pull images from the registry
         if: ${{ needs.build-images.outputs.services != 'all' }}
@@ -254,7 +254,7 @@ jobs:
           docker system prune -af
 
       - name: Create .env.override if missing
-        run: touch .env.override
+        run: '[ -f .env.override ] || cp .env.override.example .env.override'
 
       - name: Pull images from the registry
         if: ${{ needs.build-images.outputs.services != 'all' }}
