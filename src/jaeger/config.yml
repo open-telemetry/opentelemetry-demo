@@ -52,7 +52,9 @@ receivers:
   otlp:
     protocols:
       grpc:
-        endpoint: ${env:JAEGER_HOST}:${env:JAEGER_GRPC_PORT}
+        # Bind the dual-stack wildcard so OTLP clients reach Jaeger over both
+        # IPv4 and IPv6 when the Compose network has IPv6 enabled.
+        endpoint: "[::]:${env:JAEGER_GRPC_PORT}"
 
 processors:
   batch:

@@ -17,9 +17,11 @@ receivers:
   otlp:
     protocols:
       grpc:
-        endpoint: ${env:OTEL_COLLECTOR_HOST}:${env:OTEL_COLLECTOR_PORT_GRPC}
+        # Bind the dual-stack wildcard so OTLP clients reach the collector over
+        # both IPv4 and IPv6 when the Compose network has IPv6 enabled.
+        endpoint: "[::]:${env:OTEL_COLLECTOR_PORT_GRPC}"
       http:
-        endpoint: ${env:OTEL_COLLECTOR_HOST}:${env:OTEL_COLLECTOR_PORT_HTTP}
+        endpoint: "[::]:${env:OTEL_COLLECTOR_PORT_HTTP}"
         cors:
           allowed_origins:
             - "http://*"
