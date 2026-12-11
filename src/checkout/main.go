@@ -6,6 +6,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"log/slog"
@@ -71,7 +72,7 @@ type checkout struct {
 	paymentSvcAddr        string
 	kafkaBrokerSvcAddr    string
 	pb.UnimplementedCheckoutServiceServer
-	KafkaProducerClient     sarama.AsyncProducer
+	KafkaProducerClient     *kafka.Producer
 	shippingSvcClient       pb.ShippingServiceClient
 	productCatalogSvcClient pb.ProductCatalogServiceClient
 	cartSvcClient           pb.CartServiceClient
@@ -171,6 +172,12 @@ func main() {
 
 	srv.GracefulStop()
 	logger.Info("Checkout gRPC server stopped")
+
+	if svc.KafkaProducerClient != nil {
+		shutdownCtx, shutdownCancel := context.WithTimeout(context.Background(), 5*time.Second)
+		svc.KafkaProducerClient.Shutdown(shutdownCtx)
+		shutdownCancel()
+	}
 }
 
 func mustMapEnv(target *string, envKey string) {
@@ -334,8 +341,8 @@ func (cs *checkout) PlaceOrder(ctx context.Context, req *pb.PlaceOrderRequest) (
 		)
 	}
 
-	// send to kafka only if kafka broker address is set
-	if cs.kafkaBrokerSvcAddr != "" {
+	// send to kafka only if the kafka producer was created
+	if cs.KafkaProducerClient != nil {
 		logger.InfoContext(ctx, fmt.Sprintf("Publishing order %s to Kafka topic %s", orderID.String(), kafka.Topic),
 			slog.String("demo.order.id", orderID.String()),
 			slog.String("messaging.destination.name", kafka.Topic),
@@ -393,7 +400,7 @@ func (cs *checkout) prepareOrderItemsAndShippingQuoteFromCart(ctx context.Contex
 	return out, nil
 }
 
-func mustCreateKafkaProducer(brokers []string, logger *slog.Logger) sarama.AsyncProducer {
+func mustCreateKafkaProducer(brokers []string, logger *slog.Logger) *kafka.Producer {
 	producer, err := kafka.CreateKafkaProducer(brokers, logger)
 	if err != nil {
 		panic(fmt.Sprintf("failed to create kafka producer: %v", err))
@@ -613,63 +620,40 @@ func (cs *checkout) sendToPostProcessor(ctx context.Context, result *pb.OrderRes
 
 	// Send message and handle response
 	startTime := time.Now()
-	select {
-	case cs.KafkaProducerClient.Input() <- &msg:
-		select {
-		case successMsg := <-cs.KafkaProducerClient.Successes():
-			span.SetAttributes(
-				attribute.Bool("messaging.kafka.producer.success", true),
-				attribute.Int("messaging.kafka.producer.duration_ms", int(time.Since(startTime).Milliseconds())),
-				attribute.KeyValue(semconv.MessagingKafkaMessageOffset(int(successMsg.Offset))),
-			)
-			logger.InfoContext(ctx, fmt.Sprintf("Published order %s to Kafka topic %s in %d ms", result.GetOrderId(), kafka.Topic, time.Since(startTime).Milliseconds()),
-				slog.String("demo.order.id", result.GetOrderId()),
-				slog.String("messaging.destination.name", kafka.Topic),
-			)
-		case errMsg := <-cs.KafkaProducerClient.Errors():
-			span.SetAttributes(
-				attribute.Bool("messaging.kafka.producer.success", false),
-				attribute.Int("messaging.kafka.producer.duration_ms", int(time.Since(startTime).Milliseconds())),
-			)
-			span.SetStatus(otelcodes.Error, errMsg.Err.Error())
-			logger.ErrorContext(ctx, "failed to write message to kafka: "+errMsg.Err.Error(),
-				slog.Any("error", errMsg.Err),
-				slog.String("messaging.destination.name", kafka.Topic),
-				slog.String("demo.order.id", result.GetOrderId()),
-			)
-		case <-ctx.Done():
-			span.SetAttributes(
-				attribute.Bool("messaging.kafka.producer.success", false),
-				attribute.Int("messaging.kafka.producer.duration_ms", int(time.Since(startTime).Milliseconds())),
-			)
-			span.SetStatus(otelcodes.Error, "Context cancelled: "+ctx.Err().Error())
-			logger.WarnContext(ctx, "context canceled before kafka success message received: "+ctx.Err().Error(),
-				slog.Any("error", ctx.Err()),
-				slog.String("messaging.destination.name", kafka.Topic),
-				slog.String("demo.order.id", result.GetOrderId()),
-			)
-		}
-	case <-ctx.Done():
-		span.SetAttributes(
-			attribute.Bool("messaging.kafka.producer.success", false),
-			attribute.Int("messaging.kafka.producer.duration_ms", int(time.Since(startTime).Milliseconds())),
-		)
-		span.SetStatus(otelcodes.Error, "Failed to send: "+ctx.Err().Error())
-		logger.ErrorContext(ctx, "failed to send message to kafka within context deadline: "+ctx.Err().Error(),
-			slog.Any("error", ctx.Err()),
+	err = cs.KafkaProducerClient.Send(ctx, &msg)
+	span.SetAttributes(attribute.Int("messaging.kafka.producer.duration_ms", int(time.Since(startTime).Milliseconds())))
+	if errors.Is(err, kafka.ErrInFlight) {
+		logger.WarnContext(ctx, "Kafka did not answer before the request ended, the result will be logged when it arrives: "+err.Error(),
+			slog.Any("error", err),
 			slog.String("messaging.destination.name", kafka.Topic),
 			slog.String("demo.order.id", result.GetOrderId()),
 		)
 		return
 	}
+	span.SetAttributes(attribute.Bool("messaging.kafka.producer.success", err == nil))
+	if err != nil {
+		span.SetStatus(otelcodes.Error, err.Error())
+		failure := "failed to write message to kafka: "
+		if cs.KafkaProducerClient.RetryEnabled() && !kafka.IsPermanent(err) {
+			failure = "failed to write message to kafka, queued for retry: "
+		}
+		logger.ErrorContext(ctx, failure+err.Error(),
+			slog.Any("error", err),
+			slog.String("messaging.destination.name", kafka.Topic),
+			slog.String("demo.order.id", result.GetOrderId()),
+		)
+		return
+	}
+	span.SetAttributes(attribute.KeyValue(semconv.MessagingKafkaMessageOffset(int(msg.Offset))))
+	logger.InfoContext(ctx, fmt.Sprintf("Published order %s to Kafka topic %s in %d ms", result.GetOrderId(), kafka.Topic, time.Since(startTime).Milliseconds()),
+		slog.String("demo.order.id", result.GetOrderId()),
+		slog.String("messaging.destination.name", kafka.Topic),
+	)
 
 	ffValue := flags.KafkaQueueProblems.Value(ctx, openfeature.EvaluationContext{})
 	if ffValue > 0 {
 		for range ffValue {
-			go func(msg sarama.ProducerMessage) {
-				cs.KafkaProducerClient.Input() <- &msg
-				<-cs.KafkaProducerClient.Successes()
-			}(msg)
+			go cs.KafkaProducerClient.SendUntracked(&sarama.ProducerMessage{Topic: msg.Topic, Value: msg.Value, Headers: msg.Headers})
 		}
 		logger.WarnContext(ctx, "Started goroutines to send extra Kafka messages for overload simulation",
 			slog.String("messaging.destination.name", kafka.Topic),

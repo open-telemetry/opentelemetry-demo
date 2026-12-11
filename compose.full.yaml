@@ -144,6 +144,7 @@ services:
       - KAFKA_SASL_MECHANISM
       - KAFKA_SASL_USERNAME
       - KAFKA_SASL_PASSWORD
+      - KAFKA_RETRY_QUEUE_SIZE
     depends_on:
       kafka:
         condition: service_healthy
