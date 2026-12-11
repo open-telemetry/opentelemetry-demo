@@ -96,6 +96,15 @@ instead of adding `.env.override` back to git. Anyone who clones the fork then
 copies the file before running the demo. Add API keys and other secrets only to
 the copy.
 
+If you already have an uncommitted `.env.override` from before git stopped
+tracking it, move it aside before pulling. Stashing it instead puts its contents
+into the tracked `.env.override.example`, and committing that would commit your
+keys:
+
+```sh
+mv .env.override .env.override.mine && git pull && mv .env.override.mine .env.override
+```
+
 ### Using Podman Instead of Docker
 
 The demo supports both Docker and Podman. Docker is the default container
