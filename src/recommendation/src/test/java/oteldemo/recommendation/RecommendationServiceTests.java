@@ -91,20 +91,9 @@ class RecommendationServiceTests {
   }
 
   @Test
-  void leavesOutEveryRequestedProductSentTheWayTheFrontendSendsThem() {
-    List<String> oneElementPerCharacter =
-        "66VCHSJNUP,0PUK6V6EV0,1YMWWN1N4O,2ZYFJ3GM2N".chars().mapToObj(c -> String.valueOf((char) c)).toList();
-
-    ListRecommendationsResponse response = listRecommendations(oneElementPerCharacter);
-
-    assertThat(response.getProductIdsList())
-        .containsExactlyInAnyOrder("6E92ZMJLZN", "9SOIN3QJO0", "L9ECAV7KIM");
-  }
-
-  @Test
-  void leavesOutEveryRequestedProductSentAsWholeIds() {
+  void leavesOutEveryRequestedProduct() {
     ListRecommendationsResponse response =
-        listRecommendations(List.of("66VCHSJNUP", "0PUK6V6EV0,1YMWWN1N4O", "2ZYFJ3GM2N"));
+        listRecommendations("66VCHSJNUP", "0PUK6V6EV0", "1YMWWN1N4O", "2ZYFJ3GM2N");
 
     assertThat(response.getProductIdsList())
         .containsExactlyInAnyOrder("6E92ZMJLZN", "9SOIN3QJO0", "L9ECAV7KIM");

@@ -141,6 +141,25 @@ internal class Consumer : BackgroundService
 
     private static IConsumer<string, byte[]> BuildConsumer(string servers)
     {
+        var config = BuildConfig(
+            servers,
+            Environment.GetEnvironmentVariable("KAFKA_SECURITY_PROTOCOL"),
+            Environment.GetEnvironmentVariable("KAFKA_SASL_MECHANISM"),
+            Environment.GetEnvironmentVariable("KAFKA_SASL_USERNAME"),
+            Environment.GetEnvironmentVariable("KAFKA_SASL_PASSWORD"),
+            Environment.GetEnvironmentVariable("KAFKA_SSL_CA_LOCATION"));
+
+        return new ConsumerBuilder<string, byte[]>(config).Build();
+    }
+
+    internal static ConsumerConfig BuildConfig(
+        string servers,
+        string? securityProtocol,
+        string? saslMechanism,
+        string? saslUsername,
+        string? saslPassword,
+        string? sslCaLocation = null)
+    {
         var conf = new ConsumerConfig
         {
             GroupId = "accounting",
@@ -150,8 +169,83 @@ internal class Consumer : BackgroundService
             EnableAutoCommit = true
         };
 
-        return new ConsumerBuilder<string, byte[]>(conf)
-            .Build();
+        var saslConfigured = !string.IsNullOrEmpty(saslMechanism)
+            || !string.IsNullOrEmpty(saslUsername)
+            || !string.IsNullOrEmpty(saslPassword);
+
+        if (string.IsNullOrEmpty(securityProtocol))
+        {
+            if (saslConfigured)
+            {
+                throw new InvalidOperationException(
+                    "KAFKA_SASL_MECHANISM, KAFKA_SASL_USERNAME and KAFKA_SASL_PASSWORD require " +
+                    "KAFKA_SECURITY_PROTOCOL to be set to SASL_PLAINTEXT or SASL_SSL"
+                );
+            }
+            return conf;
+        }
+
+        var protocol = securityProtocol.ToUpperInvariant();
+        switch (protocol)
+        {
+            case "PLAINTEXT":
+            case "SSL":
+            case "SASL_PLAINTEXT":
+            case "SASL_SSL":
+                break;
+            default:
+                throw new InvalidOperationException(
+                    $"Unsupported KAFKA_SECURITY_PROTOCOL: {securityProtocol}. " +
+                    "Supported values: PLAINTEXT, SSL, SASL_PLAINTEXT, SASL_SSL"
+                );
+        }
+
+        if (!protocol.StartsWith("SASL_", StringComparison.Ordinal) && saslConfigured)
+        {
+            throw new InvalidOperationException(
+                $"KAFKA_SECURITY_PROTOCOL={securityProtocol} does not support SASL settings; " +
+                "use SASL_PLAINTEXT or SASL_SSL"
+            );
+        }
+
+        conf.Set("security.protocol", protocol);
+
+        if (protocol.StartsWith("SASL_", StringComparison.Ordinal))
+        {
+            var mechanism = string.IsNullOrEmpty(saslMechanism) ? "PLAIN" : saslMechanism.ToUpperInvariant();
+            switch (mechanism)
+            {
+                case "PLAIN":
+                case "SCRAM-SHA-256":
+                case "SCRAM-SHA-512":
+                    break;
+                default:
+                    throw new InvalidOperationException(
+                        $"Unsupported KAFKA_SASL_MECHANISM: {saslMechanism}. " +
+                        "Supported values: PLAIN, SCRAM-SHA-256, SCRAM-SHA-512"
+                    );
+            }
+
+            conf.Set("sasl.mechanism", mechanism);
+            conf.SaslUsername = saslUsername;
+            conf.SaslPassword = saslPassword;
+
+            if (string.IsNullOrEmpty(conf.SaslUsername))
+            {
+                throw new InvalidOperationException("KAFKA_SASL_USERNAME is required when SASL is enabled");
+            }
+            if (string.IsNullOrEmpty(conf.SaslPassword))
+            {
+                throw new InvalidOperationException("KAFKA_SASL_PASSWORD is required when SASL is enabled");
+            }
+        }
+
+        if (!string.IsNullOrEmpty(sslCaLocation))
+        {
+            conf.SslCaLocation = sslCaLocation;
+        }
+
+        return conf;
     }
 
     public override void Dispose()

@@ -40,11 +40,23 @@ From the root of `opentelemetry-demo`, run:
 docker build --file ./src/ad/Dockerfile ./
 ```
 
-The container configures the Java agent to capture `demo.ad.request_type` and
-`demo.ad.response_type` from the ad response log's Log4j context. When running
-outside the container with the Java agent, configure
-`OTEL_INSTRUMENTATION_LOG4J_APPENDER_EXPERIMENTAL_MDC_ATTRIBUTES_INCLUDED`
-with those keys to export the same attributes.
+## OpenTelemetry configuration
+
+The Java agent is configured with a
+[declarative configuration file](https://opentelemetry.io/docs/zero-code/java/agent/declarative-configuration/),
+the shared [`otel-config.yml`](../../otel-config.yml) at the root of the
+repository, instead of `OTEL_*` environment variables. Docker Compose mounts it
+into the container and points the agent at it through `OTEL_CONFIG_FILE`.
+
+The file references environment variables such as
+`OTEL_EXPORTER_OTLP_ENDPOINT`, `OTEL_SERVICE_NAME` and
+`OTEL_RESOURCE_ATTRIBUTES`, so those still need to be set. Its
+`instrumentation/development.java` section configures the agent to capture
+`demo.ad.request_type` and `demo.ad.response_type` from the ad response log's
+Log4j context, and enables the SDK self-observability metrics.
+
+When running outside the container with the Java agent, set
+`OTEL_CONFIG_FILE` to the path of `otel-config.yml` to get the same telemetry.
 
 ## Custom metrics: bridging Prometheus to OpenTelemetry
 

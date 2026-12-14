@@ -21,7 +21,6 @@ import {
 import { IProductCart, IProductCartItem, IProductCheckout } from "@/types/Cart";
 import request from "@/utils/Request";
 import SessionGateway from "./Session.gateway";
-import { context, propagation } from "@opentelemetry/api";
 
 const basePath = "/api";
 
@@ -122,29 +121,4 @@ const Apis = () => ({
   },
 });
 
-/**
- * Extends all the API calls to set baggage automatically.
- */
-const ApiGateway = new Proxy(Apis(), {
-  get(target, prop, receiver) {
-    const originalFunction = Reflect.get(target, prop, receiver);
-
-    if (typeof originalFunction !== "function") {
-      return originalFunction;
-    }
-
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    return async function (...args: any[]) {
-      const { userId } = await SessionGateway.getSession();
-      const baggage =
-        propagation.getActiveBaggage() || propagation.createBaggage();
-      const newBaggage = baggage.setEntry("session.id", { value: userId });
-      const newContext = propagation.setBaggage(context.active(), newBaggage);
-      return context.with(newContext, () => {
-        return Reflect.apply(originalFunction, undefined, args);
-      });
-    };
-  },
-});
-
-export default ApiGateway;
+export default Apis();

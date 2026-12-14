@@ -1,9 +1,10 @@
 # Copyright The OpenTelemetry Authors
 # SPDX-License-Identifier: Apache-2.0
 
+file_format: definition_manifest/2.0
 id: otel-demo
 name: OpenTelemetry Demo Telemetry Schema
-semconv_version: 1.40.0
+semconv_version: 1.45.0
 schema_url: https://opentelemetry.io/schemas/otel-demo/3.0.0
 schema_base_url: https://opentelemetry.io/schemas
 short_description: OpenTelemetry Demo Application Telemetry Schema
@@ -19,5 +20,11 @@ description: |
   Metrics are organized by service in the metrics/ directory.
 dependencies:
   - name: otel
-    schema_url: https://opentelemetry.io/schemas/1.40.0
-    registry_path: https://github.com/open-telemetry/semantic-conventions/archive/refs/tags/v1.40.0.zip[model]
+    schema_url: https://opentelemetry.io/schemas/1.45.0
+    registry_path: https://github.com/open-telemetry/semantic-conventions/archive/refs/tags/v1.45.0.zip[model]
+  - name: otel-genai
+    schema_url: https://opentelemetry.io/schemas/semconv-genai-dev/0.1.0-dev
+    registry_path: https://github.com/open-telemetry/semantic-conventions-genai/archive/refs/tags/v0.1.0.zip[model]
+  - name: otel-client-side
+    schema_url: https://opentelemetry.io/schemas/client-side-dev/0.1.0-dev
+    registry_path: https://github.com/open-telemetry/semantic-conventions-client-side/archive/refs/tags/v0.1.0-dev.zip[model]

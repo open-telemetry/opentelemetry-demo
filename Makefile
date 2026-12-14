@@ -188,7 +188,7 @@ endif
 # make run-telemetry-tests-agentic loads them from the artifact.
 .PHONY: build-agentic
 build-agentic:
-	$(DOCKER_COMPOSE_CMD) $(DOCKER_COMPOSE_ENV) $(DOCKER_COMPOSE_FILES) $(DOCKER_COMPOSE_FILES_AGENT) build
+	$(DOCKER_COMPOSE_CMD) $(DOCKER_COMPOSE_ENV) $(DOCKER_COMPOSE_FILES) $(DOCKER_COMPOSE_FILES_AGENT) build $(service)
 
 .PHONY: build-and-push
 build-and-push:

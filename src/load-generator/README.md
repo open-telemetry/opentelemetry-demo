@@ -14,6 +14,12 @@ learn more about modifying the locustfile.
 
 ## Configuration
 
+The web UI binds to `0.0.0.0` by default. When `IPV6_ENABLED=true` in the
+root `.env` file, Locust binds to `::` instead, which accepts both IPv6 and
+IPv4-mapped connections on Linux. `LOCUST_WEB_HOST` in `.env` is the
+hostname the frontend-proxy (Envoy) uses to reach Locust; it is unrelated to
+Locust's bind address inside the container.
+
 * `LOCUST_BROWSER_TRAFFIC_ENABLED`: when `true`, spawns `WebsiteBrowserUser`
   virtual users that drive a real headless Chromium session against the
   frontend. Each one keeps its browser process alive for its whole lifetime,

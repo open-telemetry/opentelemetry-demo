@@ -59,6 +59,9 @@ This page documents the telemetry schema for the **{{ ctx.id | replace("_", " ")
 
 *No custom attributes defined for this service.*
 {%- endif %}
+{% else %}
+
+*No custom attributes defined for this service.*
 {% endfor %}
 
 {% if ctx.metrics is defined and ctx.metrics | length > 0 %}

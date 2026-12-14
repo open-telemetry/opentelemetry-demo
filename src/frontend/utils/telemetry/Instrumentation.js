@@ -3,9 +3,9 @@
 
 const {NodeSDK} = require('@opentelemetry/sdk-node');
 const {getNodeAutoInstrumentations} = require('@opentelemetry/auto-instrumentations-node');
-const {OTLPTraceExporter} = require('@opentelemetry/exporter-trace-otlp-grpc');
-const {OTLPMetricExporter} = require('@opentelemetry/exporter-metrics-otlp-grpc');
-const {OTLPLogExporter} = require('@opentelemetry/exporter-logs-otlp-grpc');
+const {OTLPTraceExporter} = require('@opentelemetry/exporter-trace-otlp-proto');
+const {OTLPMetricExporter} = require('@opentelemetry/exporter-metrics-otlp-proto');
+const {OTLPLogExporter} = require('@opentelemetry/exporter-logs-otlp-proto');
 const {BaggageSpanProcessor} = require('@opentelemetry/baggage-span-processor');
 const {BatchSpanProcessor} = require('@opentelemetry/sdk-trace');
 const {BatchLogRecordProcessor} = require('@opentelemetry/sdk-logs');

@@ -27,17 +27,15 @@ import (
 	"go.opentelemetry.io/contrib/instrumentation/google.golang.org/grpc/otelgrpc"
 	"go.opentelemetry.io/contrib/instrumentation/google.golang.org/grpc/otelgrpc/filters"
 	"go.opentelemetry.io/contrib/instrumentation/runtime"
-	"go.opentelemetry.io/contrib/otelconf"
-	"go.opentelemetry.io/otel"
 	"go.opentelemetry.io/otel/attribute"
 	otelcodes "go.opentelemetry.io/otel/codes"
-	"go.opentelemetry.io/otel/log/global"
 	"go.opentelemetry.io/otel/metric"
 	semconv "go.opentelemetry.io/otel/semconv/v1.38.0"
 	"go.opentelemetry.io/otel/trace"
 
 	otelhooks "github.com/open-feature/go-sdk-contrib/hooks/open-telemetry/pkg"
 	flagd "github.com/open-feature/go-sdk-contrib/providers/flagd/pkg"
+	"github.com/open-feature/go-sdk-contrib/providers/ofrep"
 	"github.com/open-feature/go-sdk/openfeature"
 	pb "github.com/opentelemetry/opentelemetry-demo/src/product-catalog/genproto/oteldemo"
 	"google.golang.org/grpc"
@@ -109,28 +107,22 @@ func main() {
 		logger.Error(fmt.Sprintf("Failed to prepare OpAMP identity: %v", err))
 	}
 
-	// Initialize OpenTelemetry SDK with otelconf
-	sdk, err := otelconf.NewSDK(otelconf.WithContext(ctx))
+	shutdownOTel, err := initOpenTelemetry(ctx)
 	if err != nil {
 		logger.Error(fmt.Sprintf("Failed to initialize OpenTelemetry SDK: %v", err))
 		os.Exit(1)
 	}
 	defer func() {
-		if err := sdk.Shutdown(ctx); err != nil {
+		if err := shutdownOTel(ctx); err != nil {
 			logger.Error(fmt.Sprintf("Error shutting down OpenTelemetry SDK: %v", err))
 		}
 		logger.Info("Shutdown OpenTelemetry SDK")
 	}()
 
-	// Set global providers and propagator
-	otel.SetTracerProvider(sdk.TracerProvider())
-	otel.SetMeterProvider(sdk.MeterProvider())
-	global.SetLoggerProvider(sdk.LoggerProvider())
-	otel.SetTextMapPropagator(sdk.Propagator())
-
 	// Initialize database connection
 	if err := initDatabase(); err != nil {
 		logger.Error(fmt.Sprintf("Error initializing database: %v", err))
+		_ = shutdownOTel(ctx)
 		os.Exit(1)
 	}
 	defer func() {
@@ -151,9 +143,11 @@ func main() {
 	}()
 
 	openfeature.AddHooks(otelhooks.NewTracesHook())
-	provider, err := flagd.NewProvider()
+	provider, err := newFeatureFlagProvider()
 	if err != nil {
-		logger.Error("Error creating flagd provider", slog.Any("error", err))
+		logger.Error("Error creating feature flag provider", slog.Any("error", err))
+		_ = shutdownOTel(ctx)
+		os.Exit(1)
 	}
 
 	err = openfeature.SetProvider(provider)
@@ -540,5 +534,25 @@ func triggerLockContention(ctx context.Context) {
 	select {
 	case <-ctx.Done():
 	case <-time.After(holdDuration):
+	}
+}
+
+func newFeatureFlagProvider() (openfeature.FeatureProvider, error) {
+	protocol := strings.ToLower(strings.TrimSpace(os.Getenv("FLAGD_PROTOCOL")))
+	switch protocol {
+	case "", "grpc":
+		return flagd.NewProvider()
+	case "ofrep":
+		host := os.Getenv("FLAGD_HOST")
+		if host == "" {
+			host = "localhost"
+		}
+		port := os.Getenv("FLAGD_OFREP_PORT")
+		if port == "" {
+			port = "8016"
+		}
+		return ofrep.NewProvider(fmt.Sprintf("http://%s:%s", host, port), ofrep.WithTimeout(time.Second)), nil
+	default:
+		return nil, fmt.Errorf("unsupported FLAGD_PROTOCOL %q: expected \"grpc\" or \"ofrep\"", protocol)
 	}
 }

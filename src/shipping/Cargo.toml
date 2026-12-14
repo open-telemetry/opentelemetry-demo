@@ -14,7 +14,7 @@ name = "healthcheck"
 path = "src/healthcheck.rs"
 
 [dependencies]
-actix-web = "4.19.0"
+actix-web = { version = "4.22.0", default-features = false, features = ["macros", "compress-brotli", "compress-gzip", "compress-zstd", "http2", "unicode", "compat", "ws"] }
 anyhow = "1.0.104"
 awc = { version = "3.11.0", default-features = false, features = ["compress-zstd"] }
 open-feature = "0.3"

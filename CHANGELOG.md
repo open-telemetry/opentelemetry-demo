@@ -10,6 +10,185 @@ version section directly below the marker and deletes them.
 
 <!-- next version -->
 
+## 3.2.0
+
+### Breaking changes
+
+- `currency`: Export telemetry over OTLP/HTTP instead of OTLP/gRPC, slim the image, and fix log record timestamps (#4399)
+  `OTEL_EXPORTER_OTLP_ENDPOINT` for currency now points at the collector's HTTP
+  port (4318). Conversion logs use `demo.exchange.from` and `demo.exchange.to`
+  instead of `currency.from` and `currency.to`, and every log record now carries
+  a timestamp instead of `1970-01-01`. The image shrinks from 127 MB to 67.6 MB.
+- `frontend, collector`: Instrument the browser with `@opentelemetry/browser-sdk` and `@opentelemetry/browser-instrumentation` instead of assembling the web tracer by hand (#4329)
+  `startBrowserSdk` now owns the tracer and logger providers, the propagators,
+  the context manager and the OTLP/HTTP batch processors. The browser emits
+  fetch, XHR and document load spans plus click, web vitals, error, console,
+  navigation and timing events, matching the instrumentation set of the
+  browser SDK sandbox. Events are exported to the new
+  `PUBLIC_OTEL_EXPORTER_OTLP_LOGS_ENDPOINT`, which is proxied to the collector
+  like the traces endpoint. `session.id` is now the browser SDK session,
+  persisted in local storage and rotated on inactivity, and is propagated to
+  the backend through baggage; `enduser.id` keeps the demo session user id. The
+  Next.js server reads both from baggage with a `BaggageSpanProcessor`, so the
+  server spans of a request carry the same session as the browser span that
+  started it.
+  The collector derives a log body and a severity text for the browser events,
+  which carry an event name and attributes only, so they are readable in the
+  logs UI.
+  `auto-instrumentations-web`, `context-zone`, `exporter-trace-otlp-http`,
+  `instrumentation` and `opentelemetry-browser-detector` are no longer frontend
+  dependencies.
+- `react-native-app`: Align the session attributes with the frontend and detect the app resource with a local React Native resource detector (#4443)
+  `session.id` is now a telemetry session persisted in AsyncStorage and rotated
+  after 30 minutes of inactivity or 4 hours, matching the frontend. The user id
+  moves to `enduser.id`. Both are set on the app spans and propagated to the
+  backend through baggage. The baggage is now set right before `fetch`, as the
+  stack context manager dropped it across the `await` in `request`, so it never
+  reached the frontend server spans.
+  `reactNativeDetector` builds the resource from `react-native-device-info`
+  and adds `device.manufacturer`, `device.model.identifier`,
+  `device.model.name`, `os.type` and `os.build_id`. `os.name` now reports the
+  system name, such as `iOS`, instead of `Platform.OS`.
+
+### Enhancements
+
+- `accounting`: Update to .NET 11. (#4290)
+- `accounting`: Support Kafka clusters that require TLS and/or SASL authentication in accounting, via the optional `KAFKA_SECURITY_PROTOCOL`, `KAFKA_SASL_MECHANISM`, `KAFKA_SASL_USERNAME` and `KAFKA_SASL_PASSWORD` environment variables. (#4224)
+- `ad`: Tune JVM memory settings (`-Xmx128m`, `-Xss512k`, `-XX:TieredStopAtLevel=1`, `MALLOC_ARENA_MAX=2`) so the service fits comfortably within its 300M container limit (#4457)
+- `ad`: Configure the OpenTelemetry Java agent with a declarative configuration file shared with product-catalog (`otel-config.yml`) (#4434)
+- `ad`: Log heap and pause time for manual GC, CPU load for the high CPU pattern, and ad count and duration per request (#4333)
+- `agent`: Support configurable flagd protocol via `FLAGD_PROTOCOL=grpc|ofrep` (#4287)
+  OFREP uses flagd's OFREP endpoint on `FLAGD_OFREP_PORT` (default 8016);
+  gRPC remains the default on `FLAGD_PORT` (default 8013).
+- `agent`: Emit estimated token usage telemetry when the agent replays VCR cassettes (#4283)
+- `agent`: Remove OTLP export and analytics entries from the committed VCR cassettes, so that they only contain LLM chat requests. (#4477)
+- `cart`: Configure cart in compose.yaml to export OTLP telemetry over http/protobuf (port 4318) using OTEL_EXPORTER_OTLP_ENDPOINT and OTEL_EXPORTER_OTLP_PROTOCOL. (#4286)
+- `cart`: Update to .NET 11. (#4316, #4290)
+- `cart`: Support connecting to a Valkey/Redis server that requires TLS or a password, via the optional `VALKEY_TLS` and `VALKEY_PASSWORD` environment variables. (#4215)
+- `cart`: Add the `valkeyMemoryPressure` feature flag, which sets Valkey's `maxmemory` below its current usage so cart writes fail with OOM errors. (#4391)
+  Valkey now writes its server log to the `valkey-data` volume, and the
+  collector reads it with a new `file_log/valkey` receiver. The Valkey
+  dashboard gains a row with cart AddItem requests by status, Valkey server
+  logs and cart Valkey memory errors.
+- `cart`: Enable nullable reference type analysis in the cart service and tests. (#4217)
+- `checkout`: Support configurable flagd protocol via `FLAGD_PROTOCOL=grpc|ofrep` (#4287)
+  OFREP uses flagd's OFREP endpoint on `FLAGD_OFREP_PORT` (default 8016);
+  gRPC remains the default on `FLAGD_PORT` (default 8013).
+- `checkout`: Support Kafka clusters that require TLS and/or SASL authentication in checkout, via the optional `KAFKA_SECURITY_PROTOCOL`, `KAFKA_SASL_MECHANISM`, `KAFKA_SASL_USERNAME` and `KAFKA_SASL_PASSWORD` environment variables. (#4224)
+- `checkout`: Log order failures with error detail and ids, log order success summaries with ids and amounts, and log the Kafka producer queue state when the queue problem flag is on (#4333)
+- `checkout`: Use otelc compile-time instrumentation instead of manual SDK initialization (#4034)
+  The otelslog bridge is kept because otelc's log/slog instrumentation does
+  not export logs over OTLP.
+- `ci`: Add a sanity check that fails when a collector config layer drops a pipeline receiver, processor, or exporter set by an earlier layer. (#4148)
+  The collector replaces arrays when merging `--config` files, so overlays must repeat
+  earlier entries. otelcol-config-extras.yml is excluded because forks may replace lists there.
+- `ci`: Skip the advanced CodeQL workflow in forks, where an org-enforced CodeQL default setup rejects its SARIF upload. (#4176)
+- `ci`: Require a `.chloggen` fragment on every PR unless a maintainer or approver adds the `Skip Changelog` label. (#4153)
+- `collector`: Enable the optional `redis.maxmemory`, `redis.role`, `redis.cmd.calls` and `redis.cmd.latency` metrics on the `redis` receiver that scrapes Valkey. (#4389)
+  Also enables the `server.address` and `server.port` resource attributes,
+  which identify the Valkey server each metric comes from.
+- `collector`: Add the optional `OTEL_COLLECTOR_SELINUX_LABEL` setting for the collector's SELinux label. (#4225)
+  Set it to `disable` in `.env.override` so the `docker_stats` receiver can read the Podman socket when running Podman on macOS.
+- `collector, grafana`: Enable PostgreSQL query log events in the Collector and add query activity panels to the PostgreSQL Grafana dashboard. (#4064)
+- `compose`: Switch default OTEL_EXPORTER_OTLP_ENDPOINT to OTLP/HTTP (:4318) and remove per-service overrides (#4286)
+  Update `OTEL_EXPORTER_OTLP_ENDPOINT` in `.env` from `${OTEL_COLLECTOR_PORT_GRPC}`
+  (4317) to `${OTEL_COLLECTOR_PORT_HTTP}` (4318), and simplify per-service
+  `OTEL_EXPORTER_OTLP_ENDPOINT` entries in `compose.yaml`, `compose.full.yaml`,
+  and `compose.agent.yaml` to OTEL_EXPORTER_OTLP_ENDPOINT.
+- `email`: Support configurable flagd protocol via `FLAGD_PROTOCOL=grpc|ofrep` (#4287)
+  OFREP uses flagd's OFREP endpoint on `FLAGD_OFREP_PORT` (default 8016);
+  gRPC remains the default on `FLAGD_PORT` (default 8013).
+- `fraud-detection`: Support Kafka clusters that require TLS and/or SASL authentication in fraud-detection, via optional environment variables. (#4224)
+- `fraud-detection`: Log consumer processing delay, and topic, partition and offset per consumed record, and consumer poll errors (#4333)
+- `fraud-detection`: Record order counts and product sales by currency in the existing order consumer. (#850)
+- `frontend`: Export server-side telemetry over OTLP/HTTP instead of OTLP/gRPC (#4286)
+  Switch `src/frontend/utils/telemetry/Instrumentation.js` from
+  `@opentelemetry/exporter-*-otlp-grpc` to `@opentelemetry/exporter-*-otlp-proto`,
+  and point `OTEL_EXPORTER_OTLP_ENDPOINT` for `frontend` in `compose.yaml` at the
+  collector's HTTP port (4318).
+- `frontend`: Add a `webInteractionSlowdown` feature flag that makes a stand-in analytics tag block the main thread on every click, degrading Interaction to Next Paint (INP). (#4320)
+- `frontend-proxy`: Export Envoy traces and access logs over OTLP/HTTP instead of OTLP/gRPC (#4286)
+  Switch the OpenTelemetry tracer and access logger in
+  `src/frontend-proxy/envoy.tmpl.yaml` from `grpc_service` to `http_service`
+  targeting the `opentelemetry_collector_http` cluster (`:4318`), and remove
+  the unused `opentelemetry_collector_grpc` cluster (moving the `&dns_resolver`
+  anchor onto `opentelemetry_collector_http`).
+- `grafana`: Add metric cardinality overflow discovery and a cart-service reproduction scenario. (#4087)
+  The Self-Observability dashboard shows services and metric series with overflow
+  points in the selected time range. Enable cartMetricCardinalityOverflow to add
+  trace IDs to the cart retrieval latency histogram and trigger SDK cardinality overflow.
+- `grafana`: Add a Valkey dashboard showing commands, per-command latency, keyspace, memory, clients, network and CPU metrics from the collector's `redis` receiver. (#4389)
+  Prometheus now promotes the `server.address` and `server.port` resource
+  attributes, so the dashboard can filter by Valkey server.
+- `load-generator`: Export telemetry over OTLP/HTTP instead of OTLP/gRPC (#4286)
+  Switch `locustfile.py` from `opentelemetry.exporter.otlp.proto.grpc` to
+  `opentelemetry.exporter.otlp.proto.http`, remove the `grpc.experimental.gevent`
+  workaround and `grpcio` dependency, and point `OTEL_EXPORTER_OTLP_ENDPOINT`
+  for `load-generator` in `compose.yaml` at the collector's HTTP port (4318).
+- `payment`: Revert depending on the OpenTelemetry API only. The payment service installs the OpenTelemetry SDK from npm again, instead of copying in the OpenTelemetry Operator's auto-instrumentation, and exports logs through `pino-opentelemetry-transport`. (#4264)
+- `payment`: Support configurable flagd protocol via `FLAGD_PROTOCOL=grpc|ofrep` (#4287)
+  OFREP uses flagd's OFREP endpoint on `FLAGD_OFREP_PORT` (default 8016);
+  gRPC remains the default on `FLAGD_PORT` (default 8013).
+- `payment`: Export payment telemetry over OTLP/HTTP in Docker Compose. (#4286)
+- `payment`: Run the payment service with a read-only root filesystem and a tmpfs mounted at /tmp in Docker Compose (#1731)
+- `product-catalog`: Configure the OpenTelemetry SDK manually instead of using declarative configuration (#4435)
+- `product-catalog`: Support configurable flagd protocol via `FLAGD_PROTOCOL=grpc|ofrep` (#4287)
+  OFREP uses flagd's OFREP endpoint on `FLAGD_OFREP_PORT` (default 8016);
+  gRPC remains the default on `FLAGD_PORT` (default 8013).
+- `product-catalog`: Log product lookup failures, not-found products, lock contention with database-style error text, slow catalog.products query warnings and successful list, search and lookup results (#4333)
+- `product-catalog`: Switch the OTLP exporters in the shared `otel-config.yml` to HTTP (#4437)
+- `recommendation`: Rewrite the recommendation service in Java with Spring Boot 4, instrumented with the OpenTelemetry Spring Boot starter to show an alternative to the Java agent, which stays the default. (#1368)
+- `shipping`: Log shipping quotes, tracking ids and the configured international shipping delay (#4333)
+
+### Bug fixes
+
+- `accounting`: Mask the values of environment variables that can hold credentials (such as `OTEL_EXPORTER_OTLP_HEADERS`) when the accounting service prints its environment at startup. (#4223)
+- `ad, fraud-detection`: Patch CVE-2026-108106 (snappy-java), CVE-2026-106451 (lz4-java) and CVE-2026-110879 (jackson-databind) by pinning fixed versions. (#4461)
+- `agent`: Stop VCR from recording and replaying tool calls and OTLP exports when `USE_VCR=True`, so that only chat requests are served from the cassette. (#4476)
+- `agent`: Fix memory growth with every request when `USE_VCR=True` by serializing the VCR cassette scope so concurrent requests no longer leave stale patches behind. (#4218)
+- `agent`: Fix the agent's cart and checkout tools. `get_cart` now returns the user's cart, the `checkout` tool documents the `userId` request key, and `checkout` accepts the order as a JSON string. (#4144, #4145, #4146)
+- `cart`: Set the cart listen port via ASPNETCORE_HTTP_PORTS instead of ASPNETCORE_URLS so it stops emitting a scalar `http` log attribute that broke OpenSearch log ingestion (#4012)
+  ASPNETCORE_URLS overrode the framework default HTTP_PORTS, so Kestrel logged
+  an "Overriding HTTP_PORTS" warning whose "{http}" template field became a
+  scalar `http` log attribute. In OpenSearch ss4o storage that mapped
+  attributes.http as text, after which frontend logs carrying the semconv
+  http.request.method attribute were rejected with a mapper_parsing_exception,
+  dropping the frontend logs and failing the Telemetry Tests. The telemetry
+  trace tests are also ported to the Jaeger v3 query API, since the Jaeger
+  2.21 bump removed the legacy /api/services and /api/traces endpoints.
+- `checkout`: Close the temporary gRPC client created when the `paymentUnreachable` flag is enabled, so it no longer leaks a connection on every order. (#4107)
+- `collector`: Add the `prometheus/ad` receiver to the full collector config so the ad service's `demo_ad_served_total` metric is scraped whenever the full or observability config layers are active. (#4121)
+  The collector replaces arrays when merging `--config` layers, so
+  otelcol-config-full.yml must repeat every receiver from otelcol-config.yml. It omitted
+  prometheus/ad, which the base config both defines and uses, silently disabling the ad
+  Prometheus scrape in the default `make start` (and any configuration layering
+  compose.full.yaml or compose.observability.yaml).
+- `email`: Fix the `emailMemoryLeak` feature flag, which always resolved to its default (#4466)
+  The Ruby flagd provider does not support `fetch_number_value` and returned the
+  default (0), so the flag had no effect. Use `fetch_integer_value` instead.
+- `fraud-detection`: Run the fraud detection Gradle tests during the Docker image build (#4343)
+- `frontend`: Reduce layout shift on the product page while the product loads (#4289)
+- `frontend`: Show the correct quantity in the cart page dropdown when a product's quantity is greater than 10. (#4522)
+- `frontend`: Send whole product ids from `/api/recommendations` to the recommendation service instead of one character per element, and drop the service's workaround for it. (#4462)
+- `frontend`: Complete the response with an explicit 405 for unsupported methods on the `/api/cart`, `/api/currency` and `/api/shipping` routes instead of leaving the request open. (#4160)
+- `frontend`: Bump Node.js build images to 26.12.1 and the runtime image to Node 24.22.1 for the October 2026 Node.js security releases (#4187)
+  Node 25 (frontend, frontend genproto) is end-of-life. The frontend runtime
+  image (distroless nodejs24) now runs Node 24.22.1, which includes the
+  October 2026 Node.js security fixes.
+- `frontend-proxy`: Enable WebSocket upgrades on the Grafana route so Grafana Live works behind the frontend proxy. (#4260)
+  Without this, browsers fail to connect to `/grafana/api/live/ws`.
+- `load-generator`: Bind Locust's web UI to "::" when IPV6_ENABLED is true, fixing frontend-proxy access to /loadgen on IPv6-enabled networks (#4053)
+- `load-generator`: Fix log records being exported twice by letting `LoggingInstrumentor` install the only OpenTelemetry log handler (#4432)
+- `opensearch`: Reduce native memory usage by capping glibc malloc arenas and the JVM processor count, so OpenSearch no longer runs at ~96% of its memory limit (#4459)
+- `opensearch`: Use the official Docker Hub OpenSearch image as the base image instead of Amazon ECR Public. (#4051)
+- `payment`: Move the runtime image to distroless nodejs24 (Node 24.22.1) and bump the build image to 26.12.1 for the October 2026 Node.js security releases (#4189)
+  No distroless nodejs22 build with the Node 22.23.4 fix is published, so the
+  runtime moves to the nodejs24 line, as the frontend already uses.
+- `payment`: Load the auto-instrumentation through the image `CMD` instead of `NODE_OPTIONS`, so the healthcheck no longer boots the SDK and causes memory thrashing and high block I/O. (#4454)
+- `payment`: Set the flagd provider once at startup instead of on every charge request, so the first charge no longer fails when flagd is unavailable. (#4226)
+- `react-native-app`: Patch CVE-2026-124078 (plist) by pinning fixed versions. (#4509)
+- `recommendation`: Bound catalog calls with a configurable deadline so unresponsive catalogs do not hold requests open indefinitely. (#4232)
+
 ## 3.1.0
 
 ### Breaking changes

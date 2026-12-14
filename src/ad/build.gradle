@@ -25,7 +25,7 @@ version = "0.1.0-SNAPSHOT"
 
 def opentelemetryVersion = "1.68.0"
 def opentelemetryInstrumentationVersion = "2.34.0"
-def grpcVersion = "1.85.1"
+def grpcVersion = "1.86.0"
 def jacksonVersion = "2.23.0"
 def protocVersion = "4.36.2"
 def prometheusMetricsVersion = "1.10.0"
@@ -66,6 +66,12 @@ dependencies {
 
         runtimeOnly "com.fasterxml.jackson.core:jackson-core:${jacksonVersion}",
                 "com.fasterxml.jackson.core:jackson-databind:${jacksonVersion}"
+
+        constraints {
+            implementation("com.fasterxml.jackson.core:jackson-databind:${jacksonVersion}") {
+                because "CVE-2026-110879: pull the compile classpath off 2.22.3"
+            }
+        }
     }
 }
 
