@@ -2,7 +2,7 @@
 change_type: enhancement
 
 # The name of the component, or a single word describing the area of concern, (e.g. frontend, checkout, collector, load-generator)
-component: flagd
+component: flagd, collector
 
 # A brief description of the change. Surround your text with quotes ("") if it needs to start with a backtick (`).
 note: Export flagd metrics over OTLP by setting `OTEL_METRICS_EXPORTER=otlp`
@@ -14,4 +14,8 @@ issues: [4532]
 # These lines will be padded with 2 spaces and then inserted directly into the document.
 # Use a strip-chomping block scalar (|-) for multiline entries so no trailing
 # whitespace is emitted into CHANGELOG.md.
-subtext:
+subtext: |-
+  With OTLP metrics on, flagd no longer serves its `feature_flag_flagd_*`,
+  `rpc_server_*` and `http_server_*` metrics on `:8014/metrics`. The Collector
+  now scrapes that endpoint with a `prometheus/flagd` receiver to collect the
+  Go runtime and process metrics that are not sent over OTLP.
