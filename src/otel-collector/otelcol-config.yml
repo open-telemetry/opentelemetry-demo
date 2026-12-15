@@ -142,6 +142,15 @@ receivers:
           scrape_interval: 10s
           static_configs:
             - targets: ["ad:${env:AD_PROMETHEUS_PORT}"]
+  # Scrape the Go runtime and process metrics that flagd serves only on its
+  # management port. Its other metrics are sent over OTLP.
+  prometheus/flagd:
+    config:
+      scrape_configs:
+        - job_name: flagd
+          scrape_interval: 10s
+          static_configs:
+            - targets: ["flagd:8014"]
   # Host metrics
   host_metrics:
     root_path: /hostfs
@@ -331,7 +340,7 @@ service:
       processors: [resource_detection, memory_limiter, transform/sanitize_spans, gen_ai_normalizer, transform/redact_sensitive_data, redaction]
       exporters: [debug, span_metrics]
     metrics:
-      receivers: [docker_stats, http_check/frontend-proxy, host_metrics, nginx, otlp, redis, postgresql, prometheus/ad, span_metrics]
+      receivers: [docker_stats, http_check/frontend-proxy, host_metrics, nginx, otlp, redis, postgresql, prometheus/ad, prometheus/flagd, span_metrics]
       processors: [resource_detection, memory_limiter]
       exporters: [debug]
     logs:
