@@ -50,15 +50,18 @@ class FeatureFlagConfiguration {
       case "grpc":
         return new FlagdProvider(FlagdOptions.builder().openTelemetry(openTelemetry).build());
       case "ofrep":
-        return OfrepProvider.constructProvider(
-            OfrepProviderOptions.builder()
-                .baseUrl("http://" + host + ":" + ofrepPort)
-                .requestTimeout(OFREP_TIMEOUT)
-                .connectTimeout(OFREP_TIMEOUT)
-                .build());
+        return OfrepProvider.constructProvider(ofrepOptions(host, ofrepPort));
       default:
         throw new IllegalArgumentException(
             "unsupported FLAGD_PROTOCOL \"" + normalized + "\": expected \"grpc\" or \"ofrep\"");
     }
+  }
+
+  static OfrepProviderOptions ofrepOptions(String host, String ofrepPort) {
+    return OfrepProviderOptions.builder()
+        .baseUrl("http://" + host + ":" + ofrepPort)
+        .requestTimeout(OFREP_TIMEOUT)
+        .connectTimeout(OFREP_TIMEOUT)
+        .build();
   }
 }

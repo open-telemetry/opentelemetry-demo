@@ -10,8 +10,10 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import dev.openfeature.contrib.providers.flagd.FlagdProvider;
 import dev.openfeature.contrib.providers.ofrep.OfrepProvider;
+import dev.openfeature.contrib.providers.ofrep.OfrepProviderOptions;
 import dev.openfeature.sdk.FeatureProvider;
 import io.opentelemetry.api.OpenTelemetry;
+import java.time.Duration;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.NullSource;
@@ -44,12 +46,27 @@ class FeatureFlagConfigurationTests {
   }
 
   @Test
-  void rejectsInvalidOfrepEndpoint() {
+  void failsFastOnInvalidOfrepEndpoint() {
     assertThatThrownBy(
             () ->
                 FeatureFlagConfiguration.newFeatureProvider(
                     OpenTelemetry.noop(), "ofrep", "flagd", "not-a-port"))
         .isInstanceOf(IllegalArgumentException.class);
+  }
+
+  @Test
+  void buildsOfrepEndpointFromHostAndPort() {
+    OfrepProviderOptions options = FeatureFlagConfiguration.ofrepOptions("flagd", "8016");
+
+    assertThat(options.getBaseUrl()).isEqualTo("http://flagd:8016");
+  }
+
+  @Test
+  void boundsOfrepRequestsToOneSecond() {
+    OfrepProviderOptions options = FeatureFlagConfiguration.ofrepOptions("flagd", "8016");
+
+    assertThat(options.getRequestTimeout()).isEqualTo(Duration.ofSeconds(1));
+    assertThat(options.getConnectTimeout()).isEqualTo(Duration.ofSeconds(1));
   }
 
   private static FeatureProvider newProvider(String protocol) {
