@@ -284,8 +284,10 @@ processors:
     error_mode: ignore
     metric_statements:
       - context: resource
+        conditions:
+          - (attributes["service.name"] == "ad" or attributes["service.name"] == "flagd") and attributes["service.namespace"] == nil
         statements:
-          - set(attributes["service.namespace"], "${env:OTEL_SERVICE_NAMESPACE}") where (attributes["service.name"] == "ad" or attributes["service.name"] == "flagd") and attributes["service.namespace"] == nil
+          - set(attributes["service.namespace"], "${env:OTEL_SERVICE_NAMESPACE}")
   gen_ai_normalizer:
     sources:
       - name: openllmetry
