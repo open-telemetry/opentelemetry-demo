@@ -50,6 +50,8 @@ vendor/
 
 # Otel Demo specific
 .env.override
+.env.override.*
+!.env.override.example
 docker-compose.override.yml
 
 src/frontend/cypress/videos
