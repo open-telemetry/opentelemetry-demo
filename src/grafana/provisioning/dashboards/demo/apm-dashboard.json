@@ -145,7 +145,7 @@
         "type": "prometheus",
         "uid": "${prometheus_datasource}"
       },
-      "description": "HTTP & RPC endpoints aggregation on the `http.server.request.duration` & `rpc.server.duration` metrics.\n\nSee https://opentelemetry.io/docs/specs/semconv/http/http-metrics/#metric-httpserverrequestduration and https://opentelemetry.io/docs/specs/semconv/rpc/rpc-metrics/#metric-rpcserverduration",
+      "description": "HTTP & RPC endpoints aggregation on the `http.server.request.duration` & `rpc.server.call.duration` metrics.\n\nSee https://opentelemetry.io/docs/specs/semconv/http/http-metrics/#metric-httpserverrequestduration and https://opentelemetry.io/docs/specs/semconv/rpc/rpc-metrics/#metric-rpcservercallduration\n\nRPC queries read `rpc.server.call.duration` (seconds) and fall back to the deprecated `rpc.server.duration` (milliseconds), because the demo services emit either one.",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -267,7 +267,7 @@
             "uid": "${prometheus_datasource}"
           },
           "editorMode": "code",
-          "expr": "histogram_quantile(\n  0.95,\n  sum by (le, deployment_environment_name, service_namespace, service_name) (\n    rate(\n      rpc_server_duration_milliseconds_bucket{\n        deployment_environment_name=~\"$deployment_environment_name\",\n        service_namespace=~\"$service_namespace\",\n        service_name=\"$service_name\"\n      }[$__rate_interval]\n    ) / 1000\n  )\n)",
+          "expr": "histogram_quantile(\n  0.95,\n  sum by (le, deployment_environment_name, service_namespace, service_name) (\n    rate(rpc_server_call_duration_seconds_bucket{deployment_environment_name=~\"$deployment_environment_name\", service_namespace=~\"$service_namespace\", service_name=\"$service_name\"}[$__rate_interval])\n  )\n)\nor\nhistogram_quantile(\n  0.95,\n  sum by (le, deployment_environment_name, service_namespace, service_name) (\n    rate(rpc_server_duration_milliseconds_bucket{deployment_environment_name=~\"$deployment_environment_name\", service_namespace=~\"$service_namespace\", service_name=\"$service_name\"}[$__rate_interval])\n  )\n) / 1000",
           "hide": false,
           "instant": false,
           "interval": "60",
@@ -281,7 +281,7 @@
             "uid": "${prometheus_datasource}"
           },
           "editorMode": "code",
-          "expr": "avg by (deployment_environment_name, service_namespace, service_name) (\n  rate(\n    rpc_server_duration_milliseconds_sum{\n      deployment_environment_name=~\"$deployment_environment_name\",\n      service_namespace=~\"$service_namespace\",\n      service_name=\"$service_name\"\n    }[$__rate_interval]\n  ) / 1000\n)\n/\navg by (deployment_environment_name, service_namespace, service_name) (\n  rate(\n    rpc_server_duration_milliseconds_count{\n      deployment_environment_name=~\"$deployment_environment_name\",\n      service_namespace=~\"$service_namespace\",\n      service_name=\"$service_name\"\n    }[$__rate_interval]\n  )\n)",
+          "expr": "(\n  avg by (deployment_environment_name, service_namespace, service_name) (\n    rate(rpc_server_call_duration_seconds_sum{deployment_environment_name=~\"$deployment_environment_name\", service_namespace=~\"$service_namespace\", service_name=\"$service_name\"}[$__rate_interval])\n  )\n  /\n  avg by (deployment_environment_name, service_namespace, service_name) (\n    rate(rpc_server_call_duration_seconds_count{deployment_environment_name=~\"$deployment_environment_name\", service_namespace=~\"$service_namespace\", service_name=\"$service_name\"}[$__rate_interval])\n  )\n)\nor\n(\n  avg by (deployment_environment_name, service_namespace, service_name) (\n    rate(rpc_server_duration_milliseconds_sum{deployment_environment_name=~\"$deployment_environment_name\", service_namespace=~\"$service_namespace\", service_name=\"$service_name\"}[$__rate_interval])\n  )\n  /\n  avg by (deployment_environment_name, service_namespace, service_name) (\n    rate(rpc_server_duration_milliseconds_count{deployment_environment_name=~\"$deployment_environment_name\", service_namespace=~\"$service_namespace\", service_name=\"$service_name\"}[$__rate_interval])\n  )\n) / 1000",
           "hide": false,
           "instant": false,
           "interval": "60",
@@ -298,7 +298,7 @@
         "type": "prometheus",
         "uid": "${prometheus_datasource}"
       },
-      "description": "HTTP and RPC endpoints aggregation on the `http.server.request.duration` and `rpc.server.duration` metrics. \n\nErrors are identified by : \n* `http.response.status_code=~\"5..\"`\n* `rpc.grpc.status_code!=\"0\"`\n\nSee https://opentelemetry.io/docs/specs/semconv/http/http-metrics/#metric-httpserverrequestduration\n",
+      "description": "HTTP and RPC endpoints aggregation on the `http.server.request.duration` and `rpc.server.call.duration` metrics. \n\nErrors are identified by : \n* `http.response.status_code=~\"5..\"`\n* `rpc.response.status_code!=\"OK\"` (or `rpc.grpc.status_code!=\"0\"` on the deprecated metric)\n\nSee https://opentelemetry.io/docs/specs/semconv/http/http-metrics/#metric-httpserverrequestduration\n\nRPC queries read `rpc.server.call.duration` (seconds) and fall back to the deprecated `rpc.server.duration` (milliseconds), because the demo services emit either one.",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -404,7 +404,7 @@
             "uid": "${prometheus_datasource}"
           },
           "editorMode": "code",
-          "expr": "((sum without (rpc_grpc_status_code, instance) (rate(rpc_server_duration_milliseconds_count{deployment_environment_name=~\"$deployment_environment_name\", service_namespace=~\"$service_namespace\", service_name=\"$service_name\", rpc_grpc_status_code!=\"0\"}[$__rate_interval])) * 100) / sum without (rpc_grpc_status_code, instance) (rate(rpc_server_duration_milliseconds_count{deployment_environment_name=~\"$deployment_environment_name\", service_namespace=~\"$service_namespace\", service_name=\"$service_name\"}[$__rate_interval])))\nor\n(0 * sum without (rpc_grpc_status_code, instance) (rate(rpc_server_duration_milliseconds_count{deployment_environment_name=~\"$deployment_environment_name\", service_namespace=~\"$service_namespace\", service_name=\"$service_name\"}[$__rate_interval])))",
+          "expr": "(\n  sum without (rpc_response_status_code, error_type, instance) (rate(rpc_server_call_duration_seconds_count{deployment_environment_name=~\"$deployment_environment_name\", service_namespace=~\"$service_namespace\", service_name=\"$service_name\", rpc_response_status_code!=\"OK\"}[$__rate_interval])) * 100\n  /\n  sum without (rpc_response_status_code, error_type, instance) (rate(rpc_server_call_duration_seconds_count{deployment_environment_name=~\"$deployment_environment_name\", service_namespace=~\"$service_namespace\", service_name=\"$service_name\"}[$__rate_interval]))\n)\nor\n(0 * sum without (rpc_response_status_code, error_type, instance) (rate(rpc_server_call_duration_seconds_count{deployment_environment_name=~\"$deployment_environment_name\", service_namespace=~\"$service_namespace\", service_name=\"$service_name\"}[$__rate_interval])))\nor\n(\n  sum without (rpc_grpc_status_code, instance) (rate(rpc_server_duration_milliseconds_count{deployment_environment_name=~\"$deployment_environment_name\", service_namespace=~\"$service_namespace\", service_name=\"$service_name\", rpc_grpc_status_code!~\"0|\"}[$__rate_interval])) * 100\n  /\n  sum without (rpc_grpc_status_code, instance) (rate(rpc_server_duration_milliseconds_count{deployment_environment_name=~\"$deployment_environment_name\", service_namespace=~\"$service_namespace\", service_name=\"$service_name\"}[$__rate_interval]))\n)\nor\n(0 * sum without (rpc_grpc_status_code, instance) (rate(rpc_server_duration_milliseconds_count{deployment_environment_name=~\"$deployment_environment_name\", service_namespace=~\"$service_namespace\", service_name=\"$service_name\"}[$__rate_interval])))",
           "hide": false,
           "instant": false,
           "interval": "60",
@@ -421,7 +421,7 @@
         "type": "prometheus",
         "uid": "${prometheus_datasource}"
       },
-      "description": "HTTP & RPC endpoints aggregation on the `http.server.request.duration` & `rpc.server.duration` metrics.\n\nSee https://opentelemetry.io/docs/specs/semconv/http/http-metrics/#metric-httpserverrequestduration",
+      "description": "HTTP & RPC endpoints aggregation on the `http.server.request.duration` & `rpc.server.call.duration` metrics.\n\nSee https://opentelemetry.io/docs/specs/semconv/http/http-metrics/#metric-httpserverrequestduration\n\nRPC queries read `rpc.server.call.duration` (seconds) and fall back to the deprecated `rpc.server.duration` (milliseconds), because the demo services emit either one.",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -525,7 +525,7 @@
             "uid": "${prometheus_datasource}"
           },
           "editorMode": "code",
-          "expr": "(sum(rate(rpc_server_duration_milliseconds_count{deployment_environment_name=~\"$deployment_environment_name\", service_namespace=~\"$service_namespace\", service_name=\"$service_name\"}[$__rate_interval])) by (deployment_environment_name, service_namespace, service_name)) * $__interval_ms / 1000",
+          "expr": "(\n  sum by (deployment_environment_name, service_namespace, service_name) (rate(rpc_server_call_duration_seconds_count{deployment_environment_name=~\"$deployment_environment_name\", service_namespace=~\"$service_namespace\", service_name=\"$service_name\"}[$__rate_interval]))\n  or\n  sum by (deployment_environment_name, service_namespace, service_name) (rate(rpc_server_duration_milliseconds_count{deployment_environment_name=~\"$deployment_environment_name\", service_namespace=~\"$service_namespace\", service_name=\"$service_name\"}[$__rate_interval]))\n) * $__interval_ms / 1000",
           "hide": false,
           "instant": false,
           "interval": "60",
@@ -771,7 +771,7 @@
         "type": "prometheus",
         "uid": "${prometheus_datasource}"
       },
-      "description": "Inbound gRPC operations of the service (aka gRPC endpoints) based on the `rpc.server.request.duration` metric.\n\nErrors are identified by `rpc.grpc.status_code != 0` which make the panel specific to the gRPC protocol.\n\nhttps://opentelemetry.io/docs/specs/semconv/rpc/rpc-metrics/#metric-rpcserverduration",
+      "description": "Inbound gRPC operations of the service (aka gRPC endpoints) based on the `rpc.server.call.duration` metric.\n\nErrors are identified by `rpc.response.status_code != \"OK\"` (or `rpc.grpc.status_code != 0` on the deprecated metric) which make the panel specific to the gRPC protocol.\n\nhttps://opentelemetry.io/docs/specs/semconv/rpc/rpc-metrics/#metric-rpcservercallduration\n\nRPC queries read `rpc.server.call.duration` (seconds) and fall back to the deprecated `rpc.server.duration` (milliseconds), because the demo services emit either one.",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -809,7 +809,7 @@
             "properties": [
               {
                 "id": "unit",
-                "value": "ms"
+                "value": "s"
               }
             ]
           },
@@ -873,7 +873,7 @@
           },
           "disableTextWrap": false,
           "editorMode": "code",
-          "expr": "\nsum by (operation) (\n    label_join(\n        rate(rpc_server_duration_milliseconds_count{deployment_environment_name=~\"$deployment_environment_name\", service_namespace=~\"$service_namespace\", service_name=\"$service_name\"}[$__rate_interval]),\n        \"operation\",\n        \"/\",\n        \"rpc_service\",\n        \"rpc_method\"\n    )\n)\n    ",
+          "expr": "sum by (operation) (\n  label_join(\n    rate(rpc_server_call_duration_seconds_count{deployment_environment_name=~\"$deployment_environment_name\", service_namespace=~\"$service_namespace\", service_name=\"$service_name\"}[$__rate_interval]),\n    \"operation\", \"/\", \"rpc_method\"\n  )\n)\nor\nsum by (operation) (\n  label_join(\n    rate(rpc_server_duration_milliseconds_count{deployment_environment_name=~\"$deployment_environment_name\", service_namespace=~\"$service_namespace\", service_name=\"$service_name\"}[$__rate_interval]),\n    \"operation\", \"/\", \"rpc_service\", \"rpc_method\"\n  )\n)",
           "fullMetaSearch": false,
           "hide": false,
           "includeNullMetadata": true,
@@ -889,7 +889,7 @@
             "uid": "${prometheus_datasource}"
           },
           "editorMode": "code",
-          "expr": "(\n        sum by (operation) (\n            label_join(\n                rate(rpc_server_duration_milliseconds_count{deployment_environment_name=~\"$deployment_environment_name\", service_namespace=~\"$service_namespace\", service_name=\"$service_name\", rpc_grpc_status_code!=\"0\"}[$__rate_interval]),\n                \"operation\",\n                \"/\",\n                \"rpc_service\",\n                \"rpc_method\"\n            )\n        )\n     / \n        sum by (operation) (\n            label_join(\n                rate(rpc_server_duration_milliseconds_count{deployment_environment_name=~\"$deployment_environment_name\", service_namespace=~\"$service_namespace\", service_name=\"$service_name\"}[$__rate_interval]),\n                \"operation\",\n                \"/\",\n                \"rpc_service\",\n                \"rpc_method\"\n            )\n        )\n    ) or (0 * \n        sum by (operation) (\n            label_join(\n                rate(rpc_server_duration_milliseconds_count{deployment_environment_name=~\"$deployment_environment_name\", service_namespace=~\"$service_namespace\", service_name=\"$service_name\"}[$__rate_interval]),\n                \"operation\",\n                \"/\",\n                \"rpc_service\",\n                \"rpc_method\"\n            )\n        )\n    )\n    ",
+          "expr": "(\nsum by (operation) (\n  label_join(\n    rate(rpc_server_call_duration_seconds_count{deployment_environment_name=~\"$deployment_environment_name\", service_namespace=~\"$service_namespace\", service_name=\"$service_name\", rpc_response_status_code!=\"OK\"}[$__rate_interval]),\n    \"operation\", \"/\", \"rpc_method\"\n  )\n)\n/\nsum by (operation) (\n  label_join(\n    rate(rpc_server_call_duration_seconds_count{deployment_environment_name=~\"$deployment_environment_name\", service_namespace=~\"$service_namespace\", service_name=\"$service_name\"}[$__rate_interval]),\n    \"operation\", \"/\", \"rpc_method\"\n  )\n)\n)\nor\n(0 * sum by (operation) (\n  label_join(\n    rate(rpc_server_call_duration_seconds_count{deployment_environment_name=~\"$deployment_environment_name\", service_namespace=~\"$service_namespace\", service_name=\"$service_name\"}[$__rate_interval]),\n    \"operation\", \"/\", \"rpc_method\"\n  )\n))\nor\n(\nsum by (operation) (\n  label_join(\n    rate(rpc_server_duration_milliseconds_count{deployment_environment_name=~\"$deployment_environment_name\", service_namespace=~\"$service_namespace\", service_name=\"$service_name\", rpc_grpc_status_code!~\"0|\"}[$__rate_interval]),\n    \"operation\", \"/\", \"rpc_service\", \"rpc_method\"\n  )\n)\n/\nsum by (operation) (\n  label_join(\n    rate(rpc_server_duration_milliseconds_count{deployment_environment_name=~\"$deployment_environment_name\", service_namespace=~\"$service_namespace\", service_name=\"$service_name\"}[$__rate_interval]),\n    \"operation\", \"/\", \"rpc_service\", \"rpc_method\"\n  )\n)\n)\nor\n(0 * sum by (operation) (\n  label_join(\n    rate(rpc_server_duration_milliseconds_count{deployment_environment_name=~\"$deployment_environment_name\", service_namespace=~\"$service_namespace\", service_name=\"$service_name\"}[$__rate_interval]),\n    \"operation\", \"/\", \"rpc_service\", \"rpc_method\"\n  )\n))",
           "hide": false,
           "instant": false,
           "interval": "60s",
@@ -903,7 +903,7 @@
             "uid": "webstore-metrics"
           },
           "editorMode": "code",
-          "expr": "\n        histogram_quantile(\n            0.99,\n            sum by (le, operation) (\n                label_join(\n                rate(rpc_server_duration_milliseconds_bucket{deployment_environment_name=~\"$deployment_environment_name\", service_namespace=~\"$service_namespace\", service_name=\"$service_name\"}[5m]),\n                \"operation\",\n                \"/\",\n                \"rpc_service\",\n                \"rpc_method\"\n                )\n            )\n        )\n    ",
+          "expr": "histogram_quantile(\n0.99,\nsum by (le, operation) (\n  label_join(\n    rate(rpc_server_call_duration_seconds_bucket{deployment_environment_name=~\"$deployment_environment_name\", service_namespace=~\"$service_namespace\", service_name=\"$service_name\"}[5m]),\n    \"operation\", \"/\", \"rpc_method\"\n  )\n)\n)\nor\nhistogram_quantile(\n0.99,\nsum by (le, operation) (\n  label_join(\n    rate(rpc_server_duration_milliseconds_bucket{deployment_environment_name=~\"$deployment_environment_name\", service_namespace=~\"$service_namespace\", service_name=\"$service_name\"}[5m]),\n    \"operation\", \"/\", \"rpc_service\", \"rpc_method\"\n  )\n)\n) / 1000",
           "hide": false,
           "instant": false,
           "interval": "60s",
@@ -1354,7 +1354,7 @@
         "type": "prometheus",
         "uid": "${prometheus_datasource}"
       },
-      "description": "gRPC calls made by the service based on the `rpc.client.request.duration` metric.\n\nSpecific to gRPC due to the usage of the `grpc.status.code` attribute to identify errors.\n\nCalls broken down by `server.address`, `rpc.service`, and `rpc.method`.\n\nSee https://opentelemetry.io/docs/specs/semconv/rpc/rpc-metrics/#rpc-client\n\n",
+      "description": "gRPC calls made by the service based on the `rpc.client.call.duration` metric.\n\nSpecific to gRPC due to the usage of the `grpc.status.code` attribute to identify errors.\n\nCalls broken down by `server.address` and the fully qualified `rpc.method`.\n\nSee https://opentelemetry.io/docs/specs/semconv/rpc/rpc-metrics/#rpc-client\n\nRPC queries read `rpc.client.call.duration` (seconds) and fall back to the deprecated `rpc.client.duration` (milliseconds), because the demo services emit either one.",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -1392,7 +1392,7 @@
             "properties": [
               {
                 "id": "unit",
-                "value": "ms"
+                "value": "s"
               }
             ]
           },
@@ -1450,7 +1450,7 @@
           },
           "disableTextWrap": false,
           "editorMode": "code",
-          "expr": "\n        sum by (outbound_service) (\n            label_join(\n                rate(rpc_client_duration_milliseconds_count{deployment_environment_name=~\"$deployment_environment_name\", service_namespace=~\"$service_namespace\", service_name=\"$service_name\"}[$__rate_interval]),\n                \"outbound_service\",\n                \"/\",\n                \"server_address\",\n                \"rpc_service\",\n                \"rpc_method\"\n            )\n        )\n    ",
+          "expr": "sum by (outbound_service) (\n  label_join(\n    rate(rpc_client_call_duration_seconds_count{deployment_environment_name=~\"$deployment_environment_name\", service_namespace=~\"$service_namespace\", service_name=\"$service_name\"}[$__rate_interval]),\n    \"outbound_service\", \"/\", \"server_address\", \"rpc_method\"\n  )\n)\nor\nsum by (outbound_service) (\n  label_join(\n    rate(rpc_client_duration_milliseconds_count{deployment_environment_name=~\"$deployment_environment_name\", service_namespace=~\"$service_namespace\", service_name=\"$service_name\"}[$__rate_interval]),\n    \"outbound_service\", \"/\", \"server_address\", \"rpc_service\", \"rpc_method\"\n  )\n)",
           "fullMetaSearch": false,
           "hide": false,
           "includeNullMetadata": true,
@@ -1466,7 +1466,7 @@
             "uid": "${prometheus_datasource}"
           },
           "editorMode": "code",
-          "expr": "(\n        sum by (outbound_service) (\n            label_join(\n                rate(rpc_client_duration_milliseconds_count{deployment_environment_name=~\"$deployment_environment_name\", service_namespace=~\"$service_namespace\", service_name=\"$service_name\", http_response_status_code=~\"5..\"}[$__rate_interval]),\n                \"outbound_service\",\n                \"/\",\n                \"server_address\",\n                \"rpc_service\",\n                \"rpc_method\"\n            )\n        )\n     / \n        sum by (outbound_service) (\n            label_join(\n                rate(rpc_client_duration_milliseconds_count{deployment_environment_name=~\"$deployment_environment_name\", service_namespace=~\"$service_namespace\", service_name=\"$service_name\"}[$__rate_interval]),\n                \"outbound_service\",\n                \"/\",\n                \"server_address\",\n                \"rpc_service\",\n                \"rpc_method\"\n            )\n        )\n    ) or (0 * \n        sum by (outbound_service) (\n            label_join(\n                rate(rpc_client_duration_milliseconds_count{deployment_environment_name=~\"$deployment_environment_name\", service_namespace=~\"$service_namespace\", service_name=\"$service_name\"}[$__rate_interval]),\n                \"outbound_service\",\n                \"/\",\n                \"server_address\",\n                \"rpc_service\",\n                \"rpc_method\"\n            )\n        )\n    )",
+          "expr": "(\nsum by (outbound_service) (\n  label_join(\n    rate(rpc_client_call_duration_seconds_count{deployment_environment_name=~\"$deployment_environment_name\", service_namespace=~\"$service_namespace\", service_name=\"$service_name\", rpc_response_status_code!~\"OK|\"}[$__rate_interval]),\n    \"outbound_service\", \"/\", \"server_address\", \"rpc_method\"\n  )\n)\n/\nsum by (outbound_service) (\n  label_join(\n    rate(rpc_client_call_duration_seconds_count{deployment_environment_name=~\"$deployment_environment_name\", service_namespace=~\"$service_namespace\", service_name=\"$service_name\"}[$__rate_interval]),\n    \"outbound_service\", \"/\", \"server_address\", \"rpc_method\"\n  )\n) > 0\n)\nor\n(0 * sum by (outbound_service) (\n  label_join(\n    rate(rpc_client_call_duration_seconds_count{deployment_environment_name=~\"$deployment_environment_name\", service_namespace=~\"$service_namespace\", service_name=\"$service_name\"}[$__rate_interval]),\n    \"outbound_service\", \"/\", \"server_address\", \"rpc_method\"\n  )\n))\nor\n(\nsum by (outbound_service) (\n  label_join(\n    rate(rpc_client_duration_milliseconds_count{deployment_environment_name=~\"$deployment_environment_name\", service_namespace=~\"$service_namespace\", service_name=\"$service_name\", rpc_grpc_status_code!~\"0|\"}[$__rate_interval]),\n    \"outbound_service\", \"/\", \"server_address\", \"rpc_service\", \"rpc_method\"\n  )\n)\n/\nsum by (outbound_service) (\n  label_join(\n    rate(rpc_client_duration_milliseconds_count{deployment_environment_name=~\"$deployment_environment_name\", service_namespace=~\"$service_namespace\", service_name=\"$service_name\"}[$__rate_interval]),\n    \"outbound_service\", \"/\", \"server_address\", \"rpc_service\", \"rpc_method\"\n  )\n) > 0\n)\nor\n(0 * sum by (outbound_service) (\n  label_join(\n    rate(rpc_client_duration_milliseconds_count{deployment_environment_name=~\"$deployment_environment_name\", service_namespace=~\"$service_namespace\", service_name=\"$service_name\"}[$__rate_interval]),\n    \"outbound_service\", \"/\", \"server_address\", \"rpc_service\", \"rpc_method\"\n  )\n))",
           "hide": false,
           "instant": false,
           "interval": "60s",
@@ -1480,7 +1480,7 @@
             "uid": "webstore-metrics"
           },
           "editorMode": "code",
-          "expr": "\nhistogram_quantile(\n    0.99,\n    sum by (le, outbound_service) (\n        label_join(\n        rate(rpc_client_duration_milliseconds_bucket{deployment_environment_name=~\"$deployment_environment_name\", service_namespace=~\"$service_namespace\", service_name=\"$service_name\"}[5m]),\n        \"outbound_service\",\n        \"/\",\n        \"server_address\",\n        \"rpc_service\",\n        \"rpc_method\"\n        )\n    )\n)",
+          "expr": "histogram_quantile(\n0.99,\nsum by (le, outbound_service) (\n  label_join(\n    rate(rpc_client_call_duration_seconds_bucket{deployment_environment_name=~\"$deployment_environment_name\", service_namespace=~\"$service_namespace\", service_name=\"$service_name\"}[5m]),\n    \"outbound_service\", \"/\", \"server_address\", \"rpc_method\"\n  )\n)\n)\nor\nhistogram_quantile(\n0.99,\nsum by (le, outbound_service) (\n  label_join(\n    rate(rpc_client_duration_milliseconds_bucket{deployment_environment_name=~\"$deployment_environment_name\", service_namespace=~\"$service_namespace\", service_name=\"$service_name\"}[5m]),\n    \"outbound_service\", \"/\", \"server_address\", \"rpc_service\", \"rpc_method\"\n  )\n)\n) / 1000",
           "hide": false,
           "instant": false,
           "interval": "60s",
