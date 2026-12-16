@@ -13,9 +13,9 @@
       },
       "Microsoft.AspNetCore.TestHost": {
         "type": "Direct",
-        "requested": "[11.0.0, )",
-        "resolved": "11.0.0",
-        "contentHash": "rveyIUtr/2aYv4J5EEZr+0+p5kXzEMYVwVr5o6Bvt3J86+uRjgKn7J2rw9uUdpGRHaVn9NqbZvhUkJOMD4N0tA=="
+        "requested": "[11.0.1, )",
+        "resolved": "11.0.1",
+        "contentHash": "oMg4lTktTELd1dHdsGC5OtiImFV+h/QYhww6/Tjo8tAKcI93Za6hJlZy1JGBe9qZLZB2YaexzL2USr9wL9bYog=="
       },
       "xunit.v3": {
         "type": "Direct",
