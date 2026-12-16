@@ -280,6 +280,14 @@ processors:
           - set(severity_text, "INFO") where severity_text == "" and severity_number >= 9 and severity_number < 13
           - set(severity_text, "WARN") where severity_text == "" and severity_number >= 13 and severity_number < 17
           - set(severity_text, "ERROR") where severity_text == "" and severity_number >= 17
+  transform/prometheus_service_namespace:
+    error_mode: ignore
+    metric_statements:
+      - context: resource
+        conditions:
+          - (attributes["service.name"] == "ad" or attributes["service.name"] == "flagd") and attributes["service.namespace"] == nil
+        statements:
+          - set(attributes["service.namespace"], "${env:OTEL_SERVICE_NAMESPACE}")
   gen_ai_normalizer:
     sources:
       - name: openllmetry
@@ -341,7 +349,7 @@ service:
       exporters: [debug, span_metrics]
     metrics:
       receivers: [docker_stats, http_check/frontend-proxy, host_metrics, nginx, otlp, redis, postgresql, prometheus/ad, prometheus/flagd, span_metrics]
-      processors: [resource_detection, memory_limiter]
+      processors: [resource_detection, memory_limiter, transform/prometheus_service_namespace]
       exporters: [debug]
     logs:
       receivers: [file_log/valkey, otlp, postgresql]
