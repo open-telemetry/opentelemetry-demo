@@ -1,8 +1,8 @@
 requests==2.34.2
 python-dotenv==1.2.4
 httpx==0.29.0
-fastapi==0.168.0
-gradio==6.33.0
+fastapi==0.168.1
+gradio==6.33.1
 opentelemetry-api==1.46.1
 opentelemetry-sdk==1.46.1
 opentelemetry-opamp-client==0.6b0
