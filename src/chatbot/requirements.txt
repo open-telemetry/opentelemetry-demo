@@ -406,9 +406,9 @@ click==8.5.1 \
     # via
     #   huggingface-hub
     #   uvicorn
-fastapi==0.165.2 \
-    --hash=sha256:152bb705f68001b485d84082cd542b33629515ec6c17038e4bc868581de8a8c1 \
-    --hash=sha256:ffafd88c235d7b710f37f4192ad1cb66ec893ca58dc4af7df7d40914ea703f16
+fastapi==0.168.0 \
+    --hash=sha256:7f7f382445916c61eea70106ba4929099f661c17caf63f4e1d05e8013ec4e78d \
+    --hash=sha256:9f16e57ab409c564c4e344bc40630150a37777f68166e83cac170ec23617bc98
     # via
     #   -r requirements.in
     #   gradio
