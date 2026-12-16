@@ -280,7 +280,7 @@ processors:
           - set(severity_text, "INFO") where severity_text == "" and severity_number >= 9 and severity_number < 13
           - set(severity_text, "WARN") where severity_text == "" and severity_number >= 13 and severity_number < 17
           - set(severity_text, "ERROR") where severity_text == "" and severity_number >= 17
-  transform/prometheus_service_namespace:
+  transform/scraped_metrics_resource:
     error_mode: ignore
     metric_statements:
       - context: resource
@@ -288,6 +288,12 @@ processors:
           - (attributes["service.name"] == "ad" or attributes["service.name"] == "flagd") and attributes["service.namespace"] == nil
         statements:
           - set(attributes["service.namespace"], "${env:OTEL_SERVICE_NAMESPACE}")
+      - context: scope
+        conditions:
+          - instrumentation_scope.name == "github.com/open-telemetry/opentelemetry-collector-contrib/receiver/nginxreceiver"
+        statements:
+          - set(resource.attributes["service.name"], "image-provider") where resource.attributes["service.name"] == nil
+          - set(resource.attributes["service.namespace"], "${env:OTEL_SERVICE_NAMESPACE}") where resource.attributes["service.namespace"] == nil
   gen_ai_normalizer:
     sources:
       - name: openllmetry
@@ -349,7 +355,7 @@ service:
       exporters: [debug, span_metrics]
     metrics:
       receivers: [docker_stats, http_check/frontend-proxy, host_metrics, nginx, otlp, redis, postgresql, prometheus/ad, prometheus/flagd, span_metrics]
-      processors: [resource_detection, memory_limiter, transform/prometheus_service_namespace]
+      processors: [resource_detection, memory_limiter, transform/scraped_metrics_resource]
       exporters: [debug]
     logs:
       receivers: [file_log/valkey, otlp, postgresql]
