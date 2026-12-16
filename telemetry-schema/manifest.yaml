@@ -26,5 +26,5 @@ dependencies:
     schema_url: https://opentelemetry.io/schemas/semconv-genai-dev/0.1.0-dev
     registry_path: https://github.com/open-telemetry/semantic-conventions-genai/archive/refs/tags/v0.1.0.zip[model]
   - name: otel-client-side
-    schema_url: https://opentelemetry.io/schemas/client-side-dev/0.1.0-dev
-    registry_path: https://github.com/open-telemetry/semantic-conventions-client-side/archive/refs/tags/v0.1.0-dev.zip[model]
+    schema_url: https://opentelemetry.io/schemas/client-side-dev/0.2.0-dev
+    registry_path: https://github.com/open-telemetry/semantic-conventions-client-side/archive/refs/tags/v0.2.0-dev.zip[model]
