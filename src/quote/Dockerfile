@@ -22,7 +22,7 @@ FROM docker.io/library/php:8.6.0-cli-alpine3.24@sha256:19c9ad299d11db9b15a2198c1
 
 COPY --from=installer /usr/bin/install-php-extensions /usr/local/bin/
 
-RUN install-php-extensions opcache pcntl protobuf opentelemetry
+RUN install-php-extensions opcache pcntl protobuf-5.38.0RC1 opentelemetry
 
 WORKDIR /var/www
 
