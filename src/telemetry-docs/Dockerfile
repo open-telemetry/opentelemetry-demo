@@ -15,6 +15,7 @@ COPY --chown=weaver:weaver src/telemetry-docs/templates ./templates
 RUN /weaver/weaver registry generate \
     --registry=./telemetry-schema \
     --templates=./templates \
+    --v2 \
     markdown \
     ./docs
 
