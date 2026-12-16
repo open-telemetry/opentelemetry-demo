@@ -22,7 +22,28 @@ FROM docker.io/library/php:8.6.0-cli-alpine3.24@sha256:19c9ad299d11db9b15a2198c1
 
 COPY --from=installer /usr/bin/install-php-extensions /usr/local/bin/
 
-RUN install-php-extensions opcache pcntl protobuf-5.38.0RC1 opentelemetry
+RUN install-php-extensions opcache pcntl
+
+ARG PROTOBUF_VERSION=38.0-rc1
+ARG OTEL_EXT_VERSION=1.5.0
+
+# pecl cannot be installed while pear.php.net is down, so build protobuf
+# (5.38.0RC1 is the first release that builds on PHP 8.6) and opentelemetry from GitHub sources.
+RUN apk add --no-cache --virtual .build-deps $PHPIZE_DEPS \
+    && mkdir -p /tmp/protobuf /tmp/otel \
+    && curl -fsSL https://github.com/protocolbuffers/protobuf/archive/refs/tags/v${PROTOBUF_VERSION}.tar.gz \
+        | tar -xz -C /tmp/protobuf --strip-components=1 \
+            protobuf-${PROTOBUF_VERSION}/php/ext/google/protobuf protobuf-${PROTOBUF_VERSION}/third_party/utf8_range \
+    && cp -r /tmp/protobuf/third_party /tmp/protobuf/php/ext/google/protobuf/ \
+    && cd /tmp/protobuf/php/ext/google/protobuf \
+    && phpize && ./configure --enable-protobuf && make -j"$(nproc)" && make install \
+    && curl -fsSL https://github.com/open-telemetry/opentelemetry-php-instrumentation/archive/refs/tags/${OTEL_EXT_VERSION}.tar.gz \
+        | tar -xz -C /tmp/otel --strip-components=1 \
+    && cd /tmp/otel/ext \
+    && phpize && ./configure --enable-opentelemetry && make -j"$(nproc)" && make install \
+    && docker-php-ext-enable protobuf opentelemetry \
+    && cd / && rm -rf /tmp/protobuf /tmp/otel \
+    && apk del .build-deps
 
 WORKDIR /var/www
 
