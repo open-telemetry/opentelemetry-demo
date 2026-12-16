@@ -56,12 +56,12 @@
     "@typescript-eslint/eslint-plugin": "8.75.0",
     "@typescript-eslint/parser": "8.75.0",
     "cypress": "16.5.1",
-    "eslint": "10.17.0",
+    "eslint": "9.39.5",
     "eslint-config-next": "16.5.1",
     "eslint-plugin-react": "7.37.5",
     "eslint-plugin-react-hooks": "7.1.1",
     "ts-proto": "2.24.3",
-    "typescript": "7.0.2"
+    "typescript": "6.0.3"
   },
   "allowScripts": {
     "cypress": true,
