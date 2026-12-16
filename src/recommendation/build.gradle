@@ -27,6 +27,7 @@ def protocVersion = "4.37.0"
 def opentelemetryInstrumentationVersion = "2.34.0"
 def openFeatureSdkVersion = "1.23.0"
 def flagdProviderVersion = "0.15.0"
+def ofrepProviderVersion = "0.0.2"
 def openFeatureOtelHookVersion = "3.3.1"
 
 tasks.withType(JavaCompile).configureEach {
@@ -47,6 +48,7 @@ dependencies {
             "javax.annotation:javax.annotation-api:1.3.2",
             "dev.openfeature:sdk:${openFeatureSdkVersion}",
             "dev.openfeature.contrib.providers:flagd:${flagdProviderVersion}",
+            "dev.openfeature.contrib.providers:ofrep:${ofrepProviderVersion}",
             "dev.openfeature.contrib.hooks:otel:${openFeatureOtelHookVersion}"
 
     constraints {
