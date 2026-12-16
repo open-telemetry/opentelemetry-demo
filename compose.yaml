@@ -134,7 +134,7 @@ services:
       - FLAGD_HOST
       - FLAGD_PORT
       - FLAGD_PROTOCOL
-      - FLAGD_OFREP_PORT
+      - OFREP_ENDPOINT
       - CHECKOUT_PORT
       - CART_ADDR
       - CURRENCY_ADDR
@@ -238,7 +238,7 @@ services:
       - FLAGD_HOST
       - FLAGD_PORT
       - FLAGD_PROTOCOL
-      - FLAGD_OFREP_PORT
+      - OFREP_ENDPOINT
       - OTEL_EXPORTER_OTLP_ENDPOINT
       - OTEL_EXPORTER_OTLP_METRICS_TEMPORALITY_PREFERENCE
       - OTEL_EXPORTER_OTLP_METRICS_DEFAULT_HISTOGRAM_AGGREGATION
@@ -458,7 +458,7 @@ services:
       - IPV6_ENABLED
       - FLAGD_HOST
       - FLAGD_PORT
-      - FLAGD_OFREP_PORT
+      - OFREP_ENDPOINT
     healthcheck:
       test: ["CMD", "python3", "-c", "import socket; s=socket.create_connection(('localhost',${LOCUST_WEB_PORT}),2); s.close()"]
       start_period: 30s
@@ -494,7 +494,7 @@ services:
       - FLAGD_HOST
       - FLAGD_PORT
       - FLAGD_PROTOCOL
-      - FLAGD_OFREP_PORT
+      - OFREP_ENDPOINT
       - OTEL_EXPORTER_OTLP_ENDPOINT
       - OTEL_EXPORTER_OTLP_METRICS_TEMPORALITY_PREFERENCE
       - OTEL_EXPORTER_OTLP_METRICS_DEFAULT_HISTOGRAM_AGGREGATION
@@ -546,6 +546,8 @@ services:
       - PRODUCT_CATALOG_PORT
       - FLAGD_HOST
       - FLAGD_PORT
+      - FLAGD_PROTOCOL
+      - OFREP_ENDPOINT
       - GOMEMLIMIT=16MiB
       - OTEL_EXPORTER_OTLP_ENDPOINT
       - OTEL_EXPORTER_OTLP_METRICS_TEMPORALITY_PREFERENCE
