@@ -1,0 +1,51 @@
+# Copyright The OpenTelemetry Authors
+# SPDX-License-Identifier: Apache-2.0
+
+name: Weaver Live Check
+
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'src/ad/**'
+      - 'telemetry-schema/**'
+      - '.github/workflows/weaver-live-check.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  weaver-live-check:
+    name: Weaver live check (informational)
+    runs-on: ubuntu-latest
+    if: github.event_name == 'workflow_dispatch' || github.event_name == 'pull_request'
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Run Weaver live check
+        env:
+          GITHUB_WORKSPACE_PATH: ${{ github.workspace }}
+        run: |
+          # Reuse the Dependabot-tracked weaver pin from the telemetry-docs Dockerfile
+          WEAVER_IMAGE=$(grep -oP '(?<=^FROM )\S*otel/weaver\S*' src/telemetry-docs/Dockerfile)
+
+          # Run live check in report-only mode against recorded OTLP fixtures
+          # This is informational and will not block the build
+          # v0.28.0: uses --format=ansi, --fail-on=none, --input-source=file
+          docker run --rm \
+            --mount "type=bind,source=${GITHUB_WORKSPACE_PATH}/telemetry-schema,target=/home/weaver/source,readonly" \
+            "${WEAVER_IMAGE}" \
+            registry live-check \
+            --format=ansi \
+            --fail-on=none \
+            --input-source=file \
+            --input-format=json \
+            -r source || true
