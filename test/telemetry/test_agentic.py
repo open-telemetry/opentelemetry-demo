@@ -64,14 +64,11 @@ def test_invoke_agent_span_has_application_agent_name(jaeger_url):
 
     def check():
         resource_spans = jaeger_resource_spans(jaeger_url, "agent", num_traces=50)
-        for span in _iter_spans(resource_spans):
-            if span.get("name", "").startswith("invoke_agent"):
-                if (
-                    _span_attribute(span, "gen_ai.agent.name")
-                    == "astronomy_shop_agent"
-                ):
-                    return True
-        return False
+        return any(
+            span.get("name", "").startswith("invoke_agent")
+            and _span_attribute(span, "gen_ai.agent.name") == "astronomy_shop_agent"
+            for span in _iter_spans(resource_spans)
+        )
 
     poll_until(
         check,
