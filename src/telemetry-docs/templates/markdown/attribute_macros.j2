@@ -19,12 +19,13 @@
 {%- else %}{{ attribute.type | default('string') | trim }}{%- endif -%}
 {%- endmacro %}
 
-{#- Renders an attribute key, linked to its business domain page when the demo defines it -#}
+{#- Renders an attribute key, linked to its business domain page when the demo defines it, -#}
+{#- or to the semantic conventions registry on opentelemetry.io when it comes from upstream -#}
 {% macro link(attribute, base) -%}
 {%- if attribute.provenance.path -%}
 [`{{ attribute.key }}`]({{ base }}{{ attribute.provenance.path | split("/") | last | split(".") | first }}.md#{{ attribute.key | replace(".", "") }})
 {%- else -%}
-`{{ attribute.key }}`
+[`{{ attribute.key }}`](https://opentelemetry.io/docs/specs/semconv/registry/attributes/{{ attribute.key | split(".") | first | replace("_", "-") }}/#{{ attribute.key | replace(".", "-") | replace("_", "-") }})
 {%- endif -%}
 {%- endmacro %}
 

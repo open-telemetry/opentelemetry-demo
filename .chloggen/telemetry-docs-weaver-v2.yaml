@@ -17,4 +17,4 @@ issues: [4576]
 subtext: |-
   Service pages now take an attribute's domain page from the file that defines
   it, which fixes 22 links that pointed to a missing page or anchor. Attributes
-  from upstream semantic conventions are no longer linked.
+  from upstream semantic conventions link to the registry on opentelemetry.io.
