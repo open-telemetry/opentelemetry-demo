@@ -37,6 +37,7 @@ tasks.withType(JavaCompile).configureEach {
 dependencies {
     implementation platform(org.springframework.boot.gradle.plugin.SpringBootPlugin.BOM_COORDINATES)
     implementation platform("io.opentelemetry.instrumentation:opentelemetry-instrumentation-bom:${opentelemetryInstrumentationVersion}")
+    implementation platform("io.netty:netty-bom:4.2.22.Final")
 
     implementation "org.springframework.boot:spring-boot-starter-grpc-server",
             "org.springframework.boot:spring-boot-starter-grpc-client",
@@ -53,6 +54,7 @@ dependencies {
 
     constraints {
         implementation("com.google.guava:guava:33.7.2-jre") { because("CVE-2026-102554") }
+        implementation("org.jetbrains.kotlin:kotlin-stdlib:2.5.0") { because("CVE-2026-135284") }
     }
 
     testImplementation "org.springframework.boot:spring-boot-starter-grpc-server-test",
