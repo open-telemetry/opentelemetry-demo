@@ -294,7 +294,14 @@ func (cs *checkout) PlaceOrder(ctx context.Context, req *pb.PlaceOrderRequest) (
 	shippingTrackingAttribute := attribute.String("demo.shipping.tracking.id", shippingTrackingID)
 	span.AddEvent("shipped", trace.WithAttributes(shippingTrackingAttribute))
 
-	_ = cs.emptyUserCart(ctx, req.UserId)
+	if err := cs.emptyUserCart(ctx, req.UserId); err != nil {
+		span.RecordError(err)
+		logger.WarnContext(ctx, "order placed but cart could not be emptied: "+err.Error(),
+			slog.String("user.id", req.UserId),
+			slog.String("demo.order.id", orderID.String()),
+			slog.Any("error", err),
+		)
+	}
 
 	orderResult := &pb.OrderResult{
 		OrderId:            orderID.String(),
