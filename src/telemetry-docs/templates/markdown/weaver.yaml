@@ -2,30 +2,26 @@
 # SPDX-License-Identifier: Apache-2.0
 
 # Weaver configuration for service-centric telemetry documentation
-# This generates one markdown page per service from the telemetry schema
+# This generates one markdown page per service from the telemetry schema.
+# Rendered with `weaver registry generate --v2`, so every filter receives the
+# v2 resolved registry (.registry.attributes, .registry.attribute_groups,
+# .registry.metrics).
 #
 # Naming conventions:
 # - service.<name>: Service-specific attribute groups (used by individual services)
-# - metric.<name>.*: Service-specific metrics
-# - registry.<domain>: Logical attribute groups (product, user, order, shipping, etc.)
-#
-# The filter uses jq syntax to:
-# 1. Select all attribute_group types
-# 2. Filter to only service.* groups (service-specific usage)
-# 3. Group by service name (the part after "service.")
-# 4. Create context with id, groups, and metrics for each service
+# - annotations.service on a metric: the service(s) that emit it, separated by ", "
+# - business domain: the file an attribute is defined in, taken from
+#   provenance.path (attributes/product.yaml -> product)
 
 templates:
   # Generate mkdocs.yml with dynamic navigation
   # Inherits from mkdocs-base.yml for static configuration
-  # The filter extracts registry and service names from group IDs
-  # Uses objects with 'name' field to avoid quoted array elements
   - pattern: mkdocs_nav.yml.j2
     filter: >
       {
-        registries: [.groups[] | select(.type == "attribute_group" and (.id | startswith("registry."))) | {name: (.id | split(".") | last), id: .id}] | unique_by(.name) | sort_by(.name),
-        services: ([.groups[] | select(.type == "attribute_group" and (.id | startswith("service."))) | {name: (.id | split(".") | .[1])}] + [.groups[] |
-          select(.type == "metric" and .annotations.service != null) | .annotations.service | split(", ") | .[] | {name: .}]) | unique_by(.name) | sort_by(.name)
+        registries: [.registry.attributes[] | .provenance.path | split("/") | last | split(".") | first] | unique | map({name: .}),
+        services: ([.registry.attribute_groups[] | select(.id | startswith("service.")) | .id | split(".") | .[1]] +
+          [.registry.metrics[] | select(.annotations.service != null) | .annotations.service | split(", ") | .[]]) | unique | map({name: .})
       }
     application_mode: single
     file_name: mkdocs.yml
@@ -38,12 +34,10 @@ templates:
 
   # Generate per-service documentation pages
   # Each service gets its own page with all its attribute groups and metrics
-  # Services are identified by service.* attribute groups and by metric
-  # annotations.service, which may list several services separated by ", "
   - pattern: service.md.j2
     filter: >
-      (.groups | map(select(.type == "attribute_group" and (.id | startswith("service."))))) as $services |
-      (.groups | map(select(.type == "metric" and .annotations.service != null))) as $metrics |
+      (.registry.attribute_groups | map(select(.id | startswith("service.")))) as $services |
+      (.registry.metrics | map(select(.annotations.service != null))) as $metrics |
       (($services | map(.id | split(".") | .[1])) + ($metrics | map(.annotations.service | split(", ") | .[]))) | unique | map(
         . as $svc_name |
         {
@@ -55,16 +49,12 @@ templates:
     application_mode: each
     file_name: services/{{ ctx.id | snake_case }}.md
 
-  # Generate per-registry attribute documentation pages
-  # Each registry (ad, exchange, feature flag, order, product, recommendation,
-  # request, shipping, user) gets its own page
+  # Generate one attribute page per business domain
   - pattern: registry.md.j2
     filter: >
-      .groups
-      | map(select(.type == "attribute_group"))
-      | map(select(.id | startswith("registry.")))
-      | group_by(.id | split(".") | last)
-      | map({id: .[0].id | split(".") | last, groups: .})
+      .registry.attributes
+      | group_by(.provenance.path | split("/") | last | split(".") | first)
+      | map({id: (.[0].provenance.path | split("/") | last | split(".") | first), attributes: .})
     application_mode: each
     file_name: attributes/{{ ctx.id | snake_case }}.md
 
