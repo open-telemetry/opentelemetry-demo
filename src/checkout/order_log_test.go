@@ -16,6 +16,8 @@ import (
 	"github.com/IBM/sarama"
 	"github.com/open-feature/go-sdk/openfeature"
 	"go.opentelemetry.io/otel"
+	sdktrace "go.opentelemetry.io/otel/sdk/trace"
+	"go.opentelemetry.io/otel/sdk/trace/tracetest"
 	"google.golang.org/grpc"
 
 	flags "github.com/open-telemetry/opentelemetry-demo/src/checkout/flags"
@@ -62,10 +64,19 @@ func TestKafkaOverloadSimulationLog(t *testing.T) {
 	}
 }
 
-type fakeCart struct{ pb.CartServiceClient }
+type fakeCart struct {
+	pb.CartServiceClient
+	emptyErr   error
+	emptyCalls int
+}
 
-func (fakeCart) GetCart(_ context.Context, _ *pb.GetCartRequest, _ ...grpc.CallOption) (*pb.Cart, error) {
+func (f *fakeCart) GetCart(_ context.Context, _ *pb.GetCartRequest, _ ...grpc.CallOption) (*pb.Cart, error) {
 	return &pb.Cart{Items: []*pb.CartItem{{ProductId: "p1", Quantity: 1}}}, nil
+}
+
+func (f *fakeCart) EmptyCart(_ context.Context, _ *pb.EmptyCartRequest, _ ...grpc.CallOption) (*pb.Empty, error) {
+	f.emptyCalls++
+	return &pb.Empty{}, f.emptyErr
 }
 
 type fakeCatalog struct{ pb.ProductCatalogServiceClient }
@@ -90,10 +101,6 @@ type fakePaymentOK struct{ pb.PaymentServiceClient }
 
 func (fakePaymentOK) Charge(_ context.Context, _ *pb.ChargeRequest, _ ...grpc.CallOption) (*pb.ChargeResponse, error) {
 	return &pb.ChargeResponse{TransactionId: "tx-1"}, nil
-}
-
-func (fakeCart) EmptyCart(_ context.Context, _ *pb.EmptyCartRequest, _ ...grpc.CallOption) (*pb.Empty, error) {
-	return &pb.Empty{}, nil
 }
 
 func TestPlaceOrderSuccessLogsOrderSummary(t *testing.T) {
@@ -122,7 +129,7 @@ func TestPlaceOrderSuccessLogsOrderSummary(t *testing.T) {
 	cs := &checkout{
 		shippingSvcAddr:         "http://shipping.test",
 		httpClient:              client,
-		cartSvcClient:           fakeCart{},
+		cartSvcClient:           &fakeCart{},
 		productCatalogSvcClient: fakeCatalog{},
 		currencySvcClient:       fakeCurrency{},
 		paymentSvcClient:        fakePaymentOK{},
@@ -177,7 +184,7 @@ func TestPlaceOrderChargeFailureLogsUserIDAndError(t *testing.T) {
 	cs := &checkout{
 		shippingSvcAddr:         "http://shipping.test",
 		httpClient:              client,
-		cartSvcClient:           fakeCart{},
+		cartSvcClient:           &fakeCart{},
 		productCatalogSvcClient: fakeCatalog{},
 		currencySvcClient:       fakeCurrency{},
 		paymentSvcClient:        fakePayment{},
@@ -206,5 +213,145 @@ func TestPlaceOrderChargeFailureLogsUserIDAndError(t *testing.T) {
 	}
 	if _, ok := found["error"]; !ok {
 		t.Errorf("error attribute missing from log: %v", found)
+	}
+}
+
+func placeOrderTestClient() *http.Client {
+	return &http.Client{
+		Transport: roundTripperFunc(func(req *http.Request) (*http.Response, error) {
+			body, _ := json.Marshal(map[string]any{
+				"cost_usd":    map[string]any{"currency_code": "USD", "units": 1},
+				"tracking_id": "ship-1",
+			})
+			return &http.Response{
+				StatusCode: http.StatusOK,
+				Body:       io.NopCloser(strings.NewReader(string(body))),
+				Header:     make(http.Header),
+				Request:    req,
+			}, nil
+		}),
+	}
+}
+
+func exceptionEvents(spans []sdktrace.ReadOnlySpan) int {
+	var n int
+	for _, s := range spans {
+		for _, e := range s.Events() {
+			if e.Name == "exception" {
+				n++
+			}
+		}
+	}
+	return n
+}
+
+func TestPlaceOrderEmptyCartOutcome(t *testing.T) {
+	tests := []struct {
+		name          string
+		emptyErr      error
+		wantException bool
+		wantWarning   bool
+	}{
+		{name: "empty cart success stays silent"},
+		{name: "empty cart failure is recorded and logged", emptyErr: errors.New("cart unavailable"), wantException: true, wantWarning: true},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			var buf bytes.Buffer
+			recorder := tracetest.NewSpanRecorder()
+			tp := sdktrace.NewTracerProvider(sdktrace.WithSpanProcessor(recorder))
+			prevTracer := tracer
+			tracer = tp.Tracer("checkout-test")
+			defer func() { tracer = prevTracer }()
+			prev := logger
+			logger = slog.New(slog.NewJSONHandler(&buf, nil))
+			defer func() { logger = prev }()
+
+			cart := &fakeCart{emptyErr: tt.emptyErr}
+			cs := &checkout{
+				shippingSvcAddr:         "http://shipping.test",
+				httpClient:              placeOrderTestClient(),
+				cartSvcClient:           cart,
+				productCatalogSvcClient: fakeCatalog{},
+				currencySvcClient:       fakeCurrency{},
+				paymentSvcClient:        fakePaymentOK{},
+			}
+
+			ctx, span := tp.Tracer("checkout-test").Start(context.Background(), "PlaceOrder")
+			resp, err := cs.PlaceOrder(ctx, &pb.PlaceOrderRequest{UserId: "user-1", UserCurrency: "USD"})
+			span.End()
+
+			if err != nil {
+				t.Fatalf("PlaceOrder() error = %v, want nil", err)
+			}
+			if resp.GetOrder().GetOrderId() == "" {
+				t.Fatal("PlaceOrder() returned empty order id")
+			}
+			if cart.emptyCalls != 1 {
+				t.Fatalf("EmptyCart calls = %d, want 1", cart.emptyCalls)
+			}
+			if got := exceptionEvents(recorder.Ended()); (got > 0) != tt.wantException {
+				t.Errorf("exception events = %d, wantException = %v", got, tt.wantException)
+			}
+
+			var warning map[string]any
+			for _, line := range strings.Split(strings.TrimSpace(buf.String()), "\n") {
+				var rec map[string]any
+				if json.Unmarshal([]byte(line), &rec) != nil {
+					continue
+				}
+				if msg, _ := rec["msg"].(string); strings.HasPrefix(msg, "order placed but cart could not be emptied") {
+					warning = rec
+				}
+			}
+			if tt.wantWarning {
+				if warning == nil {
+					t.Fatalf("no cart-emptying warning in logs: %s", buf.String())
+				}
+				if warning["user.id"] != "user-1" {
+					t.Errorf("user.id = %v, want user-1", warning["user.id"])
+				}
+				if id, _ := warning["demo.order.id"].(string); id == "" {
+					t.Errorf("demo.order.id missing from warning: %v", warning)
+				}
+				if _, ok := warning["error"]; !ok {
+					t.Errorf("error attribute missing from warning: %v", warning)
+				}
+			} else if warning != nil {
+				t.Errorf("unexpected cart-emptying warning: %v", warning)
+			}
+		})
+	}
+}
+
+func TestPlaceOrderPaymentFailureSkipsEmptyCart(t *testing.T) {
+	var buf bytes.Buffer
+	prevTracer := tracer
+	tracer = otel.Tracer("checkout-test")
+	defer func() { tracer = prevTracer }()
+	prev := logger
+	logger = slog.New(slog.NewJSONHandler(&buf, nil))
+	defer func() { logger = prev }()
+
+	cart := &fakeCart{}
+	cs := &checkout{
+		shippingSvcAddr:         "http://shipping.test",
+		httpClient:              placeOrderTestClient(),
+		cartSvcClient:           cart,
+		productCatalogSvcClient: fakeCatalog{},
+		currencySvcClient:       fakeCurrency{},
+		paymentSvcClient:        fakePayment{},
+	}
+
+	resp, err := cs.PlaceOrder(context.Background(), &pb.PlaceOrderRequest{UserId: "user-1", UserCurrency: "USD"})
+	if err == nil {
+		t.Fatal("PlaceOrder() error = nil, want charge failure")
+	}
+	if resp != nil {
+		t.Fatalf("PlaceOrder() returned response on payment failure: %+v", resp)
+	}
+	if cart.emptyCalls != 0 {
+		t.Fatalf("EmptyCart calls = %d, want 0 on payment failure", cart.emptyCalls)
 	}
 }
