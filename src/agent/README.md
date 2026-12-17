@@ -153,6 +153,9 @@ The `run_agent` method is decorated as a Traceloop workflow named:
 astronomy_shop_agent_workflow
 ```
 
+The agent is created with the name `astronomy_shop_agent`, so the LangGraph
+`invoke_agent` span reports `gen_ai.agent.name=astronomy_shop_agent`.
+
 In Docker Compose, telemetry is sent to the local OpenTelemetry Collector and
  the service name is set to `agent`.
 

@@ -9,3 +9,4 @@ attribute_groups:
     stability: stable
     attributes:
       - ref: gen_ai.tool.name
+      - ref: gen_ai.agent.name
