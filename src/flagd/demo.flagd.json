@@ -153,6 +153,18 @@
         "on": 100
       }
     },
+    "loadGeneratorAgenticLoad": {
+      "defaultVariant": "off",
+      "description": "Percentage (0-100) of agent tasks that send a request to the agent service.",
+      "state": "ENABLED",
+      "variants": {
+        "off": 0,
+        "low": 10,
+        "medium": 50,
+        "high": 90,
+        "on": 100
+      }
+    },
     "paymentFailure": {
       "defaultVariant": "off",
       "description": "Fail payment service charge requests n%",
