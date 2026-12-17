@@ -198,9 +198,17 @@ def similar_body_matcher(r1, r2):
     )
 
 
+def vcr_record_mode() -> str:
+    """Use replay-only mode unless recording is requested or an API key is set."""
+    explicit = os.getenv("VCR_RECORD_MODE")
+    if explicit:
+        return explicit
+    return "new_episodes" if os.getenv("API_KEY") else "none"
+
+
 VCR = vcr.VCR(
     cassette_library_dir="fixtures/vcr_cassettes",
-    record_mode="new_episodes",
+    record_mode=vcr_record_mode(),
     serializer="yaml",
     path_transformer=vcr.VCR.ensure_suffix(".yaml"),
     filter_headers=["authorization", "x-api-key", "api-key"],

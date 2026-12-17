@@ -29,6 +29,10 @@ from src.agents.tools import (
     list_products,
 )
 from traceloop.sdk.decorators import workflow
+from vcr.errors import (
+    CannotOverwriteExistingCassetteException,
+    UnhandledHTTPRequestError,
+)
 
 
 class ChatRequest(BaseModel):
@@ -103,6 +107,17 @@ class Agent:
                 config={"recursion_limit": self.agentRecursionLimit},
             )
             return {"response": result}
+        except (
+            CannotOverwriteExistingCassetteException,
+            UnhandledHTTPRequestError,
+        ) as e:
+            raise HTTPException(
+                status_code=422,
+                detail=(
+                    "No recorded response matches this prompt in replay mode. "
+                    "Try a recorded prompt or configure an LLM API key."
+                ),
+            ) from e
         except Exception as e:
             raise HTTPException(status_code=500, detail=str(e)) from e
 
