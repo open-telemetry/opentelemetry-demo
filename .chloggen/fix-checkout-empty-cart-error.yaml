@@ -17,4 +17,5 @@ issues: [4157]
 subtext: |-
   The order is still confirmed because the card is already charged and the order
   shipped. The error is now recorded on the `PlaceOrder` span and logged as a
-  warning so a leftover cart is visible.
+  warning so a leftover cart is visible. The leftover cart can still be checked
+  out again; see #4157.
