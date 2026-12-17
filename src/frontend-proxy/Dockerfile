@@ -18,4 +18,4 @@ ARG ENVOY_PORT=8080
 ARG ENVOY_ADMIN_PORT=10000
 EXPOSE ${ENVOY_PORT}
 EXPOSE ${ENVOY_ADMIN_PORT}
-ENTRYPOINT ["/bin/sh", "-c", "envsubst < envoy.tmpl.yaml > envoy.yaml && envoy -c envoy.yaml;"]
+ENTRYPOINT ["/bin/sh", "-c", "if [ \"${IPV6_ENABLED:-false}\" = \"true\" ]; then export ENVOY_ADDR=\"::\"; fi; envsubst < envoy.tmpl.yaml > envoy.yaml && envoy -c envoy.yaml;"]
