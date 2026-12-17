@@ -1,0 +1,18 @@
+change_type: breaking
+
+component: configuration
+
+note: "`.env.override` is no longer tracked by git. To set overrides, copy `.env.override.example` to `.env.override`."
+
+issues: [4386]
+
+subtext: |-
+  Forks that committed changes to `.env.override`: on your next sync, Git carries them into
+  `.env.override.example`, possibly with a merge conflict there. Remove any secrets from that file,
+  commit your remaining overrides there, and copy it to `.env.override` before running the demo.
+
+  Anyone with an uncommitted `.env.override`, for example one holding an API key: do not `git stash`
+  and pull, because the file's contents then land in the tracked `.env.override.example` and
+  `git commit -a` would commit the key. Move the file aside before pulling:
+
+      mv .env.override .env.override.mine && git pull && mv .env.override.mine .env.override
