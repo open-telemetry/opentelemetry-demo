@@ -66,39 +66,34 @@ class Agent:
         if history is None:
             return []
 
-        if not isinstance(history, list):
-            raise HTTPException(
-                status_code=413,
-                detail="History must be a list",
-            )
+        if self.promptHistoryMaxEntries > 0:
+            retained = history[-self.promptHistoryMaxEntries :]
+        else:
+            retained = list(history)
 
-        for entry in history:
-            if not isinstance(entry, dict):
-                raise HTTPException(
-                    status_code=413,
-                    detail="Each history entry must be a dictionary",
-                )
+        if self.promptHistoryEntryMaxChars > 0:
+            retained = [
+                entry
+                for entry in retained
+                if len(json.dumps(entry, ensure_ascii=False))
+                <= self.promptHistoryEntryMaxChars
+            ]
 
-            entry_str = json.dumps(entry, ensure_ascii=False)
-            if len(entry_str) > self.promptHistoryEntryMaxChars:
-                raise HTTPException(
-                    status_code=413,
-                    detail=f"History entry exceeds maximum size of {self.promptHistoryEntryMaxChars} characters",
-                )
+        if self.promptHistoryMaxChars > 0:
+            while (
+                retained
+                and len(json.dumps(retained, ensure_ascii=False))
+                > self.promptHistoryMaxChars
+            ):
+                retained.pop(0)
 
-        trimmed_history = history[-self.promptHistoryMaxEntries :] if len(history) > self.promptHistoryMaxEntries else history
-
-        history_str = json.dumps(trimmed_history, ensure_ascii=False)
-        if len(history_str) > self.promptHistoryMaxChars:
-            raise HTTPException(
-                status_code=413,
-                detail=f"History exceeds maximum aggregate size of {self.promptHistoryMaxChars} characters",
-            )
-
-        return trimmed_history
+        return retained
 
     async def handle_prompt(self, request: ChatRequest):
-        if len(request.message) > self.promptMessageMaxChars:
+        if (
+            self.promptMessageMaxChars > 0
+            and len(request.message) > self.promptMessageMaxChars
+        ):
             raise HTTPException(
                 status_code=413,
                 detail=f"Message exceeds maximum size of {self.promptMessageMaxChars} characters",

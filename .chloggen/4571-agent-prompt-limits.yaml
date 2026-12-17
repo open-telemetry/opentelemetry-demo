@@ -22,4 +22,6 @@ subtext: |-
   - History is limited to 20 entries (configurable via AGENT_PROMPT_HISTORY_MAX_ENTRIES)
   - Aggregate history size is limited to 20000 characters (configurable via AGENT_PROMPT_HISTORY_MAX_CHARS)
   - Individual history entries are limited to 4000 characters (configurable via AGENT_PROMPT_HISTORY_ENTRY_MAX_CHARS)
-  Oversized requests are rejected with HTTP 413 before any LLM invocation.
+  Messages over the limit are rejected with HTTP 413 before any LLM invocation.
+  Conversation history is pruned to fit the configured limits instead of being rejected:
+  the oldest entries are dropped first, and oversized entries are discarded.
