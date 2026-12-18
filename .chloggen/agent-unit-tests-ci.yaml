@@ -2,6 +2,6 @@ change_type: enhancement
 
 component: agent
 
-note: Run the agent unit tests in CI to catch changes to tool span attributes.
+note: Run the agent unit tests during the agent image build to catch changes to tool span attributes.
 
 issues: [4502]
