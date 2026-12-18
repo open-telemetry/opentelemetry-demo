@@ -7,7 +7,10 @@ change_type: bug_fix
 component: fraud-detection
 
 # A brief description of the change. Surround your text with quotes ("") if it needs to start with a backtick (`).
-note: Patch CVE-2026-142441 (netty-handler), CVE-2026-142450 (netty-codec-http2), CVE-2026-142443 (netty-codec-http), CVE-2026-142444 (netty-codec-base) and CVE-2026-142442 (netty-codec-socks) by importing netty-bom 4.2.22.Final.
+note: >-
+  Patch CVE-2026-142441 (netty-handler), CVE-2026-142450 (netty-codec-http2),
+  CVE-2026-142443 (netty-codec-http), CVE-2026-142444 (netty-codec-base) and
+  CVE-2026-142442 (netty-codec-socks) by importing netty-bom 4.2.22.Final.
 
 # One or more tracking issues or pull requests related to the change. You can use the PR number here if no issue exists.
 issues: [4588]
