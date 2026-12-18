@@ -9,10 +9,12 @@ import (
 	"log/slog"
 	"net"
 	"net/http"
+	"net/http/httptest"
 	"strings"
 	"testing"
 	"time"
 
+	"github.com/open-feature/go-sdk/openfeature"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/credentials/insecure"
 	"google.golang.org/grpc/health"
@@ -161,8 +163,7 @@ func TestNewFeatureFlagProvider(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			t.Setenv("FLAGD_PROTOCOL", tt.protocol)
-			t.Setenv("FLAGD_HOST", "flagd")
-			t.Setenv("FLAGD_OFREP_PORT", "8016")
+			t.Setenv("OFREP_ENDPOINT", "http://flagd:8016")
 			provider, err := newFeatureFlagProvider()
 			if tt.wantError {
 				if err == nil {
@@ -180,15 +181,34 @@ func TestNewFeatureFlagProvider(t *testing.T) {
 	}
 }
 
-func TestNewFeatureFlagProviderOfrepDefaults(t *testing.T) {
+func TestNewFeatureFlagProviderOfrepMissingEndpoint(t *testing.T) {
 	t.Setenv("FLAGD_PROTOCOL", "ofrep")
-	t.Setenv("FLAGD_HOST", "")
-	t.Setenv("FLAGD_OFREP_PORT", "")
-	provider, err := newFeatureFlagProvider()
-	if err != nil {
-		t.Fatalf("unexpected error: %v", err)
+	t.Setenv("OFREP_ENDPOINT", "")
+	if _, err := newFeatureFlagProvider(); err == nil {
+		t.Fatal("expected error when OFREP_ENDPOINT is empty")
 	}
-	if got := provider.Metadata().Name; got != "OpenFeature Remote Evaluation Protocol Provider" {
-		t.Fatalf("provider = %q, want OFREP provider", got)
+}
+
+func TestNewFeatureFlagProviderOfrepEndpoint(t *testing.T) {
+	for _, suffix := range []string{"", "/"} {
+		t.Run("suffix "+suffix, func(t *testing.T) {
+			var gotPath string
+			srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				gotPath = r.URL.Path
+				http.NotFound(w, r)
+			}))
+			defer srv.Close()
+
+			t.Setenv("FLAGD_PROTOCOL", "ofrep")
+			t.Setenv("OFREP_ENDPOINT", srv.URL+suffix)
+			provider, err := newFeatureFlagProvider()
+			if err != nil {
+				t.Fatalf("unexpected error: %v", err)
+			}
+			provider.BooleanEvaluation(context.Background(), "some-flag", false, openfeature.FlattenedContext{})
+			if want := "/ofrep/v1/evaluate/flags/some-flag"; gotPath != want {
+				t.Fatalf("request path = %q, want %q", gotPath, want)
+			}
+		})
 	}
 }

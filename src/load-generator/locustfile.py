@@ -81,7 +81,7 @@ URLLib3Instrumentor().instrument()
 logging.info("Instrumentation complete - logs will now include trace context")
 
 # Initialize Flagd provider
-base_url = f"http://{os.environ.get('FLAGD_HOST', 'localhost')}:{os.environ.get('FLAGD_OFREP_PORT', 8016)}"
+base_url = os.environ["OFREP_ENDPOINT"]
 api.set_provider(OFREPProvider(base_url=base_url))
 api.add_hooks([TracingHook()])
 
