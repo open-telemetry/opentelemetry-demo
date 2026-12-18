@@ -37,6 +37,7 @@ dependencyLocking {
 
 
 dependencies {
+    implementation(platform("io.netty:netty-bom:4.2.22.Final"))
     implementation("com.google.protobuf:protobuf-java:${protobufVersion}")
     testImplementation(kotlin("test"))
     testImplementation(platform("org.junit:junit-bom:6.1.3"))
