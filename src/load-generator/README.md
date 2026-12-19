@@ -33,5 +33,7 @@ Locust's bind address inside the container.
 * `loadGeneratorAgenticLoad` (flagd): percentage (0-100) of `ask_agent` task
   invocations that send a request to the agent service. `0` disables agentic
   traffic, `1`-`99` enables it probabilistically, `100` sends a request on every
-  invocation. Defaults to `off` (0). Prompts are loaded from `prompts.json`;
+  invocation. Defaults to `on` (100), preserving the load generator's existing
+  agent traffic; lower the percentage to reduce agent requests or set it to `0`
+  to disable them. Prompts are loaded from `prompts.json`;
   only prompts with matching VCR cassettes replay cleanly without a real LLM.
