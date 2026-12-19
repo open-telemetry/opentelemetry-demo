@@ -259,6 +259,7 @@ jobs:
     name: build-test
     needs: [
       build_images,
+      agent-unit-tests,
       markdownlint,
       yamllint,
       misspell,
