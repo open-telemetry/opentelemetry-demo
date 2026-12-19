@@ -23,5 +23,6 @@ RUN apt-get -qq update \
     && playwright install --with-deps chromium
 COPY ./src/load-generator/locustfile.py .
 COPY ./src/load-generator/people.json .
+COPY ./src/load-generator/prompts.json .
 COPY ./src/load-generator/entrypoint.sh .
 ENTRYPOINT ["sh", "./entrypoint.sh"]
