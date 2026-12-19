@@ -85,10 +85,10 @@ base_url = os.environ["OFREP_ENDPOINT"]
 api.set_provider(OFREPProvider(base_url=base_url))
 api.add_hooks([TracingHook()])
 
-def get_flagd_value(FlagName):
+def get_flagd_value(flag_name: str, default: int = 0) -> int:
     # Initialize OpenFeature
     client = api.get_client()
-    return client.get_integer_value(FlagName, 0)
+    return client.get_integer_value(flag_name, default)
 
 categories = [
     "binoculars",
@@ -227,7 +227,9 @@ class WebsiteUser(HttpUser):
     def ask_agent(self):
         # loadGeneratorAgenticLoad is a percentage (0-100): 0 disables
         # agentic traffic, 1-99 generates it probabilistically, 100 always.
-        agentic_pct = get_flagd_value("loadGeneratorAgenticLoad")
+        # The fallback of 100 preserves the previous always-on behavior when
+        # the flag is missing or flagd cannot be reached.
+        agentic_pct = get_flagd_value("loadGeneratorAgenticLoad", 100)
         if agentic_pct <= 0:
             return
         if agentic_pct < 100 and random.random() * 100 >= agentic_pct:

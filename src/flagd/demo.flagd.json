@@ -154,7 +154,7 @@
       }
     },
     "loadGeneratorAgenticLoad": {
-      "defaultVariant": "off",
+      "defaultVariant": "on",
       "description": "Percentage (0-100) of agent tasks that send a request to the agent service.",
       "state": "ENABLED",
       "variants": {

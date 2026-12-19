@@ -16,4 +16,5 @@ issues: [3762]
 subtext: |-
   Agent prompts moved to `prompts.json`. The flag accepts a percentage
   from 0 to 100 controlling how often `ask_agent` sends requests to the
-  agent service; it defaults to off.
+  agent service; it defaults to on (100%), preserving existing agent
+  traffic, and can be lowered or set to 0 to reduce or disable it.
