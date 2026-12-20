@@ -51,14 +51,12 @@ your preferred deployment method:
 
 Set `IPV6_ENABLED=true` in `.env` before running `make start` to enable IPv6 on
 the default Docker Compose network. The collector, Jaeger, frontend,
-frontend-proxy, Grafana, Prometheus, agent, and MCP listeners bind dual-stack
-addresses, so services remain reachable over both IPv4 and IPv6. The host and
-daemon must support IPv6; when the flag is unset or `false`, the network stays
-IPv4-only.
+frontend-proxy, Prometheus, agent, and MCP listeners bind dual-stack addresses,
+so services remain reachable over both IPv4 and IPv6. The host and daemon must
+support IPv6; when the flag is unset or `false`, the network stays IPv4-only.
 
 The chatbot (Gradio) cannot bind dual-stack, so it stays on IPv4 and Envoy
-resolves its upstream over IPv4 only. On hosts where IPv6 is disabled in the
-kernel, Grafana's bind address can be overridden with `GRAFANA_HTTP_ADDR`.
+resolves its upstream over IPv4 only.
 
 ## Documentation
 
