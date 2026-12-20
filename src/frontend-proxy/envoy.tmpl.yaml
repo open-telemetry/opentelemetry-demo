@@ -7,7 +7,7 @@ static_resources:
         socket_address:
           address: "${ENVOY_ADDR}"
           port_value: ${ENVOY_PORT}
-          ipv4_compat: true
+          ipv4_compat: ${ENVOY_IPV4_COMPAT}
       filter_chains:
         - filters:
             - name: envoy.filters.network.http_connection_manager
@@ -308,6 +308,7 @@ static_resources:
       type: STRICT_DNS
       lb_policy: ROUND_ROBIN
       # Gradio cannot bind dual-stack; keep resolving IPv4 for this upstream.
+      # https://github.com/open-telemetry/opentelemetry-demo/issues/4581
       dns_lookup_family: V4_ONLY
       typed_dns_resolver_config: *dns_resolver
       load_assignment:
