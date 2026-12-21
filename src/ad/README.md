@@ -20,6 +20,10 @@ must be `grpc` or `ofrep`, and any other value stops the service at startup.
 With `ofrep`, requests to flagd use a one-second timeout. If flagd cannot be
 reached, flags evaluate to their defaults, so every flag stays off.
 
+With `ofrep`, each `GetAds` call sends one request to flagd per flag, so a trace
+shows three HTTP `POST` spans. With `grpc`, the provider caches these flag values
+and flagd invalidates the cache when a flag changes.
+
 ## Building Locally
 
 The Ad service requires at least JDK 21 to build and uses gradlew to
