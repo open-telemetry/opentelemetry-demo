@@ -82,7 +82,7 @@ through Docker Compose, `.env`, `.env.override`, or the local shell environment.
 | `FLAGD_HOST` | `flagd` | Hostname of the flagd service. |
 | `FLAGD_PORT` | `8013` | Port for the flagd gRPC API. |
 | `FLAGD_PROTOCOL` | `grpc` | Feature flag provider protocol. Supported values: `grpc` and `ofrep`. |
-| `FLAGD_OFREP_PORT` | `8016` | Port for the flagd OFREP API. |
+| `OFREP_ENDPOINT` | `http://${FLAGD_HOST}:${FLAGD_OFREP_PORT}` | Full OFREP base URL used when `FLAGD_PROTOCOL` is `ofrep` (for example `https://flagd.example.com/`). |
 
 > Do not commit real API keys. Prefer local overrides or secret management for `API_KEY`.
 > Note that VCR file is created using `LLM_MODEL` and is case sensitive.
