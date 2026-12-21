@@ -144,3 +144,51 @@ func TestMustCreateKafkaProducerPanicsOnInvalidSecurityConfig(t *testing.T) {
 
 	mustCreateKafkaProducer([]string{"localhost:9092"}, slog.New(slog.NewTextHandler(io.Discard, nil)))
 }
+
+func TestNewFeatureFlagProvider(t *testing.T) {
+	tests := []struct {
+		name         string
+		protocol     string
+		wantProvider string
+		wantError    bool
+	}{
+		{name: "default is grpc", protocol: "", wantProvider: "flagd"},
+		{name: "explicit grpc", protocol: "grpc", wantProvider: "flagd"},
+		{name: "ofrep", protocol: "ofrep", wantProvider: "OpenFeature Remote Evaluation Protocol Provider"},
+		{name: "uppercase ofrep", protocol: "OFREP", wantProvider: "OpenFeature Remote Evaluation Protocol Provider"},
+		{name: "invalid", protocol: "bogus", wantError: true},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Setenv("FLAGD_PROTOCOL", tt.protocol)
+			t.Setenv("FLAGD_HOST", "flagd")
+			t.Setenv("FLAGD_OFREP_PORT", "8016")
+			provider, err := newFeatureFlagProvider()
+			if tt.wantError {
+				if err == nil {
+					t.Fatal("expected error for invalid FLAGD_PROTOCOL")
+				}
+				return
+			}
+			if err != nil {
+				t.Fatalf("unexpected error: %v", err)
+			}
+			if got := provider.Metadata().Name; got != tt.wantProvider {
+				t.Fatalf("provider = %q, want %q", got, tt.wantProvider)
+			}
+		})
+	}
+}
+
+func TestNewFeatureFlagProviderOfrepDefaults(t *testing.T) {
+	t.Setenv("FLAGD_PROTOCOL", "ofrep")
+	t.Setenv("FLAGD_HOST", "")
+	t.Setenv("FLAGD_OFREP_PORT", "")
+	provider, err := newFeatureFlagProvider()
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if got := provider.Metadata().Name; got != "OpenFeature Remote Evaluation Protocol Provider" {
+		t.Fatalf("provider = %q, want OFREP provider", got)
+	}
+}

@@ -7,6 +7,7 @@ import { getFrontendProxyURL, setFrontendProxyURL } from "@/utils/Settings";
 import { setupTracerProvider } from "@/hooks/useTracer";
 import { trace } from "@opentelemetry/api";
 import { Setting } from "@/components/Setting";
+import SessionGateway from "@/gateways/Session.gateway";
 
 export default function Settings() {
   const queryClient = useQueryClient()
@@ -18,8 +19,9 @@ export default function Settings() {
     await queryClient.invalidateQueries();
 
     // Need to setup a new tracer provider since the export URL for traces has now changed
+    const { userId } = await SessionGateway.getSession();
     trace.disable();
-    const provider = setupTracerProvider(value);
+    const provider = setupTracerProvider(value, userId);
     trace.setGlobalTracerProvider(provider);
   };
 

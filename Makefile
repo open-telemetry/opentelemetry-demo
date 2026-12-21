@@ -50,7 +50,7 @@ YAMLLINT_VERSION=1.38.0
 # Collector. Invoked from the repo root, which has no go.mod, so `go run` runs
 # the pinned tool without touching any local Go module.
 # renovate: datasource=go depName=go.opentelemetry.io/build-tools/chloggen extractVersion=^v(?<version>.+)$
-CHLOGGEN_VERSION=0.31.0
+CHLOGGEN_VERSION=0.32.0
 CHLOGGEN_CONFIG=.chloggen/config.yaml
 CHLOGGEN=go run go.opentelemetry.io/build-tools/chloggen@v$(CHLOGGEN_VERSION)
 # Default changelog fragment filename is derived from the current branch name.
@@ -188,7 +188,7 @@ endif
 # make run-telemetry-tests-agentic loads them from the artifact.
 .PHONY: build-agentic
 build-agentic:
-	$(DOCKER_COMPOSE_CMD) $(DOCKER_COMPOSE_ENV) $(DOCKER_COMPOSE_FILES) $(DOCKER_COMPOSE_FILES_AGENT) build
+	$(DOCKER_COMPOSE_CMD) $(DOCKER_COMPOSE_ENV) $(DOCKER_COMPOSE_FILES) $(DOCKER_COMPOSE_FILES_AGENT) build $(service)
 
 .PHONY: build-and-push
 build-and-push:

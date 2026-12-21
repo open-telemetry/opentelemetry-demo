@@ -1,4 +1,0 @@
-change_type: enhancement
-component: payment
-note: Export payment telemetry over OTLP/HTTP in Docker Compose.
-issues: [4286]

@@ -1,5 +1,0 @@
-change_type: enhancement
-component: product-catalog
-note: "Switch the OTLP exporters in the shared `otel-config.yml` to HTTP"
-issues: [4437]
-subtext:

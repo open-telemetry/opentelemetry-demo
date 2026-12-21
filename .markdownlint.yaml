@@ -10,3 +10,9 @@ default: true
 # opentelemetry-collector's markdownlint config.
 MD004: false
 MD013: false
+
+# Each CHANGELOG.md release section repeats the same chloggen headings
+# (Breaking changes, Enhancements, Bug fixes); only flag duplicates that share
+# a parent heading.
+MD024:
+  siblings_only: true

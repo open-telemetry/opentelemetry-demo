@@ -79,6 +79,10 @@ through Docker Compose, `.env`, `.env.override`, or the local shell environment.
 | `OTEL_EXPORTER_OTLP_INSECURE` | unset | Set to `true` in Compose for insecure local OTLP export. |
 | `OTEL_RESOURCE_ATTRIBUTES` | inherited | Additional OpenTelemetry resource attributes. |
 | `OTEL_SERVICE_NAME` | `AstronomyShopAgent` | Service name used in telemetry. |
+| `FLAGD_HOST` | `flagd` | Hostname of the flagd service. |
+| `FLAGD_PORT` | `8013` | Port for the flagd gRPC API. |
+| `FLAGD_PROTOCOL` | `grpc` | Feature flag provider protocol. Supported values: `grpc` and `ofrep`. |
+| `FLAGD_OFREP_PORT` | `8016` | Port for the flagd OFREP API. |
 
 > Do not commit real API keys. Prefer local overrides or secret management for `API_KEY`.
 > Note that VCR file is created using `LLM_MODEL` and is case sensitive.
@@ -149,6 +153,9 @@ The `run_agent` method is decorated as a Traceloop workflow named:
 astronomy_shop_agent_workflow
 ```
 
+The agent is created with the name `astronomy_shop_agent`, so the LangGraph
+`invoke_agent` span reports `gen_ai.agent.name=astronomy_shop_agent`.
+
 In Docker Compose, telemetry is sent to the local OpenTelemetry Collector and
  the service name is set to `agent`.
 
@@ -215,6 +222,10 @@ call the live LLM API. When `USE_VCR=True` and `API_KEY` is unset, VCR runs in
 replay-only mode (`record_mode="none"`) and `/prompt` returns HTTP 422 for
 unrecorded prompts instead of calling the placeholder model URL. Set `API_KEY`
 or `VCR_RECORD_MODE=new_episodes` to record new interactions.
+
+Cassettes contain chat completion requests only. Other HTTP traffic made while a
+cassette is active, such as tool calls and telemetry exports, is neither recorded
+nor replayed.
 
 Both cassettes have been updated with real looping interactions recorded
 with `aiRunawayAgent` enabled, and replay the looping behavior

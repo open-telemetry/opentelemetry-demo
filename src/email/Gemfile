@@ -11,7 +11,7 @@ gem "puma",     "~> 8.0"
 gem "sinatra",  "~> 4.2"
 gem "rackup",   "~> 2.3"
 
-gem "google-protobuf", "~> 4.36.2"
+gem "google-protobuf", "~> 4.37.0"
 
 gem "ostruct"
 
@@ -26,3 +26,4 @@ gem "opentelemetry-instrumentation-all",   "~> 0.101"
 
 gem "openfeature-sdk", "~> 0.8"
 gem "openfeature-flagd-provider", "~> 0.1"
+gem "openfeature-ofrep-provider", "~> 0.2"

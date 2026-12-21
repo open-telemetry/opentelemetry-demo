@@ -457,13 +457,18 @@ make build-multiplatform-and-push
 Maintainers can create a new release when desired by following these steps.
 
 1. Create a Pull Request that updates the `IMAGE_VERSION` environment variable
-   in `.env` to the _new_ version number based on the format `x.x.x` and merge
-   it.
+   in `.env` to the _new_ version number based on the format `x.x.x`. Leave
+   `DEMO_VERSION` set to `latest`. Add the `Skip Changelog` label, since this
+   Pull Request adds no changelog fragment, then merge it.
 2. [Create a new
    release](https://github.com/open-telemetry/opentelemetry-demo/releases/new),
-   creating a new tag for the _new_ version number based on main. Automatically
-   generate release notes. Prepend a summary of the major changes to the release
-   notes.
+   creating a new tag for the _new_ version number based on main. Use the
+   `x.x.x` format, without a `v` prefix. Automatically generate release notes.
+   Prepend a summary of the major changes to the release notes, calling out any
+   breaking changes. Run `make chlog-preview` to see the pending entries grouped
+   by `change_type`. Publishing the release triggers the `Build and Publish`
+   workflow, which builds the images and pushes them tagged `x.x.x-<service>`
+   and `latest-<service>`.
 3. After images for the new release are built and published, create a new Pull
    Request that folds the changelog fragments into `CHANGELOG.md`. Optionally
    run `make chlog-preview` first to review the generated notes, then run
@@ -477,9 +482,6 @@ Maintainers can create a new release when desired by following these steps.
 4. Create a new Pull Request to update the deployment of the demo in the
    [OpenTelemetry Helm
    Charts](https://github.com/open-telemetry/opentelemetry-helm-charts) repo.
-   Merge the Pull Request.
-5. After the Helm chart is released, create a new Pull Request which updates the
-   Demo's Kubernetes manifest by running `make generate-kubernetes-manifests`.
    Merge the Pull Request.
 
 [docs]: https://opentelemetry.io/docs/demo/

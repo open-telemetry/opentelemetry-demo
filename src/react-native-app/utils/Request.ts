@@ -3,7 +3,21 @@
 /**
  * Copied with modification from src/frontend/utils/Request.ts
  */
+import { Context, context, propagation } from "@opentelemetry/api";
 import getFrontendProxyURL from "@/utils/Settings";
+import SessionGateway from "@/gateways/Session.gateway";
+import { sessionManager } from "@/utils/TelemetrySession";
+
+const sessionContext = async (parentContext: Context) => {
+  const { userId } = await SessionGateway.getSession();
+  const sessionId = sessionManager.getSessionId();
+  let baggage = (propagation.getBaggage(parentContext) || propagation.createBaggage())
+    .setEntry("enduser.id", { value: userId });
+  if (sessionId) {
+    baggage = baggage.setEntry("session.id", { value: sessionId });
+  }
+  return propagation.setBaggage(parentContext, baggage);
+};
 
 interface IRequestParams {
   url: string;
@@ -22,14 +36,20 @@ const request = async <T>({
     "content-type": "application/json",
   },
 }: IRequestParams): Promise<T> => {
-  const proxyURL = await getFrontendProxyURL();
+  const parentContext = context.active();
+  const [proxyURL, requestContext] = await Promise.all([
+    getFrontendProxyURL(),
+    sessionContext(parentContext),
+  ]);
   const requestURL = `${proxyURL}${url}?${new URLSearchParams(queryParams).toString()}`;
   const requestBody = body ? JSON.stringify(body) : undefined;
-  const response = await fetch(requestURL, {
-    method,
-    body: requestBody,
-    headers,
-  });
+  const response = await context.with(requestContext, () =>
+    fetch(requestURL, {
+      method,
+      body: requestBody,
+      headers,
+    }),
+  );
 
   const responseText = await response.text();
   let data;

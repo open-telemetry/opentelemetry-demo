@@ -103,6 +103,28 @@ jobs:
           path: .lycheecache
           key: ${{ steps.cache-restore.outputs.cache-primary-key }}
 
+  chatbot-tests:
+    name: Chatbot tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with:
+          python-version: '3.15'
+      - name: Install dependencies
+        run: pip install -r src/chatbot/requirements.txt
+      - name: Run chatbot tests
+        run: |
+          python -m unittest discover -s src/chatbot/tests -v 2>&1 | tee chatbot-tests.log
+          if grep -q "skipped" chatbot-tests.log; then
+            echo "::error::One or more chatbot tests were skipped"
+            exit 1
+          fi
+
   sanity:
     name: Sanity check
     runs-on: ubuntu-latest
@@ -140,7 +162,7 @@ jobs:
       - name: Set up Go
         uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5  # v7.1.0
         with:
-          go-version: '1.27.4'
+          go-version: '1.27.5'
       - name: Validate changelog fragments
         run: make chlog-validate
 
@@ -162,7 +184,18 @@ jobs:
           docker run --rm \
             --mount "type=bind,source=${GITHUB_WORKSPACE_PATH}/telemetry-schema,target=/home/weaver/source,readonly" \
             "${WEAVER_IMAGE}" \
-            registry check -r source
+            registry check -r source --v2
+
+  gradle-wrapper-validation:
+    name: Validate Gradle wrapper
+    runs-on: ubuntu-slim
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Validate Gradle wrapper
+        uses: gradle/actions/wrapper-validation@e8fca55a592a1b6a1217db26eec54c8faaf5aceb  # v6.5.0
 
   check-react-native-changes:
     name: Check React Native changes
@@ -209,7 +242,9 @@ jobs:
       sanity,
       checklicense,
       changelog,
+      chatbot-tests,
       weaver-check,
+      gradle-wrapper-validation,
       react-native-build,
       codeql-analysis
     ]

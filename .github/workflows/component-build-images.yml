@@ -54,10 +54,98 @@ jobs:
       - name: Check clean work tree
         run: make check-clean-work-tree
 
+  detect:
+    name: Detect images to build
+    runs-on: ubuntu-latest
+    env:
+      COMPOSE_FILES: >-
+        -f compose.yaml -f compose.full.yaml -f compose.observability.yaml
+        -f compose.extras.yaml -f compose.agent.yaml -f compose.tests.yaml
+    outputs:
+      known: ${{ steps.compose.outputs.services }}
+      services: ${{ steps.changes.outputs.services }}
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: List the services compose builds
+        id: compose
+        run: |
+          set -o pipefail
+          SERVICES=$(docker compose --env-file .env --env-file .env.override $COMPOSE_FILES config --format json \
+            | jq -r '.services | to_entries[] | select(.value.build) | .key' | xargs)
+          echo "services=$SERVICES" >> "$GITHUB_OUTPUT"
+      - name: Detect images affected by the changes
+        id: changes
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha || github.event.before }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          FORCE_BUILD: ${{ inputs.force_build }}
+          HEAD_SHA: ${{ github.event.merge_group.head_sha || github.sha }}
+        run: |
+          ZERO_SHA=0000000000000000000000000000000000000000
+
+          commit_exists() {
+            [ -n "$1" ] && [ "$1" != "$ZERO_SHA" ] && git cat-file -e "${1}^{commit}" 2>/dev/null
+          }
+
+          build_all() {
+            echo "$1"
+            echo "services=all" >> "$GITHUB_OUTPUT"
+            exit 0
+          }
+
+          use_default_branch() {
+            echo "Comparing against ${DEFAULT_BRANCH}."
+            git fetch --no-tags origin "${DEFAULT_BRANCH}" || true
+            BASE_SHA="origin/${DEFAULT_BRANCH}"
+          }
+
+          if [ "$FORCE_BUILD" = true ]; then
+            build_all "Force build is enabled, building all images."
+          fi
+
+          if ! commit_exists "$HEAD_SHA"; then
+            echo "Head SHA ${HEAD_SHA} is unavailable, using checked out HEAD."
+            HEAD_SHA=$(git rev-parse HEAD)
+          fi
+
+          case "${GITHUB_EVENT_NAME}" in
+            pull_request)
+              if git rev-parse --quiet --verify "${HEAD_SHA}^2" > /dev/null; then
+                BASE_SHA=$(git rev-parse "${HEAD_SHA}^1")
+              else
+                commit_exists "$BASE_SHA" || use_default_branch
+              fi
+              ;;
+            merge_group)
+              commit_exists "$BASE_SHA" || use_default_branch
+              ;;
+            push)
+              if [ "${GITHUB_REF_NAME}" != "${DEFAULT_BRANCH}" ]; then
+                use_default_branch
+              fi
+              ;;
+          esac
+
+          if ! commit_exists "$BASE_SHA"; then
+            build_all "No usable base SHA available, building all images."
+          fi
+
+          if ! MERGE_BASE=$(git merge-base "$BASE_SHA" "$HEAD_SHA"); then
+            build_all "No common ancestor with ${BASE_SHA}, building all images."
+          fi
+
+          SERVICES=$(python3 ./internal/tools/changed_images.py --base "$MERGE_BASE" "$HEAD_SHA" $COMPOSE_FILES)
+          echo "Images to build: ${SERVICES:-none}"
+          echo "services=$SERVICES" >> "$GITHUB_OUTPUT"
+
   build_and_push_images:
     name: Build and push ${{ matrix.file_tag.tag_suffix }} image
     runs-on: ubuntu-latest
-    needs: protobufcheck
+    needs: [protobufcheck, detect]
 
     permissions:
       contents: read  # required to read Dockerfiles and source files
@@ -120,6 +208,7 @@ jobs:
             setup-qemu: true
           - file: ./src/frontend/Dockerfile.cypress
             tag_suffix: frontend-tests
+            service: frontendTests
             context: ./
             setup-qemu: true
           - file: ./src/image-provider/Dockerfile
@@ -175,7 +264,6 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
-          fetch-depth: 0
           persist-credentials: false
       - name: Load environment variables from .env file
         run: |
@@ -188,80 +276,22 @@ jobs:
             echo ".env file not found!"
             exit 1
           fi
-      - name: Check for changes and set push options
+      - name: Check whether this image needs a build
         id: check_changes
         env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha || github.event.before }}
-          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
-          DOCKER_CONTEXT: ${{ matrix.file_tag.context }}
-          DOCKERFILE: ${{ matrix.file_tag.file }}
-          FORCE_BUILD: ${{ inputs.force_build }}
-          HEAD_SHA: ${{ github.event.merge_group.head_sha || github.sha }}
+          KNOWN: ${{ needs.detect.outputs.known }}
+          SERVICES: ${{ needs.detect.outputs.services }}
+          SERVICE: ${{ matrix.file_tag.service || matrix.file_tag.tag_suffix }}
         run: |
-          DOCKERFILE_DIR=$(dirname "${DOCKERFILE}")
-          ZERO_SHA=0000000000000000000000000000000000000000
-
-          commit_exists() {
-            [ -n "$1" ] && [ "$1" != "$ZERO_SHA" ] && git cat-file -e "${1}^{commit}" 2>/dev/null
-          }
-
-          use_default_branch_merge_base() {
-            echo "Using merge base with ${DEFAULT_BRANCH}."
-            git fetch --no-tags origin "${DEFAULT_BRANCH}" || true
-            BASE_SHA=$(git merge-base "$HEAD_SHA" "origin/${DEFAULT_BRANCH}" || true)
-          }
-
-          if [ "$FORCE_BUILD" = true ]; then
-            echo "Force build is enabled, proceeding with build."
+          if [[ " $KNOWN " != *" $SERVICE "* ]]; then
+            echo "::error::${SERVICE} is not a compose service with a build section, set the service field of its matrix entry."
+            exit 1
+          fi
+          if [[ "$SERVICES" == "all" || " $SERVICES " == *" $SERVICE "* ]]; then
             echo "skip=false" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-
-          if ! commit_exists "$HEAD_SHA"; then
-            echo "Head SHA ${HEAD_SHA} is unavailable, using checked out HEAD."
-            HEAD_SHA=$(git rev-parse HEAD)
-          fi
-
-          case "${GITHUB_EVENT_NAME}" in
-            pull_request|merge_group)
-              if ! commit_exists "$BASE_SHA"; then
-                echo "Base SHA unavailable for ${GITHUB_EVENT_NAME}."
-                use_default_branch_merge_base
-              fi
-              ;;
-            push)
-              if [ "${GITHUB_REF_NAME}" = "${DEFAULT_BRANCH}" ]; then
-                if ! commit_exists "$BASE_SHA"; then
-                  echo "No usable base SHA available for default branch push, proceeding with build."
-                  echo "skip=false" >> "$GITHUB_OUTPUT"
-                  exit 0
-                fi
-              else
-                use_default_branch_merge_base
-              fi
-              ;;
-            *)
-              if ! commit_exists "$BASE_SHA"; then
-                echo "No usable base SHA available for ${GITHUB_EVENT_NAME}, proceeding with build."
-                echo "skip=false" >> "$GITHUB_OUTPUT"
-                exit 0
-              fi
-              ;;
-          esac
-
-          if ! commit_exists "$BASE_SHA"; then
-            echo "No usable base SHA available, proceeding with build."
-            echo "skip=false" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-
-          FILES_CHANGED=$(git diff --name-only "$BASE_SHA" "$HEAD_SHA" -- "$DOCKERFILE_DIR")
-          if [ -z "$FILES_CHANGED" ]; then
-            echo "No changes in ${DOCKERFILE_DIR}, skipping build for ${DOCKERFILE}."
-            echo "skip=true" >> "$GITHUB_OUTPUT"
           else
-            echo "Changes detected in ${DOCKERFILE_DIR}, proceeding with build for ${DOCKERFILE}."
-            echo "skip=false" >> "$GITHUB_OUTPUT"
+            echo "No changes affect ${SERVICE}, skipping build."
+            echo "skip=true" >> "$GITHUB_OUTPUT"
           fi
       - name: Log in to container registry
         uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550  # v4.8.0

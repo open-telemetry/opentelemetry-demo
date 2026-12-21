@@ -6,7 +6,6 @@
 		<RuntimeIdentifiers>linux-x64;linux-arm64</RuntimeIdentifiers>
 		<ImplicitUsings>enable</ImplicitUsings>
 		<Nullable>enable</Nullable>
-		<DockerDefaultTargetOS>Linux</DockerDefaultTargetOS>
 		<ProtosDir>$(ProjectDir)..\..\pb</ProtosDir>
 	</PropertyGroup>
 
@@ -19,7 +18,6 @@
 			<IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
 		</PackageReference>
 		<PackageReference Include="Microsoft.Extensions.Logging" />
-		<PackageReference Include="Microsoft.VisualStudio.Azure.Containers.Tools.Targets" />
 		<PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" />
 		<PackageReference Include="OpenTelemetry.AutoInstrumentation" />
 	</ItemGroup>
