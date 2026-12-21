@@ -271,6 +271,7 @@ processors:
           # Remove empty-string PostgreSQL blocking timestamp attributes emitted
           # for unblocked queries so OpenSearch does not drop them after mapping
           # the field as a date from a blocked query log.
+          # Issue: https://github.com/open-telemetry/opentelemetry-demo/issues/4472
           - delete_key(attributes, "postgresql.blocking.transaction.start_time") where attributes["postgresql.blocking.transaction.start_time"] == ""
           - delete_key(attributes, "postgresql.blocking.start_time") where attributes["postgresql.blocking.start_time"] == ""
   # The browser instrumentations emit events, which carry an event name and
