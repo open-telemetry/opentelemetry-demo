@@ -24,6 +24,9 @@ With `ofrep`, each `GetAds` call sends one request to flagd per flag, so a trace
 shows three HTTP `POST` spans. With `grpc`, the provider caches these flag values
 and flagd invalidates the cache when a flag changes.
 
+If flagd stops responding, a request can take about three seconds longer, one
+timeout per flag.
+
 ## Building Locally
 
 The Ad service requires at least JDK 21 to build and uses gradlew to
