@@ -38,6 +38,7 @@ dependencies {
     implementation platform(org.springframework.boot.gradle.plugin.SpringBootPlugin.BOM_COORDINATES)
     implementation platform("io.opentelemetry.instrumentation:opentelemetry-instrumentation-bom:${opentelemetryInstrumentationVersion}")
     implementation platform("io.netty:netty-bom:4.2.22.Final")
+    implementation platform("com.fasterxml.jackson:jackson-bom:2.23.1")
 
     implementation "org.springframework.boot:spring-boot-starter-grpc-server",
             "org.springframework.boot:spring-boot-starter-grpc-client",
