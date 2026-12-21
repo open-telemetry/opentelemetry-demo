@@ -1,0 +1,5 @@
+change_type: bug_fix
+component: checkout, product-catalog, email, payment, agent, load-generator
+note: Build the default `OFREP_ENDPOINT` in Compose so `FLAGD_HOST` and `FLAGD_OFREP_PORT` set in `.env.override` reach it again
+issues: [4592]
+subtext:

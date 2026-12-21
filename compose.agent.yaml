@@ -50,7 +50,7 @@ services:
       - FLAGD_HOST
       - FLAGD_PORT
       - FLAGD_PROTOCOL
-      - OFREP_ENDPOINT
+      - OFREP_ENDPOINT=${OFREP_ENDPOINT:-http://${FLAGD_HOST}:${FLAGD_OFREP_PORT}}
       - OTEL_PYTHON_SDK_INTERNAL_METRICS_ENABLED=true
     depends_on:
       otel-collector:
