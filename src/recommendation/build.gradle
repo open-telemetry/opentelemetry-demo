@@ -5,7 +5,7 @@
 plugins {
     id 'java'
     id 'idea'
-    id 'org.springframework.boot' version '4.2.0'
+    id 'org.springframework.boot' version '4.2.1'
     id 'com.google.protobuf' version '0.10.1'
 }
 
@@ -23,7 +23,7 @@ version = "0.1.0-SNAPSHOT"
 
 // protoc-gen-grpc-java, kept at the gRPC version the Spring Boot BOM manages for the runtime
 def grpcVersion = "1.86.0"
-def protocVersion = "4.37.0"
+def protocVersion = "4.37.1"
 def opentelemetryInstrumentationVersion = "2.34.0"
 def openFeatureSdkVersion = "1.23.0"
 def flagdProviderVersion = "0.15.0"
