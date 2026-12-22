@@ -106,6 +106,8 @@ def _load_locustfile():
     """Import locustfile.py with stubbed deps; people.json is cwd-relative."""
     _install_import_stubs()
     previous_cwd = os.getcwd()
+    previous_ofrep = os.environ.get("OFREP_ENDPOINT")
+    os.environ["OFREP_ENDPOINT"] = "http://localhost:8016"
     os.chdir(HERE)
     try:
         spec = importlib.util.spec_from_file_location("locustfile", LOCUSTFILE)
@@ -113,6 +115,10 @@ def _load_locustfile():
         spec.loader.exec_module(module)
     finally:
         os.chdir(previous_cwd)
+        if previous_ofrep is None:
+            del os.environ["OFREP_ENDPOINT"]
+        else:
+            os.environ["OFREP_ENDPOINT"] = previous_ofrep
     return module
 
 
