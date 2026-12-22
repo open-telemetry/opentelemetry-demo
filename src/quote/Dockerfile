@@ -18,7 +18,7 @@ RUN composer install \
     --no-dev \
     --prefer-dist
 
-FROM docker.io/library/php:8.6.1-cli-alpine3.24@sha256:159883806c323235c97bbe8d604ba2f9b2aea82baa791992127158339d159c67
+FROM docker.io/library/php:8.5.13-cli-alpine3.24@sha256:b9d7db51a2b83c41420ba04de0b90e6078d4b6440e5cc480fc4dc51b18e0b6db
 
 COPY --from=installer /usr/bin/install-php-extensions /usr/local/bin/
 
