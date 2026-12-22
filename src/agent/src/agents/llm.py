@@ -11,7 +11,7 @@ import time
 import httpx
 from langchain_openai import ChatOpenAI
 from src.agents.feature_flags import get_int_feature_flag
-from src.agents.patch_vcr import VCR
+from src.agents.patch_vcr import VCR, vcr_record_mode
 
 
 # vcrpy patches global state, so overlapping cassette contexts leave stale patches behind
@@ -47,7 +47,7 @@ class ChatLLM(ChatOpenAI):
         if delay_ms:
             time.sleep(delay_ms / 1000)
         if getattr(self, "_use_vcr", False):
-            with _sync_vcr_lock, VCR.use_cassette(self._cassette_name):
+            with _sync_vcr_lock, VCR.use_cassette(self._cassette_name, record_mode=vcr_record_mode()):
                 return super()._generate(messages, stop, run_manager, **kwargs)
         return super()._generate(messages, stop, run_manager, **kwargs)
 
@@ -57,6 +57,6 @@ class ChatLLM(ChatOpenAI):
             await asyncio.sleep(delay_ms / 1000)
         if getattr(self, "_use_vcr", False):
             async with _async_vcr_lock:
-                with VCR.use_cassette(self._cassette_name):
+                with VCR.use_cassette(self._cassette_name, record_mode=vcr_record_mode()):
                     return await super()._agenerate(messages, stop, run_manager, **kwargs)
         return await super()._agenerate(messages, stop, run_manager, **kwargs)
