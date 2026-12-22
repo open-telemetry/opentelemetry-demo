@@ -15,5 +15,5 @@ issues: [4287]
 # Use a strip-chomping block scalar (|-) for multiline entries so no trailing
 # whitespace is emitted into CHANGELOG.md.
 subtext: |-
-  OFREP uses flagd's OFREP endpoint on `FLAGD_OFREP_PORT` (default 8016);
+  OFREP uses the base URL in `OFREP_ENDPOINT`;
   gRPC remains the default on `FLAGD_PORT` (default 8013).

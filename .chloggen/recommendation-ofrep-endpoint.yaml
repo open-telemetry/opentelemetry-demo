@@ -1,0 +1,7 @@
+change_type: bug_fix
+component: recommendation
+note: Read the OFREP base URL from `OFREP_ENDPOINT` when `FLAGD_PROTOCOL` is `ofrep`
+issues: [4626]
+subtext: |-
+  The service no longer builds the URL from `FLAGD_HOST` and `FLAGD_OFREP_PORT`,
+  and stops at startup if `OFREP_ENDPOINT` is not set in `ofrep` mode.
