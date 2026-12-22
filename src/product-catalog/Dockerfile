@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: Apache-2.0
 
 
-FROM docker.io/library/golang:1.27.5-bookworm@sha256:d4287285014a0f2664e06158c254c19ac707abbdc2120e66cf6a5b6b6d29ed8f AS builder
+FROM docker.io/library/golang:1.27.5-bookworm@sha256:d4287285014a0f2664e06158c254c19ac707abbdc2120e66cf6a5b6b6d29ed8f AS base
 
 WORKDIR /usr/src/app/
 
@@ -16,6 +16,18 @@ COPY ./src/product-catalog/flags/ flags/
 COPY ./src/product-catalog/main.go main.go
 COPY ./src/product-catalog/opamp.go opamp.go
 COPY ./src/product-catalog/otel.go otel.go
+
+FROM base AS test
+
+COPY ./src/product-catalog/*_test.go ./
+
+RUN CGO_ENABLED=0 go test ./... \
+  && touch /tmp/product-catalog-tests-passed
+
+FROM base AS builder
+
+# BuildKit skips unused stages, so depend on the test marker to require tests before building the release.
+COPY --from=test /tmp/product-catalog-tests-passed /tmp/product-catalog-tests-passed
 
 RUN CGO_ENABLED=0 GOOS=linux GO111MODULE=on go build -ldflags "-s -w" -o product-catalog .
 
