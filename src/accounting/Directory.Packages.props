@@ -5,7 +5,7 @@
   <ItemGroup>
     <PackageVersion Include="Confluent.Kafka" Version="2.16.0" />
     <PackageVersion Include="EFCore.NamingConventions" Version="11.0.0" />
-    <PackageVersion Include="Google.Protobuf" Version="3.36.2" />
+    <PackageVersion Include="Google.Protobuf" Version="3.37.1" />
     <PackageVersion Include="Grpc.Tools" Version="2.86.0" />
     <PackageVersion Include="Microsoft.Extensions.Logging" Version="11.0.0" />
     <PackageVersion Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="11.0.0" />

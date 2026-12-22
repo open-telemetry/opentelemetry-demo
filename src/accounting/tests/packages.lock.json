@@ -557,7 +557,7 @@
         "dependencies": {
           "Confluent.Kafka": "[2.16.0, )",
           "EFCore.NamingConventions": "[11.0.0, )",
-          "Google.Protobuf": "[3.36.2, )",
+          "Google.Protobuf": "[3.37.1, )",
           "Microsoft.Extensions.Logging": "[11.0.0, )",
           "Npgsql.EntityFrameworkCore.PostgreSQL": "[11.0.0, )",
           "OpenTelemetry.AutoInstrumentation": "[1.20.0, )"
@@ -584,9 +584,9 @@
       },
       "Google.Protobuf": {
         "type": "CentralTransitive",
-        "requested": "[3.36.2, )",
-        "resolved": "3.36.2",
-        "contentHash": "Ci1q1iJg74qAE5riTA2FbMS0wPbpruPQI/JQ9DrAsRo2VsSxgt1e/pmxGxgrci+pXJEgrSYg2vPl8rrStZkclQ=="
+        "requested": "[3.37.1, )",
+        "resolved": "3.37.1",
+        "contentHash": "VqdUbXoLypd3ujQCN4Z06LOlBDMUQT76pLHUhyZDBUdhFRbKUiNljmHyWWUx9MYCLAeenTVoe+mP2jaqnaUsbQ=="
       },
       "Microsoft.Extensions.Logging": {
         "type": "CentralTransitive",
