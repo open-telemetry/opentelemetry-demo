@@ -1,9 +1,0 @@
-change_type: enhancement
-component: frontend
-note: Export server-side telemetry over OTLP/HTTP instead of OTLP/gRPC
-issues: [4286]
-subtext: |-
-  Switch `src/frontend/utils/telemetry/Instrumentation.js` from
-  `@opentelemetry/exporter-*-otlp-grpc` to `@opentelemetry/exporter-*-otlp-proto`,
-  and point `OTEL_EXPORTER_OTLP_ENDPOINT` for `frontend` in `compose.yaml` at the
-  collector's HTTP port (4318).

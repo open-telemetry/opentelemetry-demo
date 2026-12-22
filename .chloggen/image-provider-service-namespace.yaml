@@ -1,0 +1,23 @@
+# Use this changelog template to create an entry for release notes.
+
+# One of 'breaking', 'deprecation', 'new_component', 'enhancement', 'bug_fix'
+change_type: enhancement
+
+# The name of the component, or a single word describing the area of concern, (e.g. frontend, checkout, collector, load-generator)
+component: collector, image-provider
+
+# A brief description of the change. Surround your text with quotes ("") if it needs to start with a backtick (`).
+note: Set `service.namespace` on image-provider traces and `service.name` and `service.namespace` on the metrics scraped by the `nginx` receiver
+
+# One or more tracking issues or pull requests related to the change. You can use the PR number here if no issue exists.
+issues: [4542]
+
+# (Optional) One or more lines of additional information to render under the primary note.
+# These lines will be padded with 2 spaces and then inserted directly into the document.
+# Use a strip-chomping block scalar (|-) for multiline entries so no trailing
+# whitespace is emitted into CHANGELOG.md.
+subtext: |-
+  image-provider's span metrics and nginx metrics now share the Prometheus job
+  `opentelemetry-demo/image-provider`. The collector's
+  `transform/prometheus_service_namespace` processor is renamed to
+  `transform/scraped_metrics_resource`.

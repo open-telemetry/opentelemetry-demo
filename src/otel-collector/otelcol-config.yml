@@ -142,6 +142,15 @@ receivers:
           scrape_interval: 10s
           static_configs:
             - targets: ["ad:${env:AD_PROMETHEUS_PORT}"]
+  # Scrape the Go runtime and process metrics that flagd serves only on its
+  # management port. Its other metrics are sent over OTLP.
+  prometheus/flagd:
+    config:
+      scrape_configs:
+        - job_name: flagd
+          scrape_interval: 10s
+          static_configs:
+            - targets: ["flagd:8014"]
   # Host metrics
   host_metrics:
     root_path: /hostfs
@@ -271,6 +280,20 @@ processors:
           - set(severity_text, "INFO") where severity_text == "" and severity_number >= 9 and severity_number < 13
           - set(severity_text, "WARN") where severity_text == "" and severity_number >= 13 and severity_number < 17
           - set(severity_text, "ERROR") where severity_text == "" and severity_number >= 17
+  transform/scraped_metrics_resource:
+    error_mode: ignore
+    metric_statements:
+      - context: resource
+        conditions:
+          - (attributes["service.name"] == "ad" or attributes["service.name"] == "flagd") and attributes["service.namespace"] == nil
+        statements:
+          - set(attributes["service.namespace"], "${env:OTEL_SERVICE_NAMESPACE}")
+      - context: scope
+        conditions:
+          - instrumentation_scope.name == "github.com/open-telemetry/opentelemetry-collector-contrib/receiver/nginxreceiver"
+        statements:
+          - set(resource.attributes["service.name"], "image-provider") where resource.attributes["service.name"] == nil
+          - set(resource.attributes["service.namespace"], "${env:OTEL_SERVICE_NAMESPACE}") where resource.attributes["service.namespace"] == nil
   gen_ai_normalizer:
     sources:
       - name: openllmetry
@@ -331,8 +354,8 @@ service:
       processors: [resource_detection, memory_limiter, transform/sanitize_spans, gen_ai_normalizer, transform/redact_sensitive_data, redaction]
       exporters: [debug, span_metrics]
     metrics:
-      receivers: [docker_stats, http_check/frontend-proxy, host_metrics, nginx, otlp, redis, postgresql, prometheus/ad, span_metrics]
-      processors: [resource_detection, memory_limiter]
+      receivers: [docker_stats, http_check/frontend-proxy, host_metrics, nginx, otlp, redis, postgresql, prometheus/ad, prometheus/flagd, span_metrics]
+      processors: [resource_detection, memory_limiter, transform/scraped_metrics_resource]
       exporters: [debug]
     logs:
       receivers: [file_log/valkey, otlp, postgresql]
