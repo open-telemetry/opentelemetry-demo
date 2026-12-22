@@ -18,8 +18,6 @@ import oteldemo.Demo.*
 import java.time.Duration.ofMillis
 import java.util.*
 import kotlin.system.exitProcess
-import dev.openfeature.contrib.providers.flagd.FlagdOptions
-import dev.openfeature.contrib.providers.flagd.FlagdProvider
 import dev.openfeature.sdk.Client
 import dev.openfeature.sdk.EvaluationContext
 import dev.openfeature.sdk.ImmutableContext
@@ -32,11 +30,14 @@ const val groupID = "fraud-detection"
 private val logger: Logger = LogManager.getLogger(groupID)
 
 fun main() {
-    val options = FlagdOptions.builder()
-    .withGlobalTelemetry(true)
-    .build()
-    val flagdProvider = FlagdProvider(options)
-    OpenFeatureAPI.getInstance().setProvider(flagdProvider)
+    OpenFeatureAPI.getInstance().setProvider(
+        newFeatureProvider(
+            System.getenv("FLAGD_PROTOCOL"),
+            System.getenv("OFREP_ENDPOINT"),
+            System.getenv("FLAGD_HOST"),
+            System.getenv("FLAGD_OFREP_PORT")
+        )
+    )
 
     val props = Properties()
     props[KEY_DESERIALIZER_CLASS_CONFIG] = StringDeserializer::class.java.name
