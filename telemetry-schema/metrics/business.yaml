@@ -15,15 +15,17 @@ metrics:
     instrument: counter
     unit: "{order}"
     stability: development
+    requirement_level: recommended
     annotations:
-      service: fraud-detection
+      service: fraud_detection
   - name: demo.business.sales
     brief: Value of ordered products excluding shipping
     instrument: counter
     unit: "{currency}"
     stability: development
+    requirement_level: recommended
     annotations:
-      service: fraud-detection
+      service: fraud_detection
     attributes:
       - ref: currency
         requirement_level: required

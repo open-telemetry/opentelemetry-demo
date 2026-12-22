@@ -142,6 +142,15 @@ receivers:
           scrape_interval: 10s
           static_configs:
             - targets: ["ad:${env:AD_PROMETHEUS_PORT}"]
+  # Scrape the Go runtime and process metrics that flagd serves only on its
+  # management port. Its other metrics are sent over OTLP.
+  prometheus/flagd:
+    config:
+      scrape_configs:
+        - job_name: flagd
+          scrape_interval: 10s
+          static_configs:
+            - targets: ["flagd:8014"]
   # Host metrics
   host_metrics:
     root_path: /hostfs
@@ -257,6 +266,14 @@ processors:
           # Upstream Issue: https://github.com/open-telemetry/opentelemetry-collector/issues/15221
           - set(attributes["otelcol_signal"], attributes["otelcol.signal"]) where attributes["otelcol.signal"] != nil and not IsMap(attributes["otelcol.signal"])
           - delete_key(attributes, "otelcol.signal") where attributes["otelcol_signal"] != nil
+      - context: log
+        statements:
+          # Remove empty-string PostgreSQL blocking timestamp attributes emitted
+          # for unblocked queries so OpenSearch does not drop them after mapping
+          # the field as a date from a blocked query log.
+          # Issue: https://github.com/open-telemetry/opentelemetry-demo/issues/4472
+          - delete_key(attributes, "postgresql.blocking.transaction.start_time") where attributes["postgresql.blocking.transaction.start_time"] == ""
+          - delete_key(attributes, "postgresql.blocking.start_time") where attributes["postgresql.blocking.start_time"] == ""
   # The browser instrumentations emit events, which carry an event name and
   # attributes but no body or severity text. Grafana renders the body as the
   # log line and reads the level from the severity text, so both are derived
@@ -271,6 +288,20 @@ processors:
           - set(severity_text, "INFO") where severity_text == "" and severity_number >= 9 and severity_number < 13
           - set(severity_text, "WARN") where severity_text == "" and severity_number >= 13 and severity_number < 17
           - set(severity_text, "ERROR") where severity_text == "" and severity_number >= 17
+  transform/scraped_metrics_resource:
+    error_mode: ignore
+    metric_statements:
+      - context: resource
+        conditions:
+          - (attributes["service.name"] == "ad" or attributes["service.name"] == "flagd") and attributes["service.namespace"] == nil
+        statements:
+          - set(attributes["service.namespace"], "${env:OTEL_SERVICE_NAMESPACE}")
+      - context: scope
+        conditions:
+          - instrumentation_scope.name == "github.com/open-telemetry/opentelemetry-collector-contrib/receiver/nginxreceiver"
+        statements:
+          - set(resource.attributes["service.name"], "image-provider") where resource.attributes["service.name"] == nil
+          - set(resource.attributes["service.namespace"], "${env:OTEL_SERVICE_NAMESPACE}") where resource.attributes["service.namespace"] == nil
   gen_ai_normalizer:
     sources:
       - name: openllmetry
@@ -331,8 +362,8 @@ service:
       processors: [resource_detection, memory_limiter, transform/sanitize_spans, gen_ai_normalizer, transform/redact_sensitive_data, redaction]
       exporters: [debug, span_metrics]
     metrics:
-      receivers: [docker_stats, http_check/frontend-proxy, host_metrics, nginx, otlp, redis, postgresql, prometheus/ad, span_metrics]
-      processors: [resource_detection, memory_limiter]
+      receivers: [docker_stats, http_check/frontend-proxy, host_metrics, nginx, otlp, redis, postgresql, prometheus/ad, prometheus/flagd, span_metrics]
+      processors: [resource_detection, memory_limiter, transform/scraped_metrics_resource]
       exporters: [debug]
     logs:
       receivers: [file_log/valkey, otlp, postgresql]

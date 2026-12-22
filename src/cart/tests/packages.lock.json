@@ -13,9 +13,9 @@
       },
       "Microsoft.AspNetCore.TestHost": {
         "type": "Direct",
-        "requested": "[11.0.0, )",
-        "resolved": "11.0.0",
-        "contentHash": "rveyIUtr/2aYv4J5EEZr+0+p5kXzEMYVwVr5o6Bvt3J86+uRjgKn7J2rw9uUdpGRHaVn9NqbZvhUkJOMD4N0tA=="
+        "requested": "[11.0.1, )",
+        "resolved": "11.0.1",
+        "contentHash": "oMg4lTktTELd1dHdsGC5OtiImFV+h/QYhww6/Tjo8tAKcI93Za6hJlZy1JGBe9qZLZB2YaexzL2USr9wL9bYog=="
       },
       "xunit.v3": {
         "type": "Direct",
@@ -274,31 +274,31 @@
       },
       "OpenTelemetry": {
         "type": "Transitive",
-        "resolved": "1.21.0",
-        "contentHash": "ynAzNO/ebDTPxARbz4z/HgL8azMk/iDk4GXFuIRQ6krr1+a5QMC4eoiXRl+e7COd+3RLyL/yTuE6bevwqbv4Bw==",
+        "resolved": "1.22.0",
+        "contentHash": "2If8d0CrCh4QP8xyYCt5vqP/fgtNB6aTAbT/nmsCO05YrP0WTMY1rSSE/BoQR52O3c7cwIPuTb85XQzvHrgtDw==",
         "dependencies": {
           "Microsoft.Extensions.Configuration.EnvironmentVariables": "11.0.0",
           "Microsoft.Extensions.Logging.Configuration": "11.0.0",
-          "OpenTelemetry.Api.ProviderBuilderExtensions": "1.21.0"
+          "OpenTelemetry.Api.ProviderBuilderExtensions": "1.22.0"
         }
       },
       "OpenTelemetry.Api": {
         "type": "Transitive",
-        "resolved": "1.21.0",
-        "contentHash": "KptD6ThegQORUzwot75zW2AUH6IDyKXH1R2yhovJPYfrzqSgHQidMfVfKLjaYEnJa5ySQgQm0RjuM6X+TCJ9yw=="
+        "resolved": "1.22.0",
+        "contentHash": "jwdJu1EkhXpWXtWGrCXR+/pfp0LgmDnuozKYBrf4qzq89ZMTcCLArMRV0AaNipOv418bSJPIxZlN7fNYNSMQVw=="
       },
       "OpenTelemetry.Api.ProviderBuilderExtensions": {
         "type": "Transitive",
-        "resolved": "1.21.0",
-        "contentHash": "ZcBCBTGbzjj8Y+9UnZKbSjnRyKc2ub2IvvU68fFHKmyKzTS4hU+4/f0PO1GoIf7FTYLKTyw+l/EwLL/PPIDkxg==",
+        "resolved": "1.22.0",
+        "contentHash": "pHPXlxF2+beanv9Nvt0YwxLxWNojQ22wiPnXFbd0MG3QyV8sw5V0TdiFdRySobaAu1X2i5m89+TMCx9zQ/EeVA==",
         "dependencies": {
-          "OpenTelemetry.Api": "1.21.0"
+          "OpenTelemetry.Api": "1.22.0"
         }
       },
       "RESPite": {
         "type": "Transitive",
-        "resolved": "3.5.0",
-        "contentHash": "HQmC+mk4ZAPUSyHMDQzdS4unUFrTc4QyR8DV7j7AaXlJIWFgSvv9UErzuvKOtchWTRV1eWfrSMLanUk8SyNUaQ=="
+        "resolved": "3.6.0",
+        "contentHash": "yn9EZ/10lrBOOjLwhwKFSlm1CxHjNhwGSnTk/UyarvY0JL4x863xobl6Cy4ySJejCV9ExA10IWM5e8dPv0choQ=="
       },
       "Semver": {
         "type": "Transitive",
@@ -312,8 +312,8 @@
       },
       "System.IO.Hashing": {
         "type": "Transitive",
-        "resolved": "10.0.13",
-        "contentHash": "ZlcywyQ7FJmgOV2nctdfOEPGS0kRK8T2CdOoPr6F4HPYpmjSo6GQfj3yTyOzNO6B+2U84/JKSPkJJMWqLmVsMw=="
+        "resolved": "10.0.16",
+        "contentHash": "bu1jJucgnXHL1SYdQhNoIc996eWpeq8VibqDpXvd2k31/jpSpBCJHk+ABh78tI0OuUcPtMv0ZX9apZS0h70P8w=="
       },
       "System.Security.AccessControl": {
         "type": "Transitive",
@@ -397,17 +397,17 @@
           "OpenFeature": "[2.14.2, )",
           "OpenFeature.Hosting": "[2.14.2, )",
           "OpenFeature.Providers.Flagd": "[0.8.2, )",
-          "OpenTelemetry.Exporter.OpenTelemetryProtocol": "[1.21.0, )",
-          "OpenTelemetry.Extensions.Hosting": "[1.21.0, )",
-          "OpenTelemetry.Instrumentation.GrpcNetClient": "[1.21.0-beta.1, )",
-          "OpenTelemetry.Instrumentation.Http": "[1.21.0, )",
-          "OpenTelemetry.Instrumentation.Process": "[1.21.0-rc.1, )",
-          "OpenTelemetry.Instrumentation.Runtime": "[1.21.0, )",
-          "OpenTelemetry.Instrumentation.StackExchangeRedis": "[1.21.0-beta.1, )",
+          "OpenTelemetry.Exporter.OpenTelemetryProtocol": "[1.22.0, )",
+          "OpenTelemetry.Extensions.Hosting": "[1.22.0, )",
+          "OpenTelemetry.Instrumentation.GrpcNetClient": "[1.22.0-beta.1, )",
+          "OpenTelemetry.Instrumentation.Http": "[1.22.0, )",
+          "OpenTelemetry.Instrumentation.Process": "[1.22.0-rc.1, )",
+          "OpenTelemetry.Instrumentation.Runtime": "[1.22.0, )",
+          "OpenTelemetry.Instrumentation.StackExchangeRedis": "[1.22.0-beta.1, )",
           "OpenTelemetry.OpAmp.Client": "[0.11.0-alpha.1, )",
-          "OpenTelemetry.Resources.Container": "[1.21.0-beta.1, )",
-          "OpenTelemetry.Resources.Host": "[1.21.0-beta.1, )",
-          "StackExchange.Redis": "[3.5.0, )"
+          "OpenTelemetry.Resources.Container": "[1.22.0-beta.1, )",
+          "OpenTelemetry.Resources.Host": "[1.22.0-beta.1, )",
+          "StackExchange.Redis": "[3.6.0, )"
         }
       },
       "Grpc.AspNetCore": {
@@ -462,68 +462,68 @@
       },
       "OpenTelemetry.Exporter.OpenTelemetryProtocol": {
         "type": "CentralTransitive",
-        "requested": "[1.21.0, )",
-        "resolved": "1.21.0",
-        "contentHash": "Xo/3lqiZhv+an00t5N9Jxt3U2vIOcY6/bu0wo5LiQrrRIwd/8dv9FdlIVB3k3ypiyG1VkbCXhWH1tiC48HQS4w==",
+        "requested": "[1.22.0, )",
+        "resolved": "1.22.0",
+        "contentHash": "sSj6QVRBSBfpMJXjJFJRJPr42YInUSXJz2jyFqTpVwM1EOdwOwxblFOoXqqyZYgyxd8FDwShhmarBbLeW1nyxw==",
         "dependencies": {
-          "OpenTelemetry": "1.21.0"
+          "OpenTelemetry": "1.22.0"
         }
       },
       "OpenTelemetry.Extensions.Hosting": {
         "type": "CentralTransitive",
-        "requested": "[1.21.0, )",
-        "resolved": "1.21.0",
-        "contentHash": "+cOZFDBLktHT8V/aUb2SXQVFNP5JrcX/F24TgHcbD2kd4SFcKlBMChYeU/K+Tg3nuL+4HAS7dcR7Y2+tcSnFbQ==",
+        "requested": "[1.22.0, )",
+        "resolved": "1.22.0",
+        "contentHash": "carHs4AXV6LbGN0R72tV3nEuwGCg5E4oxfPLbroijAF2CXq2+aXnmJG85/9sV78s3vW+Dc3x85zdwlQbJ9TWXg==",
         "dependencies": {
-          "OpenTelemetry": "1.21.0"
+          "OpenTelemetry": "1.22.0"
         }
       },
       "OpenTelemetry.Instrumentation.GrpcNetClient": {
         "type": "CentralTransitive",
-        "requested": "[1.21.0-beta.1, )",
-        "resolved": "1.21.0-beta.1",
-        "contentHash": "ixsCv+xnm/bKDnCg/gmiM6n4Wy1Hm0u9UZdNcIM1lIyPgt0fZNr14kghfW066cBhwADsaYiMDtJM4OB0/8dySw==",
+        "requested": "[1.22.0-beta.1, )",
+        "resolved": "1.22.0-beta.1",
+        "contentHash": "zdPjJMuOaNJxubfREQVi4cBVc1fljZ9buUFJPWQe2jo8CWAxJUti/fgCu/mwpCZs9NJ/zoheGrQv8IteqG0znw==",
         "dependencies": {
-          "OpenTelemetry": "[1.21.0, 2.0.0)"
+          "OpenTelemetry": "[1.22.0, 2.0.0)"
         }
       },
       "OpenTelemetry.Instrumentation.Http": {
         "type": "CentralTransitive",
-        "requested": "[1.21.0, )",
-        "resolved": "1.21.0",
-        "contentHash": "sThY0J9yMUZ4yWX5/JWpRlFN0LedPpA2ZTj35Z2unkxXLcCiXxDmmlL8UkqFDR6I16E+o/bTFC1HPylr/CbJ8A==",
+        "requested": "[1.22.0, )",
+        "resolved": "1.22.0",
+        "contentHash": "FV25aCegveLIbNT7RvOJeq1+CvwmEYTMFJr+OPAw9+6WS+y/LuV6GOTfAqxp4yVDkrKx/VVuLqD4uPV6IwaznQ==",
         "dependencies": {
           "Microsoft.Extensions.Configuration": "11.0.0",
-          "OpenTelemetry.Api.ProviderBuilderExtensions": "[1.21.0, 2.0.0)"
+          "OpenTelemetry.Api.ProviderBuilderExtensions": "[1.22.0, 2.0.0)"
         }
       },
       "OpenTelemetry.Instrumentation.Process": {
         "type": "CentralTransitive",
-        "requested": "[1.21.0-rc.1, )",
-        "resolved": "1.21.0-rc.1",
-        "contentHash": "rU+WX/Pr3WQZkqdgvB0APqW/JVGxJZikkKADqfI6By+VwvUsS1nbdlazRszF1beb+d/wkwSYad5h+uK+5moXJw==",
+        "requested": "[1.22.0-rc.1, )",
+        "resolved": "1.22.0-rc.1",
+        "contentHash": "guCTCTRYx1ZUKCJaDss9V35Lj6/hVVZW3/81TM2v9h40iwM00CdF8T55+Q3Zv0pHXzh5LvuKJlRXzLA1PVgXiw==",
         "dependencies": {
-          "OpenTelemetry.Api": "[1.21.0, 2.0.0)"
+          "OpenTelemetry.Api": "[1.22.0, 2.0.0)"
         }
       },
       "OpenTelemetry.Instrumentation.Runtime": {
         "type": "CentralTransitive",
-        "requested": "[1.21.0, )",
-        "resolved": "1.21.0",
-        "contentHash": "CpkfBbVIHR6Jn8QrGwt7RtOEDyKOHL2rs9HL+5ckzvlsvQiJ5lHD/qvB7NqJuFZIvXnACSYB7AD0ycXITPQFPg==",
+        "requested": "[1.22.0, )",
+        "resolved": "1.22.0",
+        "contentHash": "fHlOPP0ySrwQHKFtFC42j32z3CwkTXxDTpxLAQn6wN/SO+6rivh5SOgsJdqAFFIm1HpDFuI0VSSh/E+veighKA==",
         "dependencies": {
-          "OpenTelemetry.Api": "[1.21.0, 2.0.0)"
+          "OpenTelemetry.Api": "[1.22.0, 2.0.0)"
         }
       },
       "OpenTelemetry.Instrumentation.StackExchangeRedis": {
         "type": "CentralTransitive",
-        "requested": "[1.21.0-beta.1, )",
-        "resolved": "1.21.0-beta.1",
-        "contentHash": "FvIcZIBeRXImtqZ8Leh2H/iphMUhHxF6xk08xBqzzdl+pW8uuvQ6T6ZI5gGj0DhJBoXZWXFLgfeZjgQvw44nqg==",
+        "requested": "[1.22.0-beta.1, )",
+        "resolved": "1.22.0-beta.1",
+        "contentHash": "N1be/ByPm55XjwPiMb/B0mAB9aq0pVL3qHu2j8zvECbMjI38EgWpVAPvttufh6cvELlCLUhP6qOlUgL+P8Wj3Q==",
         "dependencies": {
           "Microsoft.Extensions.Configuration": "11.0.0",
-          "OpenTelemetry.Api.ProviderBuilderExtensions": "[1.21.0, 2.0.0)",
-          "StackExchange.Redis": "2.6.122"
+          "OpenTelemetry.Api.ProviderBuilderExtensions": "[1.22.0, 2.0.0)",
+          "StackExchange.Redis": "2.13.26"
         }
       },
       "OpenTelemetry.OpAmp.Client": {
@@ -537,30 +537,30 @@
       },
       "OpenTelemetry.Resources.Container": {
         "type": "CentralTransitive",
-        "requested": "[1.21.0-beta.1, )",
-        "resolved": "1.21.0-beta.1",
-        "contentHash": "/PvknyfYKzKERIfyy3fa1clG8xvk14uBj4gtupmggZvR/1H8zjZ8K28zAxbInXcENg6GT1Xea/l7QmGHSoGP3w==",
+        "requested": "[1.22.0-beta.1, )",
+        "resolved": "1.22.0-beta.1",
+        "contentHash": "MjQ5JDLwViUf1NvPSbNgYjgu/JVDpyaEy1X8KVm8J1myax/7QtNRJcVixZP0eRqTN5Kci5Iv6/KNxe34m0lN4w==",
         "dependencies": {
-          "OpenTelemetry": "[1.21.0, 2.0.0)"
+          "OpenTelemetry": "[1.22.0, 2.0.0)"
         }
       },
       "OpenTelemetry.Resources.Host": {
         "type": "CentralTransitive",
-        "requested": "[1.21.0-beta.1, )",
-        "resolved": "1.21.0-beta.1",
-        "contentHash": "fQEzhrdViTicNOa0thx6infYTWke2yQN/yj4F+CRWCwObNhhgKdAJXO3TsN6YIa4ky8RUdcceT1AV9VfC9ujQQ==",
+        "requested": "[1.22.0-beta.1, )",
+        "resolved": "1.22.0-beta.1",
+        "contentHash": "XaUayzWJ3S+Phgyxwg0YMoQ357ZLPHg6g5YOejrji2ZHuwLstCToGKehB9w/e4i0T5znlfRb4DrPdX5xIC6R7A==",
         "dependencies": {
-          "OpenTelemetry": "[1.21.0, 2.0.0)"
+          "OpenTelemetry": "[1.22.0, 2.0.0)"
         }
       },
       "StackExchange.Redis": {
         "type": "CentralTransitive",
-        "requested": "[3.5.0, )",
-        "resolved": "3.5.0",
-        "contentHash": "PGforovh/NLV4ibZfnNzZpQJc/0il3zgnZGqjhdutpHEobFUvJm5ZnpX8NMyLxFHrNSPIhVmw3qudPdY90fUvQ==",
+        "requested": "[3.6.0, )",
+        "resolved": "3.6.0",
+        "contentHash": "wq/8v23ec2My8tL9DePEHSXt8/H6yPMAszOwAIx+xPUd9tQ5AOJ4X2+SAy0IdBugIOghNWv1fFrI8DTd6cD78g==",
         "dependencies": {
-          "RESPite": "3.5.0",
-          "System.IO.Hashing": "10.0.13"
+          "RESPite": "3.6.0",
+          "System.IO.Hashing": "10.0.16"
         }
       }
     },

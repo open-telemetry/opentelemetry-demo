@@ -6,5 +6,11 @@ source 'https://rubygems.org'
 ruby file: '.ruby-version'
 
 gem 'cocoapods', '1.17.0'
+# Unreleased commit that allows activesupport 8.0 (GHSA-8474-xrp6-wh69), see
+# https://github.com/CocoaPods/Core/pull/790. Remove once a CocoaPods release includes it.
+gem 'cocoapods-core', git: 'https://github.com/CocoaPods/Core.git', ref: '192be1ad00bc6b5744183bbea4cd4d71e87a8c5b'
+# activesupport 8.0.5.2 passes quirks_mode to JSON.generate, which json 3 rejects. The fix
+# (rails/rails@2786de26c6fe) is on 8-0-stable but unreleased. Remove once activesupport 8.0.6 is out.
+gem 'activesupport', git: 'https://github.com/rails/rails.git', ref: '3c292d30e8e2114ed68ce9601b184a395a963094'
 # CFPropertyList requires kconv, which is provided by the nkf gem on Ruby 4.
 gem 'nkf'

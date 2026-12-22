@@ -19,19 +19,13 @@
 {%- else %}{{ attribute.type | default('string') | trim }}{%- endif -%}
 {%- endmacro %}
 
-{% macro find_lineage(attr_id, lineage) %}{% if attr_id in lineage %}{{lineage[attr_id].source_group}}{% endif %}{% endmacro %}
-{% macro name_with_link(attribute, attribute_registry_base_url, lineage_attributes) %}[`{{name(attribute)}}`]({{attribute_registry_base_url}}/{{ find_lineage(attribute.name, lineage_attributes) | split_id | list | reject("eq", "registry")| first | kebab_case }}.md){% endmacro %}
-
-{#- Renders the name of an attribute -#}
-{% macro name(attribute) -%}
-{%- if attribute.type is startingwith("template[") %}{{ attribute.name }}.<key>
-{%- else %}{{ attribute.name }}{%- endif -%}
-{%- endmacro %}
-
-{#- Converts id to display name -#}
-{% macro display_name(group) -%}
-{%- if 'display_name' in group %}{{ group.display_name }}
-{%- else %}{{ group.id | replace("registry.", "") | replace(".", " ") | replace("_", " ") | title }} Attributes
+{#- Renders an attribute key, linked to its business domain page when the demo defines it, -#}
+{#- or to the semantic conventions registry on opentelemetry.io when it comes from upstream -#}
+{% macro link(attribute, base) -%}
+{%- if attribute.provenance.path -%}
+[`{{ attribute.key }}`]({{ base }}{{ attribute.provenance.path | split("/") | last | split(".") | first }}.md#{{ attribute.key | replace(".", "") }})
+{%- else -%}
+[`{{ attribute.key }}`](https://opentelemetry.io/docs/specs/semconv/registry/attributes/{{ attribute.key | split(".") | first | replace("_", "-") }}/#{{ attribute.key | replace(".", "-") | replace("_", "-") }})
 {%- endif -%}
 {%- endmacro %}
 

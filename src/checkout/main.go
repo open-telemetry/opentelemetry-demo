@@ -695,15 +695,11 @@ func newFeatureFlagProvider() (openfeature.FeatureProvider, error) {
 	case "", "grpc":
 		return flagd.NewProvider()
 	case "ofrep":
-		host := os.Getenv("FLAGD_HOST")
-		if host == "" {
-			host = "localhost"
+		endpoint := os.Getenv("OFREP_ENDPOINT")
+		if endpoint == "" {
+			return nil, fmt.Errorf("OFREP_ENDPOINT must be set when FLAGD_PROTOCOL is \"ofrep\"")
 		}
-		port := os.Getenv("FLAGD_OFREP_PORT")
-		if port == "" {
-			port = "8016"
-		}
-		return ofrep.NewProvider(fmt.Sprintf("http://%s:%s", host, port)), nil
+		return ofrep.NewProvider(endpoint), nil
 	default:
 		return nil, fmt.Errorf("unsupported FLAGD_PROTOCOL %q: expected \"grpc\" or \"ofrep\"", protocol)
 	}
