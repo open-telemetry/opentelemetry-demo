@@ -22,7 +22,7 @@ group = "recommendation"
 version = "0.1.0-SNAPSHOT"
 
 // protoc-gen-grpc-java, kept at the gRPC version the Spring Boot BOM manages for the runtime
-def grpcVersion = "1.86.0"
+def grpcVersion = "1.84.1"
 def protocVersion = "4.37.1"
 def opentelemetryInstrumentationVersion = "2.34.0"
 def openFeatureSdkVersion = "1.23.0"
@@ -37,7 +37,6 @@ tasks.withType(JavaCompile).configureEach {
 dependencies {
     implementation platform(org.springframework.boot.gradle.plugin.SpringBootPlugin.BOM_COORDINATES)
     implementation platform("io.opentelemetry.instrumentation:opentelemetry-instrumentation-bom:${opentelemetryInstrumentationVersion}")
-    implementation platform("io.netty:netty-bom:4.2.22.Final")
     implementation platform("com.fasterxml.jackson:jackson-bom:2.23.1")
 
     implementation "org.springframework.boot:spring-boot-starter-grpc-server",
