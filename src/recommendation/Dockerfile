@@ -16,7 +16,7 @@ COPY ./pb/ ./proto
 
 FROM base AS test
 
-RUN ./gradlew --no-daemon test -PprotoSourceDir=./proto \
+RUN OTEL_TRACES_EXPORTER=none ./gradlew --no-daemon test -PprotoSourceDir=./proto \
   && touch /tmp/recommendation-tests-passed
 
 FROM base AS builder
