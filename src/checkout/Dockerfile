@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: Apache-2.0
 
 
-FROM docker.io/library/golang:1.27.5-bookworm@sha256:d4287285014a0f2664e06158c254c19ac707abbdc2120e66cf6a5b6b6d29ed8f AS builder
+FROM docker.io/library/golang:1.27.5-bookworm@sha256:d4287285014a0f2664e06158c254c19ac707abbdc2120e66cf6a5b6b6d29ed8f AS base
 
 WORKDIR /usr/src/app/
 
@@ -16,6 +16,18 @@ COPY ./src/checkout/flags/ flags/
 COPY ./src/checkout/kafka/ kafka/
 COPY ./src/checkout/money/ money/
 COPY ./src/checkout/main.go main.go
+
+FROM base AS test
+
+COPY ./src/checkout/*_test.go ./
+
+RUN CGO_ENABLED=0 go test ./... \
+  && touch /tmp/checkout-tests-passed
+
+FROM base AS builder
+
+# BuildKit skips unused stages, so depend on the test marker to require tests before building the release.
+COPY --from=test /tmp/checkout-tests-passed /tmp/checkout-tests-passed
 
 RUN CGO_ENABLED=0 GOOS=linux go tool otelc go build -ldflags "-s -w" -o checkout main.go
 
