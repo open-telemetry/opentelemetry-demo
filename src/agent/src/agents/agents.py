@@ -3,6 +3,7 @@
 # Copyright The OpenTelemetry Authors
 # SPDX-License-Identifier: Apache-2.0
 
+import json
 import logging
 import os
 from contextlib import AsyncExitStack, asynccontextmanager
@@ -45,6 +46,11 @@ class Agent:
 
         self.mcp_server = None
 
+        self.promptMessageMaxChars = int(os.getenv("AGENT_PROMPT_MESSAGE_MAX_CHARS", "4000"))
+        self.promptHistoryMaxEntries = int(os.getenv("AGENT_PROMPT_HISTORY_MAX_ENTRIES", "20"))
+        self.promptHistoryMaxChars = int(os.getenv("AGENT_PROMPT_HISTORY_MAX_CHARS", "20000"))
+        self.promptHistoryEntryMaxChars = int(os.getenv("AGENT_PROMPT_HISTORY_ENTRY_MAX_CHARS", "4000"))
+
     @asynccontextmanager
     async def lifespan(self, app: FastAPI):
         async with AsyncExitStack() as stack:
@@ -56,8 +62,46 @@ class Agent:
                 )
             yield
 
+    def _validate_and_trim_history(self, history: List[Dict] | None) -> List[Dict]:
+        if history is None:
+            return []
+
+        if self.promptHistoryMaxEntries > 0:
+            retained = history[-self.promptHistoryMaxEntries :]
+        else:
+            retained = list(history)
+
+        if self.promptHistoryEntryMaxChars > 0:
+            retained = [
+                entry
+                for entry in retained
+                if len(json.dumps(entry, ensure_ascii=False))
+                <= self.promptHistoryEntryMaxChars
+            ]
+
+        if self.promptHistoryMaxChars > 0:
+            while (
+                retained
+                and len(json.dumps(retained, ensure_ascii=False))
+                > self.promptHistoryMaxChars
+            ):
+                retained.pop(0)
+
+        return retained
+
     async def handle_prompt(self, request: ChatRequest):
-        return await self.run_agent(request.message, request.history)
+        if (
+            self.promptMessageMaxChars > 0
+            and len(request.message) > self.promptMessageMaxChars
+        ):
+            raise HTTPException(
+                status_code=413,
+                detail=f"Message exceeds maximum size of {self.promptMessageMaxChars} characters",
+            )
+
+        validated_history = self._validate_and_trim_history(request.history)
+
+        return await self.run_agent(request.message, validated_history)
 
     async def get_tool_list(self):
         mcp_enabled = os.getenv("MCP_ENABLED", "False") == "True"
