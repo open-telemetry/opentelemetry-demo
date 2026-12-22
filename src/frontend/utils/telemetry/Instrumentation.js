@@ -18,6 +18,10 @@ const {envDetector, hostDetector, osDetector, processDetector} = require('@opent
 
 const BAGGAGE_SPAN_ATTRIBUTES = ['session.id', 'enduser.id'];
 
+if (process.env.IPV6_ENABLED === 'true') {
+  process.env.HOSTNAME = '::';
+}
+
 const sdk = new NodeSDK({
   instrumentations: getNodeAutoInstrumentations(),
   spanProcessors: [
