@@ -215,7 +215,8 @@ jobs:
         run: zstd -d -c demo-images.tar.zst | docker load
 
       - name: Run telemetry tests
-        timeout-minutes: 15
+        # Weaver live-check adds ~2 min for startup and the inactivity timeout.
+        timeout-minutes: 20
         env:
           # Give backends more headroom on slow shared runners before the
           # per-test polls begin; the warmup gate waits for all three backends.
@@ -223,7 +224,10 @@ jobs:
           POLL_TIMEOUT: "240"
           WARMUP_PROBE_TIMEOUT: "180"
           PYTEST_ADDOPTS: "--capture=tee-sys --maxfail=1"
-        run: make run-telemetry-tests
+        run: |
+          # Reuse the Dependabot-tracked weaver pin from the telemetry-docs Dockerfile
+          export WEAVER_IMAGE=$(grep -oP '(?<=^FROM )\S*otel/weaver\S*' src/telemetry-docs/Dockerfile)
+          bash test/weaver-live-check/run-live-check.sh run-telemetry-tests
 
       - name: Print service logs on failure
         if: failure()
@@ -285,13 +289,17 @@ jobs:
         run: zstd -d -c demo-images.tar.zst | docker load
 
       - name: Run telemetry tests (minimal)
-        timeout-minutes: 15
+        # Weaver live-check adds ~2 min for startup and the inactivity timeout.
+        timeout-minutes: 20
         env:
           WARMUP_SECONDS: "300"
           POLL_TIMEOUT: "240"
           WARMUP_PROBE_TIMEOUT: "180"
           PYTEST_ADDOPTS: "--capture=tee-sys --maxfail=1"
-        run: make run-telemetry-tests-minimal
+        run: |
+          # Reuse the Dependabot-tracked weaver pin from the telemetry-docs Dockerfile
+          export WEAVER_IMAGE=$(grep -oP '(?<=^FROM )\S*otel/weaver\S*' src/telemetry-docs/Dockerfile)
+          bash test/weaver-live-check/run-live-check.sh run-telemetry-tests-minimal
 
       - name: Print service logs on failure
         if: failure()
