@@ -19,6 +19,7 @@ import java.util.Locale;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.util.StringUtils;
 
 @Configuration(proxyBeanMethods = false)
 class FeatureFlagConfiguration {
@@ -29,9 +30,8 @@ class FeatureFlagConfiguration {
   FeatureProvider flagdProvider(
       OpenTelemetry openTelemetry,
       @Value("${FLAGD_PROTOCOL:grpc}") String protocol,
-      @Value("${FLAGD_HOST:localhost}") String host,
-      @Value("${FLAGD_OFREP_PORT:8016}") String ofrepPort) {
-    return newFeatureProvider(openTelemetry, protocol, host, ofrepPort);
+      @Value("${OFREP_ENDPOINT:}") String ofrepEndpoint) {
+    return newFeatureProvider(openTelemetry, protocol, ofrepEndpoint);
   }
 
   @Bean
@@ -43,23 +43,28 @@ class FeatureFlagConfiguration {
   }
 
   static FeatureProvider newFeatureProvider(
-      OpenTelemetry openTelemetry, String protocol, String host, String ofrepPort) {
+      OpenTelemetry openTelemetry, String protocol, String ofrepEndpoint) {
     String normalized = protocol == null ? "" : protocol.trim().toLowerCase(Locale.ROOT);
     switch (normalized) {
       case "":
       case "grpc":
         return new FlagdProvider(FlagdOptions.builder().openTelemetry(openTelemetry).build());
       case "ofrep":
-        return OfrepProvider.constructProvider(ofrepOptions(host, ofrepPort));
+        return OfrepProvider.constructProvider(ofrepOptions(ofrepEndpoint));
       default:
         throw new IllegalArgumentException(
             "unsupported FLAGD_PROTOCOL \"" + normalized + "\": expected \"grpc\" or \"ofrep\"");
     }
   }
 
-  static OfrepProviderOptions ofrepOptions(String host, String ofrepPort) {
+  static OfrepProviderOptions ofrepOptions(String endpoint) {
+    if (!StringUtils.hasText(endpoint)) {
+      throw new IllegalArgumentException(
+          "OFREP_ENDPOINT must be set when FLAGD_PROTOCOL is \"ofrep\"");
+    }
     return OfrepProviderOptions.builder()
-        .baseUrl("http://" + host + ":" + ofrepPort)
+        // The OFREP provider appends `/ofrep/v1/...` to baseUrl, so drop any trailing slash
+        .baseUrl(StringUtils.trimTrailingCharacter(endpoint.strip(), '/'))
         .requestTimeout(OFREP_TIMEOUT)
         .connectTimeout(OFREP_TIMEOUT)
         .build();
