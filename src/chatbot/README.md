@@ -52,6 +52,8 @@ Requests users can try out are:
 
 The service is configured with environment variables. Values can be supplied
  through Docker Compose, `.env`, `.env.override`, or the local shell environment.
+To create `.env.override`, copy
+[`.env.override.example`](../../.env.override.example).
 
 | Variable | Default | Description |
 | --- | --- | --- |
