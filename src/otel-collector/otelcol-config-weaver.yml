@@ -1,0 +1,31 @@
+# Copyright The OpenTelemetry Authors
+# SPDX-License-Identifier: Apache-2.0
+
+# Weaver live-check collector layer, used only by the Telemetry Tests
+# workflow. Selected by pointing OTEL_COLLECTOR_CONFIG_EXTRAS at this file
+# (see test/weaver-live-check/README.md), so it replaces the extras layer and
+# must repeat the observability exporters to keep them active.
+#
+# Sends a copy of live telemetry to a Weaver `registry live-check` OTLP/HTTP
+# receiver running on the compose network as `weaver`.
+
+exporters:
+  otlp_http/weaver:
+    endpoint: "http://weaver:4318"
+    tls:
+      insecure: true
+    # Weaver's OTLP/HTTP receiver only accepts uncompressed protobuf.
+    compression: none
+    sending_queue:
+      batch:
+
+service:
+  pipelines:
+    traces:
+      exporters: [debug, otlp_grpc/jaeger, span_metrics, otlp_http/weaver]
+    metrics:
+      exporters: [debug, otlp_http/prometheus, otlp_http/weaver]
+    logs:
+      exporters: [debug, opensearch, otlp_http/weaver]
+    profiles:
+      exporters: [debug, otlp_grpc/firepit]

@@ -16,3 +16,10 @@ attribute_groups:
       - ref: demo.ad.category
       - ref: session.id
       - ref: enduser.id
+  - id: service.ad.get_ads_by_category
+    visibility: public
+    brief: Attributes on the ad service getAdsByCategory span
+    stability: stable
+    attributes:
+      - ref: demo.ad.category
+      - ref: demo.ad.count
