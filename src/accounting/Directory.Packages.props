@@ -7,9 +7,9 @@
     <PackageVersion Include="EFCore.NamingConventions" Version="11.0.0" />
     <PackageVersion Include="Google.Protobuf" Version="3.37.1" />
     <PackageVersion Include="Grpc.Tools" Version="2.86.0" />
-    <PackageVersion Include="Microsoft.Extensions.Logging" Version="11.0.0" />
+    <PackageVersion Include="Microsoft.Extensions.Logging" Version="11.0.1" />
     <PackageVersion Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="11.0.0" />
-    <PackageVersion Include="OpenTelemetry.AutoInstrumentation" Version="1.20.0" />
+    <PackageVersion Include="OpenTelemetry.AutoInstrumentation" Version="1.21.0" />
     <PackageVersion Include="xunit.v3" Version="4.0.4" />
   </ItemGroup>
 </Project>
