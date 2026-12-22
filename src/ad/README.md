@@ -3,6 +3,30 @@
 The Ad service provides advertisement based on context keys. If no context keys
 are provided then it returns random ads.
 
+## Feature Flags
+
+The service reads the `adFailure`, `adHighCpu` and `adManualGc` flags from flagd
+through OpenFeature. Set `FLAGD_PROTOCOL` to choose how it talks to flagd. It
+must be `grpc` or `ofrep`, and any other value stops the service at startup.
+
+| Variable | Default | Description |
+| --- | --- | --- |
+| `FLAGD_HOST` | `localhost` in code, `flagd` in Compose | Hostname of the flagd service. |
+| `FLAGD_PORT` | `8013` | Port for the flagd gRPC API. Used when `FLAGD_PROTOCOL` is `grpc`. |
+| `FLAGD_PROTOCOL` | `grpc` | Feature flag provider protocol. Supported values: `grpc` and `ofrep`. |
+| `FLAGD_OFREP_PORT` | `8016` | Port for the flagd OFREP API. Used when `FLAGD_PROTOCOL` is `ofrep` and `OFREP_ENDPOINT` is not set. |
+| `OFREP_ENDPOINT` | unset | Full OFREP base URL, for example `https://flagd.example.com`. Takes precedence over `FLAGD_HOST` and `FLAGD_OFREP_PORT` when `FLAGD_PROTOCOL` is `ofrep`. |
+
+With `ofrep`, requests to flagd use a one-second timeout. If flagd cannot be
+reached, flags evaluate to their defaults, so every flag stays off.
+
+With `ofrep`, each `GetAds` call sends one request to flagd per flag, so a trace
+shows three HTTP `POST` spans. With `grpc`, the provider caches these flag values
+and flagd invalidates the cache when a flag changes.
+
+If flagd stops responding, a request can take about three seconds longer, one
+timeout per flag.
+
 ## Building Locally
 
 The Ad service requires at least JDK 21 to build and uses gradlew to

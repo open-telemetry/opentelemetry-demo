@@ -42,8 +42,6 @@ import oteldemo.Demo.AdRequest;
 import oteldemo.Demo.AdResponse;
 import oteldemo.problempattern.GarbageCollectionTrigger;
 import oteldemo.problempattern.CPULoad;
-import dev.openfeature.contrib.providers.flagd.FlagdOptions;
-import dev.openfeature.contrib.providers.flagd.FlagdProvider;
 import dev.openfeature.sdk.Client;
 import dev.openfeature.sdk.EvaluationContext;
 import dev.openfeature.sdk.MutableContext;
@@ -110,16 +108,14 @@ public final class AdService {
         "Prometheus metrics endpoint started, listening on " + prometheusServer.getPort() + "/metrics");
     healthMgr = new HealthStatusManager();
 
-    // Create a flagd instance with OpenTelemetry
-    FlagdOptions options =
-        FlagdOptions.builder()
-            .withGlobalTelemetry(true)
-            .build();
+    OpenFeatureAPI.getInstance()
+        .setProvider(
+            FeatureFlagConfiguration.newFeatureProvider(
+                System.getenv("FLAGD_PROTOCOL"),
+                System.getenv("OFREP_ENDPOINT"),
+                System.getenv("FLAGD_HOST"),
+                System.getenv("FLAGD_OFREP_PORT")));
 
-    FlagdProvider flagdProvider = new FlagdProvider(options);
-    // Set flagd as the OpenFeature Provider
-    OpenFeatureAPI.getInstance().setProvider(flagdProvider);
-  
     server =
         ServerBuilder.forPort(port)
             .addService(new AdServiceImpl())
@@ -192,9 +188,11 @@ public final class AdService {
         MutableContext evaluationContext = new MutableContext();
         if (baggage != null) {
           final String sessionId = baggage.getEntryValue("session.id");
-          span.setAttribute("session.id", sessionId);
-          evaluationContext.setTargetingKey(sessionId);
-          evaluationContext.add("session", sessionId);
+          if (sessionId != null) {
+            span.setAttribute("session.id", sessionId);
+            evaluationContext.setTargetingKey(sessionId);
+            evaluationContext.add("session", sessionId);
+          }
           final String enduserId = baggage.getEntryValue("enduser.id");
           if (enduserId != null) {
             span.setAttribute("enduser.id", enduserId);
