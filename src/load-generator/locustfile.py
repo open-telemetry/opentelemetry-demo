@@ -81,7 +81,7 @@ URLLib3Instrumentor().instrument()
 logging.info("Instrumentation complete - logs will now include trace context")
 
 # Initialize Flagd provider
-base_url = f"http://{os.environ.get('FLAGD_HOST', 'localhost')}:{os.environ.get('FLAGD_OFREP_PORT', 8016)}"
+base_url = os.environ["OFREP_ENDPOINT"]
 api.set_provider(OFREPProvider(base_url=base_url))
 api.add_hooks([TracingHook()])
 
@@ -227,8 +227,7 @@ class WebsiteUser(HttpUser):
     @task(3)
     def ask_agent(self):
         prompt = random.choice(agent_prompts)
-        input_messages = json.dumps([{"role": "user", "parts": [{"type": "text", "content": prompt}]}])
-        with self.tracer.start_as_current_span("user_ask_agent", context=context.get_current(), attributes={"gen_ai.input.messages": input_messages}):
+        with self.tracer.start_as_current_span("user_ask_agent", context=context.get_current()):
             logging.info(f"User asking agent: {prompt}")
             self.client.post(
                 f"http://{agent_endpoint}:{agent_port}/prompt",
