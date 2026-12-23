@@ -1,0 +1,9 @@
+change_type: bug_fix
+
+component: agent
+
+note: >-
+  Set the status of the `execute_tool get_ads` span to `ERROR` and record
+  `error.type` when the local ads request fails.
+
+issues: [4502]
