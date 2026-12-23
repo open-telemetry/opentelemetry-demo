@@ -6,6 +6,7 @@ from unittest.mock import patch
 
 import httpx
 from opentelemetry.sdk.trace import TracerProvider
+from opentelemetry.sdk.trace.sampling import ALWAYS_ON
 from opentelemetry.trace import StatusCode
 
 from src.shared import tools
@@ -13,7 +14,7 @@ from src.shared import tools
 
 class ToolSpanIsolationTest(unittest.IsolatedAsyncioTestCase):
     async def get_ads_inside_list_products_span(self, status, payload=None):
-        provider = TracerProvider()
+        provider = TracerProvider(sampler=ALWAYS_ON)
         self.addCleanup(provider.shutdown)
         tracer = provider.get_tracer(__name__)
         attributes = {
