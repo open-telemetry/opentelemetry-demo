@@ -23,9 +23,9 @@
       },
       "Google.Protobuf": {
         "type": "Direct",
-        "requested": "[3.36.2, )",
-        "resolved": "3.36.2",
-        "contentHash": "Ci1q1iJg74qAE5riTA2FbMS0wPbpruPQI/JQ9DrAsRo2VsSxgt1e/pmxGxgrci+pXJEgrSYg2vPl8rrStZkclQ=="
+        "requested": "[3.37.1, )",
+        "resolved": "3.37.1",
+        "contentHash": "VqdUbXoLypd3ujQCN4Z06LOlBDMUQT76pLHUhyZDBUdhFRbKUiNljmHyWWUx9MYCLAeenTVoe+mP2jaqnaUsbQ=="
       },
       "Grpc.Tools": {
         "type": "Direct",
@@ -35,11 +35,11 @@
       },
       "Microsoft.Extensions.Logging": {
         "type": "Direct",
-        "requested": "[11.0.0, )",
-        "resolved": "11.0.0",
-        "contentHash": "zsse8MOgo0bj2KAEsSkg9WtNAfZbHbTlGeqfhy5PGozomM3zQM0XzumSQzQ0451IWNSJWLqYaSIQEpCi2j1sCA==",
+        "requested": "[11.0.1, )",
+        "resolved": "11.0.1",
+        "contentHash": "nhyQtnOfPUumnAzPRRHLUFh9IbKMdjpFnJNVxwTA3k8Z8jgMMb7eUGPNyQgwDwMop+UQUPyuo1D7au4hZYqrPQ==",
         "dependencies": {
-          "Microsoft.Extensions.DependencyInjection": "11.0.0"
+          "Microsoft.Extensions.DependencyInjection": "11.0.1"
         }
       },
       "Npgsql.EntityFrameworkCore.PostgreSQL": {
@@ -55,16 +55,16 @@
       },
       "OpenTelemetry.AutoInstrumentation": {
         "type": "Direct",
-        "requested": "[1.20.0, )",
-        "resolved": "1.20.0",
-        "contentHash": "u0kIev0JARBPq/byfncKvdAegcxKY6NvV+CowLl6Gyq9hqjxAxUt+yFOXfU+2exdSe2HziZdiCC132pf7KGR/w==",
+        "requested": "[1.21.0, )",
+        "resolved": "1.21.0",
+        "contentHash": "tns4SYEZrMXc+rXSod0cB4IKg1yf5sLUBFCz598Sso1yVFZ+oYcEgbzb2th+XVxGCDc0VEglLeCy0eoFkQfKGA==",
         "dependencies": {
-          "OpenTelemetry.AutoInstrumentation.AspNetCoreBootstrapper": "1.20.0",
-          "OpenTelemetry.AutoInstrumentation.BuildTasks": "1.20.0",
-          "OpenTelemetry.AutoInstrumentation.Loader": "1.20.0",
-          "OpenTelemetry.AutoInstrumentation.Runtime.Managed": "1.20.0",
-          "OpenTelemetry.AutoInstrumentation.Runtime.Native": "1.20.0",
-          "OpenTelemetry.AutoInstrumentation.StartupHook": "1.20.0"
+          "OpenTelemetry.AutoInstrumentation.AspNetCoreBootstrapper": "1.21.0",
+          "OpenTelemetry.AutoInstrumentation.BuildTasks": "1.21.0",
+          "OpenTelemetry.AutoInstrumentation.Loader": "1.21.0",
+          "OpenTelemetry.AutoInstrumentation.Runtime.Managed": "1.21.0",
+          "OpenTelemetry.AutoInstrumentation.Runtime.Native": "1.21.0",
+          "OpenTelemetry.AutoInstrumentation.StartupHook": "1.21.0"
         }
       },
       "librdkafka.redist": {
@@ -131,8 +131,8 @@
       },
       "Microsoft.Extensions.DependencyInjection": {
         "type": "Transitive",
-        "resolved": "11.0.0",
-        "contentHash": "KygQMITBDDPXw7+AAgdwQvVAaTXuDsc1iCAuvhO73ERxKX+d92cdbgZmpoYF7DIUq2hfs/yO2KD87uIreRy3MA=="
+        "resolved": "11.0.1",
+        "contentHash": "jP60yZEsYAVbGHSGHF8oi/QBdDo+X1D0iH21/19Wv5BcUxhCILwjNS3qMAn+IDLiAceN9wXCvBx1VWUaT6Z4YQ=="
       },
       "Microsoft.Extensions.Logging.Configuration": {
         "type": "Transitive",
@@ -165,202 +165,193 @@
       },
       "OpenTelemetry": {
         "type": "Transitive",
-        "resolved": "1.21.0",
-        "contentHash": "ynAzNO/ebDTPxARbz4z/HgL8azMk/iDk4GXFuIRQ6krr1+a5QMC4eoiXRl+e7COd+3RLyL/yTuE6bevwqbv4Bw==",
+        "resolved": "1.22.0",
+        "contentHash": "2If8d0CrCh4QP8xyYCt5vqP/fgtNB6aTAbT/nmsCO05YrP0WTMY1rSSE/BoQR52O3c7cwIPuTb85XQzvHrgtDw==",
         "dependencies": {
           "Microsoft.Extensions.Configuration.EnvironmentVariables": "11.0.0",
           "Microsoft.Extensions.Logging.Configuration": "11.0.0",
-          "OpenTelemetry.Api.ProviderBuilderExtensions": "1.21.0"
+          "OpenTelemetry.Api.ProviderBuilderExtensions": "1.22.0"
         }
       },
       "OpenTelemetry.Api": {
         "type": "Transitive",
-        "resolved": "1.21.0",
-        "contentHash": "KptD6ThegQORUzwot75zW2AUH6IDyKXH1R2yhovJPYfrzqSgHQidMfVfKLjaYEnJa5ySQgQm0RjuM6X+TCJ9yw=="
+        "resolved": "1.22.0",
+        "contentHash": "jwdJu1EkhXpWXtWGrCXR+/pfp0LgmDnuozKYBrf4qzq89ZMTcCLArMRV0AaNipOv418bSJPIxZlN7fNYNSMQVw=="
       },
       "OpenTelemetry.Api.ProviderBuilderExtensions": {
         "type": "Transitive",
-        "resolved": "1.21.0",
-        "contentHash": "ZcBCBTGbzjj8Y+9UnZKbSjnRyKc2ub2IvvU68fFHKmyKzTS4hU+4/f0PO1GoIf7FTYLKTyw+l/EwLL/PPIDkxg==",
+        "resolved": "1.22.0",
+        "contentHash": "pHPXlxF2+beanv9Nvt0YwxLxWNojQ22wiPnXFbd0MG3QyV8sw5V0TdiFdRySobaAu1X2i5m89+TMCx9zQ/EeVA==",
         "dependencies": {
-          "OpenTelemetry.Api": "1.21.0"
+          "OpenTelemetry.Api": "1.22.0"
         }
       },
       "OpenTelemetry.AutoInstrumentation.AspNetCoreBootstrapper": {
         "type": "Transitive",
-        "resolved": "1.20.0",
-        "contentHash": "pszsvOx3CViEbBE9X4Q0k7t8hab7EnoYj7PA8XjehLYSFGJ3JbpYvad510w+le5tGVBI9/QpydEumMD84quRcg==",
+        "resolved": "1.21.0",
+        "contentHash": "2eBOpNRbTnJ7iPqp9bvJ/HSEhbl7Olo3re0fof8UgYLG8nxQCoZobc/ycRM/SVV5PNc0wNyiMFelkL27K7Np8g==",
         "dependencies": {
-          "OpenTelemetry.AutoInstrumentation.Runtime.Managed": "1.20.0"
+          "OpenTelemetry.AutoInstrumentation.Runtime.Managed": "1.21.0"
         }
       },
       "OpenTelemetry.AutoInstrumentation.BuildTasks": {
         "type": "Transitive",
-        "resolved": "1.20.0",
-        "contentHash": "JjCm0Hbc2D5guipCjqyZpj0f7dgzu8Vj8kYAQUShotgyCuRXm/qlMZDbAs99S6b6AfAdYl9Gkq7QH7V0XhB0Tg=="
+        "resolved": "1.21.0",
+        "contentHash": "+dCIgW5DlrKYAj4IsJQyK07MdXK1K5m46NMh4OyVC4qwJlABjDXjvqiSm0iwhIf/9PQf/4hRIJVVG0r+5kF+cw=="
       },
       "OpenTelemetry.AutoInstrumentation.Loader": {
         "type": "Transitive",
-        "resolved": "1.20.0",
-        "contentHash": "T/331tT16xmOAAZUYH8RModgdzfhWzCoLEP6i0R0ojc+G0ZGjNE0GvIIAI2NaqzCZCwYsDvSW2EUPRGa80E/eA=="
+        "resolved": "1.21.0",
+        "contentHash": "z+HF7E0OmCgUtuHzRlMTi8oAuySc6gHcx808M6nNQVT76iaKIZXcCcl4V+SvtN5xBMQJCvxQGtl/sHgtBJgVlw=="
       },
       "OpenTelemetry.AutoInstrumentation.PluginApi": {
         "type": "Transitive",
-        "resolved": "1.20.0",
-        "contentHash": "LEPeS6JLg7Pv2aM09SFOh3atpVCKiMLUD5xXL7dAREMxnHSrXqhxz5t3BiyODK+SezTbSChjEcOom0n7Ik6i5A==",
+        "resolved": "1.21.0",
+        "contentHash": "tskArp+6gSc1/x/uLJDeKR0eAFMuwElv3FvQPPsLdYK5oVx/CodwDsz6TB4Prlg1WKICSXMvNLbaQ4PLBwg4kQ==",
         "dependencies": {
-          "OpenTelemetry": "1.21.0",
-          "OpenTelemetry.Api": "1.21.0",
+          "OpenTelemetry": "1.22.0",
+          "OpenTelemetry.Api": "1.22.0",
           "OpenTelemetry.OpAmp.Client": "0.11.0-alpha.1"
         }
       },
       "OpenTelemetry.AutoInstrumentation.Runtime.Managed": {
         "type": "Transitive",
-        "resolved": "1.20.0",
-        "contentHash": "OrSTzD/HZwtzbCi5Zv9d5mjG/nVDum9HnrTZhJMdk6zZgpyoiUmo5i8CJ1U9jW3BxHIz2ruvPIm5RJ020IDyNA==",
+        "resolved": "1.21.0",
+        "contentHash": "4Kkm9RJSiST0qmuU/M2kUk2PAQB1zi1LFDNHG4GYLgcp6t6UcHIsEpWd18WwCvIHmAN7YQUaLQeSVbyuHHQD/g==",
         "dependencies": {
-          "OpenTelemetry": "1.21.0",
-          "OpenTelemetry.Api": "1.21.0",
-          "OpenTelemetry.AutoInstrumentation.PluginApi": "1.20.0",
-          "OpenTelemetry.Exporter.Console": "1.21.0",
-          "OpenTelemetry.Exporter.OpenTelemetryProtocol": "1.21.0",
-          "OpenTelemetry.Exporter.Prometheus.HttpListener": "1.21.0-beta.1",
-          "OpenTelemetry.Exporter.Zipkin": "1.21.0",
-          "OpenTelemetry.Extensions.Propagators": "1.21.0",
-          "OpenTelemetry.Instrumentation.AspNetCore": "1.21.0",
-          "OpenTelemetry.Instrumentation.EntityFrameworkCore": "1.21.0-beta.2",
-          "OpenTelemetry.Instrumentation.GrpcNetClient": "1.21.0-beta.1",
-          "OpenTelemetry.Instrumentation.Http": "1.21.0",
-          "OpenTelemetry.Instrumentation.Process": "1.21.0-rc.1",
-          "OpenTelemetry.Instrumentation.Quartz": "1.21.0-beta.1",
-          "OpenTelemetry.Instrumentation.SqlClient": "1.21.0",
-          "OpenTelemetry.Instrumentation.Wcf": "1.21.0-beta.1",
+          "OpenTelemetry": "1.22.0",
+          "OpenTelemetry.Api": "1.22.0",
+          "OpenTelemetry.AutoInstrumentation.PluginApi": "1.21.0",
+          "OpenTelemetry.Exporter.Console": "1.22.0",
+          "OpenTelemetry.Exporter.OpenTelemetryProtocol": "1.22.0",
+          "OpenTelemetry.Exporter.Prometheus.HttpListener": "1.22.0-beta.1",
+          "OpenTelemetry.Extensions.Propagators": "1.22.0",
+          "OpenTelemetry.Instrumentation.AspNetCore": "1.22.0",
+          "OpenTelemetry.Instrumentation.EntityFrameworkCore": "1.22.0-beta.1",
+          "OpenTelemetry.Instrumentation.GrpcNetClient": "1.22.0-beta.1",
+          "OpenTelemetry.Instrumentation.Http": "1.22.0",
+          "OpenTelemetry.Instrumentation.Process": "1.22.0-rc.1",
+          "OpenTelemetry.Instrumentation.Quartz": "1.22.0-beta.1",
+          "OpenTelemetry.Instrumentation.SqlClient": "1.22.0",
+          "OpenTelemetry.Instrumentation.Wcf": "1.22.0-beta.1",
           "OpenTelemetry.OpAmp.Client": "0.11.0-alpha.1",
-          "OpenTelemetry.Resources.Azure": "1.21.0-beta.1",
-          "OpenTelemetry.Resources.Container": "1.21.0-beta.1",
-          "OpenTelemetry.Resources.Host": "1.21.0-beta.1",
-          "OpenTelemetry.Resources.OperatingSystem": "1.21.0-beta.1",
-          "OpenTelemetry.Resources.Process": "1.21.0-rc.1",
-          "OpenTelemetry.Resources.ProcessRuntime": "1.21.0-beta.1",
-          "OpenTelemetry.Shims.OpenTracing": "1.21.0-beta.1"
+          "OpenTelemetry.Resources.Azure": "1.22.0-beta.1",
+          "OpenTelemetry.Resources.Container": "1.22.0-beta.1",
+          "OpenTelemetry.Resources.Host": "1.22.0-beta.1",
+          "OpenTelemetry.Resources.OperatingSystem": "1.22.0-beta.1",
+          "OpenTelemetry.Resources.Process": "1.22.0-rc.1",
+          "OpenTelemetry.Resources.ProcessRuntime": "1.22.0-beta.1",
+          "OpenTelemetry.Shims.OpenTracing": "1.22.0-beta.1"
         }
       },
       "OpenTelemetry.AutoInstrumentation.Runtime.Native": {
         "type": "Transitive",
-        "resolved": "1.20.0",
-        "contentHash": "XUT2Ge/U8FbDT58FdOKDZQ95z6cFOedgPGQCng5FuWzqqDGsgfERAxMjWpEqUV64sDlVLKL1AwiLXKIlHCx8Fg=="
+        "resolved": "1.21.0",
+        "contentHash": "DigOD9N9DOSEEVKj55wDjv5qzJUs0AOWftgq2dYN5ZvL/bAcmBHxK6m+LKHf1W+kXIuj91ySWnqPIO6UdaYgAw=="
       },
       "OpenTelemetry.AutoInstrumentation.StartupHook": {
         "type": "Transitive",
-        "resolved": "1.20.0",
-        "contentHash": "l5cgaEbyxNyLvaCLwlbMuMtADZ0LKuVBoS+zdrHFqpr8sqIV5iUpPXNWBEhNyseCP4uK0Ki8jNeY8aQtBH+ngQ=="
+        "resolved": "1.21.0",
+        "contentHash": "Ag9fJ4Ci4unH8Kxz6E9rCbLlxQwlc4D+Loe5A9fClNSIWBzpwY5feFJljo98VUlWWLGzbJrbJtusctPdPtIrcA=="
       },
       "OpenTelemetry.Exporter.Console": {
         "type": "Transitive",
-        "resolved": "1.21.0",
-        "contentHash": "J8XbCU0TP+ULX9s+MGRe/iIvy5FZAi1J2YB3LyyxcYqH+nzDuUWEsTbzbL/jwqr3V/2njv564wK2NM1tn7OrfA==",
+        "resolved": "1.22.0",
+        "contentHash": "pKPpkp5AQhqnGP+8740+azrhTC9DEbQa3aZ25dhW5j+H8m7xUvq9Uli78zpFB0m1uLZtxHXgNye67GEIv1vlUg==",
         "dependencies": {
-          "OpenTelemetry": "1.21.0"
+          "OpenTelemetry": "1.22.0"
         }
       },
       "OpenTelemetry.Exporter.OpenTelemetryProtocol": {
         "type": "Transitive",
-        "resolved": "1.21.0",
-        "contentHash": "Xo/3lqiZhv+an00t5N9Jxt3U2vIOcY6/bu0wo5LiQrrRIwd/8dv9FdlIVB3k3ypiyG1VkbCXhWH1tiC48HQS4w==",
+        "resolved": "1.22.0",
+        "contentHash": "sSj6QVRBSBfpMJXjJFJRJPr42YInUSXJz2jyFqTpVwM1EOdwOwxblFOoXqqyZYgyxd8FDwShhmarBbLeW1nyxw==",
         "dependencies": {
-          "OpenTelemetry": "1.21.0"
+          "OpenTelemetry": "1.22.0"
         }
       },
       "OpenTelemetry.Exporter.Prometheus.HttpListener": {
         "type": "Transitive",
-        "resolved": "1.21.0-beta.1",
-        "contentHash": "2XwFVegHG9MwP/q9g3nahrFPnpIJn6eQ4ZrmLZivHxmGOGXa5IIJx4Yxtj2GKEdP4oN4kyNfWl5jQnCxBayxcA==",
+        "resolved": "1.22.0-beta.1",
+        "contentHash": "BsDl4dzxLYfuw0bh5q1BUBu3szrFtejMU2x8MbxCqv/cDsg3/padJn2IbApE/Z/pNkNW8bOigc270rA7qJK1Pg==",
         "dependencies": {
           "Microsoft.Extensions.Configuration.EnvironmentVariables": "11.0.0",
-          "OpenTelemetry": "[1.21.0, 2.0.0)"
-        }
-      },
-      "OpenTelemetry.Exporter.Zipkin": {
-        "type": "Transitive",
-        "resolved": "1.21.0",
-        "contentHash": "TPS/XSFHUtsejM+he1pFxVSrhkucXnBdUqYjIB0/FW3ypxdbh4jKImtB0d3IPDT0LSwiyMXvYCzkyQV1+GdEDA==",
-        "dependencies": {
-          "OpenTelemetry": "1.21.0"
+          "OpenTelemetry": "[1.22.0, 2.0.0)"
         }
       },
       "OpenTelemetry.Extensions.Propagators": {
         "type": "Transitive",
-        "resolved": "1.21.0",
-        "contentHash": "BxFDFmJo4L9gZMDNwoVdnrrNw5ovvn/eCPnRCei9Xa4B+4Yb+dl4dbqo5Wn1sxvwl5JQPnxTfnJVfA85Ny0/+w==",
+        "resolved": "1.22.0",
+        "contentHash": "JsvnJO7W+L/O4fr0WXIpFzXmpbTtlqrdw6sGtumX1pcDRbIBDbhsPcWCbec2IJr9Q8E6AywGDyGurM4hCkBAyw==",
         "dependencies": {
-          "OpenTelemetry.Api": "1.21.0"
+          "OpenTelemetry.Api": "1.22.0"
         }
       },
       "OpenTelemetry.Instrumentation.AspNetCore": {
         "type": "Transitive",
-        "resolved": "1.21.0",
-        "contentHash": "mHX+dOb0uGLGuVJxoKdYTsndz8pNg+Uxe7YqTp6IY3No9tmoLCiUjXf/fI82IrTRnF1PraVzU+VWymzLR1CmFw==",
+        "resolved": "1.22.0",
+        "contentHash": "iQNbF/bs5Ra6ty8w+D5IZ6yaSIErt/pNxTbHVBTH9vX1ba7TYCZ5FdHbYtG50XH5DFad3PRQe/VSFiZ3Us0zpg==",
         "dependencies": {
-          "OpenTelemetry.Api.ProviderBuilderExtensions": "[1.21.0, 2.0.0)"
+          "OpenTelemetry.Api.ProviderBuilderExtensions": "[1.22.0, 2.0.0)"
         }
       },
       "OpenTelemetry.Instrumentation.EntityFrameworkCore": {
         "type": "Transitive",
-        "resolved": "1.21.0-beta.2",
-        "contentHash": "SoJedykl/jcKLP9G3N2gH+VCqg0zVNia1SB4mQriZF3haoADA+lt+gdwsz5OuXUpuaC2Hy6Tq+j0fza9SDpemQ==",
+        "resolved": "1.22.0-beta.1",
+        "contentHash": "VLEsYaYzzrRQ9e7qCpXOgXicwm2108uzOot3366NNx+Slpa8puyrM1y3hnROBGey0vAhkedkiy8QHzljU/KDZA==",
         "dependencies": {
           "Microsoft.Extensions.Configuration": "11.0.0",
-          "OpenTelemetry.Api.ProviderBuilderExtensions": "[1.21.0, 2.0.0)"
+          "OpenTelemetry.Api.ProviderBuilderExtensions": "[1.22.0, 2.0.0)"
         }
       },
       "OpenTelemetry.Instrumentation.GrpcNetClient": {
         "type": "Transitive",
-        "resolved": "1.21.0-beta.1",
-        "contentHash": "ixsCv+xnm/bKDnCg/gmiM6n4Wy1Hm0u9UZdNcIM1lIyPgt0fZNr14kghfW066cBhwADsaYiMDtJM4OB0/8dySw==",
+        "resolved": "1.22.0-beta.1",
+        "contentHash": "zdPjJMuOaNJxubfREQVi4cBVc1fljZ9buUFJPWQe2jo8CWAxJUti/fgCu/mwpCZs9NJ/zoheGrQv8IteqG0znw==",
         "dependencies": {
-          "OpenTelemetry": "[1.21.0, 2.0.0)"
+          "OpenTelemetry": "[1.22.0, 2.0.0)"
         }
       },
       "OpenTelemetry.Instrumentation.Http": {
         "type": "Transitive",
-        "resolved": "1.21.0",
-        "contentHash": "sThY0J9yMUZ4yWX5/JWpRlFN0LedPpA2ZTj35Z2unkxXLcCiXxDmmlL8UkqFDR6I16E+o/bTFC1HPylr/CbJ8A==",
+        "resolved": "1.22.0",
+        "contentHash": "FV25aCegveLIbNT7RvOJeq1+CvwmEYTMFJr+OPAw9+6WS+y/LuV6GOTfAqxp4yVDkrKx/VVuLqD4uPV6IwaznQ==",
         "dependencies": {
           "Microsoft.Extensions.Configuration": "11.0.0",
-          "OpenTelemetry.Api.ProviderBuilderExtensions": "[1.21.0, 2.0.0)"
+          "OpenTelemetry.Api.ProviderBuilderExtensions": "[1.22.0, 2.0.0)"
         }
       },
       "OpenTelemetry.Instrumentation.Process": {
         "type": "Transitive",
-        "resolved": "1.21.0-rc.1",
-        "contentHash": "rU+WX/Pr3WQZkqdgvB0APqW/JVGxJZikkKADqfI6By+VwvUsS1nbdlazRszF1beb+d/wkwSYad5h+uK+5moXJw==",
+        "resolved": "1.22.0-rc.1",
+        "contentHash": "guCTCTRYx1ZUKCJaDss9V35Lj6/hVVZW3/81TM2v9h40iwM00CdF8T55+Q3Zv0pHXzh5LvuKJlRXzLA1PVgXiw==",
         "dependencies": {
-          "OpenTelemetry.Api": "[1.21.0, 2.0.0)"
+          "OpenTelemetry.Api": "[1.22.0, 2.0.0)"
         }
       },
       "OpenTelemetry.Instrumentation.Quartz": {
         "type": "Transitive",
-        "resolved": "1.21.0-beta.1",
-        "contentHash": "f/vOU1J+je2ISPnS0p54+sP9nCuunT3RdZ3rjlMPAF2AB8MuuM29ft5RiRQlpWZGSjMBGprgG/jOef/ywxBHQw==",
+        "resolved": "1.22.0-beta.1",
+        "contentHash": "H47DqjPJVdj9Eqpagh36ehySXBCJmxBHgbaoY5cG3GHP3m/SM4YWEpn1RbYxebYMvQspXm2LnSlYEOB9/yO7VA==",
         "dependencies": {
-          "OpenTelemetry.Api": "[1.21.0, 2.0.0)"
+          "OpenTelemetry.Api": "[1.22.0, 2.0.0)"
         }
       },
       "OpenTelemetry.Instrumentation.SqlClient": {
         "type": "Transitive",
-        "resolved": "1.21.0",
-        "contentHash": "NTKS35ivMLpqWPOJlHZaNkc6y9BSw2xQ6yg4WppVgFPQmEZ2S1+GUtGzexj+usDAyiLPIXyClLEW1Bas5r2vyQ==",
+        "resolved": "1.22.0",
+        "contentHash": "LquL0WiBtkfJxIQ050yqxoyPSuinN4/IjxcLdXHPS9IjakxZ0ZUMqo3+lY7Q6YnaGoLupA+cHnn5G4tFKu5MZQ==",
         "dependencies": {
           "Microsoft.Extensions.Configuration": "11.0.0",
-          "OpenTelemetry.Api.ProviderBuilderExtensions": "[1.21.0, 2.0.0)"
+          "OpenTelemetry.Api.ProviderBuilderExtensions": "[1.22.0, 2.0.0)"
         }
       },
       "OpenTelemetry.Instrumentation.Wcf": {
         "type": "Transitive",
-        "resolved": "1.21.0-beta.1",
-        "contentHash": "+eSx5iGvVWAM+WAc4dFxF5VohOxI8NBA9RlpZNjZMyr718gjAR65WmsEGawXDTv41AhWJx1JV17Gz7LlymCmjw==",
+        "resolved": "1.22.0-beta.1",
+        "contentHash": "eEbjP3nl0wU7+dvaHUY42TLThQoyDUUfASbIc8vvim96bOfVT5nHw0P4R7+YbkdR7ziokq9XhGXzw3RoWhSTWg==",
         "dependencies": {
-          "OpenTelemetry": "[1.21.0, 2.0.0)",
+          "OpenTelemetry": "[1.22.0, 2.0.0)",
           "System.Drawing.Common": "4.7.2",
           "System.Security.Cryptography.Xml": "4.7.1",
           "System.ServiceModel.Primitives": "4.7.0"
@@ -376,58 +367,58 @@
       },
       "OpenTelemetry.Resources.Azure": {
         "type": "Transitive",
-        "resolved": "1.21.0-beta.1",
-        "contentHash": "kUk7+wbMWUutltUEg0iwOOtAQik7VeSH54/vFLE1A1Vel/gDllOJ6lpWHh9OEfnZSWDMo9KiLO88ca3faWg7eQ==",
+        "resolved": "1.22.0-beta.1",
+        "contentHash": "y1d/79oBt4Qw+JNKqCyPewv7hKG7yBKK3Pkhe5DU8+VGSEMZetP3f7DJsTqN1Aqkh1ij5/xr9MmE92SbLvWueg==",
         "dependencies": {
-          "OpenTelemetry": "[1.21.0, 2.0.0)"
+          "OpenTelemetry": "[1.22.0, 2.0.0)"
         }
       },
       "OpenTelemetry.Resources.Container": {
         "type": "Transitive",
-        "resolved": "1.21.0-beta.1",
-        "contentHash": "/PvknyfYKzKERIfyy3fa1clG8xvk14uBj4gtupmggZvR/1H8zjZ8K28zAxbInXcENg6GT1Xea/l7QmGHSoGP3w==",
+        "resolved": "1.22.0-beta.1",
+        "contentHash": "MjQ5JDLwViUf1NvPSbNgYjgu/JVDpyaEy1X8KVm8J1myax/7QtNRJcVixZP0eRqTN5Kci5Iv6/KNxe34m0lN4w==",
         "dependencies": {
-          "OpenTelemetry": "[1.21.0, 2.0.0)"
+          "OpenTelemetry": "[1.22.0, 2.0.0)"
         }
       },
       "OpenTelemetry.Resources.Host": {
         "type": "Transitive",
-        "resolved": "1.21.0-beta.1",
-        "contentHash": "fQEzhrdViTicNOa0thx6infYTWke2yQN/yj4F+CRWCwObNhhgKdAJXO3TsN6YIa4ky8RUdcceT1AV9VfC9ujQQ==",
+        "resolved": "1.22.0-beta.1",
+        "contentHash": "XaUayzWJ3S+Phgyxwg0YMoQ357ZLPHg6g5YOejrji2ZHuwLstCToGKehB9w/e4i0T5znlfRb4DrPdX5xIC6R7A==",
         "dependencies": {
-          "OpenTelemetry": "[1.21.0, 2.0.0)"
+          "OpenTelemetry": "[1.22.0, 2.0.0)"
         }
       },
       "OpenTelemetry.Resources.OperatingSystem": {
         "type": "Transitive",
-        "resolved": "1.21.0-beta.1",
-        "contentHash": "86BbLptZe1Lo3SZJPEi3kXlVQoxZrgcxL4NrC0Oau92vXSjMLQWYzLQS2p3Gm2GOZVSRkQY0rEPmx9Mqe4ex5w==",
+        "resolved": "1.22.0-beta.1",
+        "contentHash": "ShVw5qJtxHdDNVjNissrc7bG8xNfnmTI1KBxISb3sByr/izNaE2fFDqvKr9RtCahO1KYCIZjaCtRw/mBdnhQpA==",
         "dependencies": {
-          "OpenTelemetry": "[1.21.0, 2.0.0)"
+          "OpenTelemetry": "[1.22.0, 2.0.0)"
         }
       },
       "OpenTelemetry.Resources.Process": {
         "type": "Transitive",
-        "resolved": "1.21.0-rc.1",
-        "contentHash": "3qQm7tcfKcp8tFa7fDJHInIZGkjE/SjHPUrH3BlWw1gdRfiUJghSFWwXC44vOEA8EDVoEJdCJs69w2FwX3e+DQ==",
+        "resolved": "1.22.0-rc.1",
+        "contentHash": "Ey7ya8+L37wLSVAknlD3wCkUS9eCeNmyTRjBE1A43egfnpyMDwhM7HnkpP2sJK8xIgag8t4OIyqUwoeUELUgVw==",
         "dependencies": {
-          "OpenTelemetry": "[1.21.0, 2.0.0)"
+          "OpenTelemetry": "[1.22.0, 2.0.0)"
         }
       },
       "OpenTelemetry.Resources.ProcessRuntime": {
         "type": "Transitive",
-        "resolved": "1.21.0-beta.1",
-        "contentHash": "LFeNCvqJUfEA7b2Wji6vs6ZHdopgK+U02JgZAHIa3s3N+zzkPfaniXgmHeQfgw8I8nRLMVfuTLMKtqMvBWQ+3A==",
+        "resolved": "1.22.0-beta.1",
+        "contentHash": "3ufzpNuSCiY9kkzh93bfOqxkfqpZy0nTBFhsjlMPk5xNTZ+YCL0SsZiGTcJjqr0iZlJJZ0RPci2957JcCtyG1A==",
         "dependencies": {
-          "OpenTelemetry": "[1.21.0, 2.0.0)"
+          "OpenTelemetry": "[1.22.0, 2.0.0)"
         }
       },
       "OpenTelemetry.Shims.OpenTracing": {
         "type": "Transitive",
-        "resolved": "1.21.0-beta.1",
-        "contentHash": "o94LQNc3v3664+/FcQEM9c/TTY68E3fPNSS+tk9miiJ4cujC6BvoMKVyl3HpswiXNwt0z79c6RdjSlNzD3nHVA==",
+        "resolved": "1.22.0-beta.1",
+        "contentHash": "puQaGDe1d02lXA2mZdnyDzmGU2szGDiRNE45PRti7GBkDiaFkWjM/4h0QEXMaNG66/7OdtMYbDyvQpGoMxqUvA==",
         "dependencies": {
-          "OpenTelemetry.Api": "[1.21.0, 2.0.0)",
+          "OpenTelemetry.Api": "[1.22.0, 2.0.0)",
           "OpenTracing": "[0.12.1, 0.13.0)"
         }
       },
@@ -504,8 +495,8 @@
       },
       "OpenTelemetry.AutoInstrumentation.Runtime.Native": {
         "type": "Transitive",
-        "resolved": "1.20.0",
-        "contentHash": "XUT2Ge/U8FbDT58FdOKDZQ95z6cFOedgPGQCng5FuWzqqDGsgfERAxMjWpEqUV64sDlVLKL1AwiLXKIlHCx8Fg=="
+        "resolved": "1.21.0",
+        "contentHash": "DigOD9N9DOSEEVKj55wDjv5qzJUs0AOWftgq2dYN5ZvL/bAcmBHxK6m+LKHf1W+kXIuj91ySWnqPIO6UdaYgAw=="
       },
       "System.Drawing.Common": {
         "type": "Transitive",
@@ -542,8 +533,8 @@
       },
       "OpenTelemetry.AutoInstrumentation.Runtime.Native": {
         "type": "Transitive",
-        "resolved": "1.20.0",
-        "contentHash": "XUT2Ge/U8FbDT58FdOKDZQ95z6cFOedgPGQCng5FuWzqqDGsgfERAxMjWpEqUV64sDlVLKL1AwiLXKIlHCx8Fg=="
+        "resolved": "1.21.0",
+        "contentHash": "DigOD9N9DOSEEVKj55wDjv5qzJUs0AOWftgq2dYN5ZvL/bAcmBHxK6m+LKHf1W+kXIuj91ySWnqPIO6UdaYgAw=="
       },
       "System.Drawing.Common": {
         "type": "Transitive",

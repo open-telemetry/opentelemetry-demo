@@ -266,6 +266,14 @@ processors:
           # Upstream Issue: https://github.com/open-telemetry/opentelemetry-collector/issues/15221
           - set(attributes["otelcol_signal"], attributes["otelcol.signal"]) where attributes["otelcol.signal"] != nil and not IsMap(attributes["otelcol.signal"])
           - delete_key(attributes, "otelcol.signal") where attributes["otelcol_signal"] != nil
+      - context: log
+        statements:
+          # Remove empty-string PostgreSQL blocking timestamp attributes emitted
+          # for unblocked queries so OpenSearch does not drop them after mapping
+          # the field as a date from a blocked query log.
+          # Issue: https://github.com/open-telemetry/opentelemetry-demo/issues/4472
+          - delete_key(attributes, "postgresql.blocking.transaction.start_time") where attributes["postgresql.blocking.transaction.start_time"] == ""
+          - delete_key(attributes, "postgresql.blocking.start_time") where attributes["postgresql.blocking.start_time"] == ""
   # The browser instrumentations emit events, which carry an event name and
   # attributes but no body or severity text. Grafana renders the body as the
   # log line and reads the level from the severity text, so both are derived

@@ -7,25 +7,19 @@ import time
 import unittest
 from pathlib import Path
 
+from fastapi import FastAPI
+from fastapi.testclient import TestClient
+from opentelemetry.sdk.trace import TracerProvider
+from opentelemetry.sdk.trace.export import (
+    SimpleSpanProcessor,
+    in_memory_span_exporter,
+)
+
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from src.chat_interface.telemetry import (  # noqa: E402
     exclude_startup_events_telemetry,
 )
-
-try:
-    import fastapi.telemetry  # noqa: F401
-    from fastapi import FastAPI
-    from fastapi.testclient import TestClient
-    from opentelemetry.sdk.trace import TracerProvider
-    from opentelemetry.sdk.trace.export import (
-        SimpleSpanProcessor,
-        in_memory_span_exporter,
-    )
-
-    HAS_FASTAPI_TELEMETRY = True
-except ImportError:
-    HAS_FASTAPI_TELEMETRY = False
 
 
 class ExcludeStartupEventsTelemetryTest(unittest.TestCase):
@@ -73,7 +67,6 @@ class ExcludeStartupEventsTelemetryTest(unittest.TestCase):
         self.assertFalse(exclude_startup_events_telemetry({"type": "http"}))
 
 
-@unittest.skipUnless(HAS_FASTAPI_TELEMETRY, "requires FastAPI native telemetry")
 class StartupEventsTraceIsolationTest(unittest.TestCase):
     """Reproduces issue #4106: a task spawned inside the /startup-events
     request handler inherits that request's span context, so work it
