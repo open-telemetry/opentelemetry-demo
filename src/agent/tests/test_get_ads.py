@@ -10,6 +10,7 @@ from opentelemetry.instrumentation.langchain import LangchainInstrumentor
 from opentelemetry.sdk.trace import TracerProvider
 from opentelemetry.sdk.trace.export import SimpleSpanProcessor
 from opentelemetry.sdk.trace.export.in_memory_span_exporter import InMemorySpanExporter
+from opentelemetry.sdk.trace.sampling import ALWAYS_ON
 from opentelemetry.trace import StatusCode
 
 from src.shared import tools
@@ -24,7 +25,7 @@ def ads_response(status, payload=None):
 class GetAdsTest(unittest.IsolatedAsyncioTestCase):
     @classmethod
     def setUpClass(cls):
-        cls.provider = TracerProvider()
+        cls.provider = TracerProvider(sampler=ALWAYS_ON)
         cls.addClassCleanup(cls.provider.shutdown)
         cls.exporter = InMemorySpanExporter()
         cls.provider.add_span_processor(SimpleSpanProcessor(cls.exporter))
