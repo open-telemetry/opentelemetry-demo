@@ -12,6 +12,7 @@ import (
 	"net/http"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/IBM/sarama"
 	"github.com/open-feature/go-sdk/openfeature"
@@ -20,8 +21,11 @@ import (
 
 	flags "github.com/open-telemetry/opentelemetry-demo/src/checkout/flags"
 	pb "github.com/open-telemetry/opentelemetry-demo/src/checkout/genproto/oteldemo"
+	"github.com/open-telemetry/opentelemetry-demo/src/checkout/kafka"
 )
 
+// fakeProducer hands every message back as delivered and closes its input on
+// AsyncClose, as sarama's producer does.
 type fakeProducer struct {
 	sarama.AsyncProducer
 	input     chan *sarama.ProducerMessage
@@ -29,9 +33,29 @@ type fakeProducer struct {
 	errors    chan *sarama.ProducerError
 }
 
+func newFakeProducer() *fakeProducer {
+	p := &fakeProducer{
+		input:     make(chan *sarama.ProducerMessage),
+		successes: make(chan *sarama.ProducerMessage),
+		errors:    make(chan *sarama.ProducerError),
+	}
+	go func() {
+		for msg := range p.input {
+			p.successes <- msg
+		}
+		close(p.successes)
+		close(p.errors)
+	}()
+	return p
+}
+
 func (p *fakeProducer) Input() chan<- *sarama.ProducerMessage     { return p.input }
 func (p *fakeProducer) Successes() <-chan *sarama.ProducerMessage { return p.successes }
 func (p *fakeProducer) Errors() <-chan *sarama.ProducerError      { return p.errors }
+
+func (p *fakeProducer) AsyncClose() {
+	close(p.input)
+}
 
 func TestKafkaOverloadSimulationLog(t *testing.T) {
 	var buf bytes.Buffer
@@ -43,13 +67,12 @@ func TestKafkaOverloadSimulationLog(t *testing.T) {
 		logger, tracer, flags.KafkaQueueProblems.Value = oldLogger, oldTracer, oldFlag
 	})
 
-	producer := &fakeProducer{
-		input:     make(chan *sarama.ProducerMessage, 2),
-		successes: make(chan *sarama.ProducerMessage, 2),
-		errors:    make(chan *sarama.ProducerError),
-	}
-	producer.successes <- &sarama.ProducerMessage{}
-	producer.successes <- &sarama.ProducerMessage{}
+	producer := kafka.NewProducer(newFakeProducer(), logger)
+	t.Cleanup(func() {
+		ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+		defer cancel()
+		producer.Shutdown(ctx)
+	})
 	cs := &checkout{KafkaProducerClient: producer}
 	cs.sendToPostProcessor(context.Background(), &pb.OrderResult{OrderId: "test-order"})
 
