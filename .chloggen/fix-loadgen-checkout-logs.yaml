@@ -1,0 +1,4 @@
+change_type: bug_fix
+component: load-generator
+note: Report failed checkout requests in the load generator logs instead of logging completion.
+issues: [4628]

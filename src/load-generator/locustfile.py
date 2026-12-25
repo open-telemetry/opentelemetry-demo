@@ -197,10 +197,7 @@ class WebsiteUser(HttpUser):
         user = str(uuid.uuid1())
         with self.tracer.start_as_current_span("user_checkout_single", context=context.get_current(), attributes={"user.id": user}):
             self.add_to_cart(user=user)
-            checkout_person = random.choice(people)
-            checkout_person["userId"] = user
-            self.client.post("/api/checkout", json=checkout_person)
-            logging.info(f"Checkout completed for user {user}")
+            self._place_order(user, "Checkout")
 
     @task(1)
     def checkout_multi(self):
@@ -210,10 +207,15 @@ class WebsiteUser(HttpUser):
                                             attributes={"user.id": user, "demo.cart.items.count": item_count}):
             for i in range(item_count):
                 self.add_to_cart(user=user)
-            checkout_person = random.choice(people)
-            checkout_person["userId"] = user
-            self.client.post("/api/checkout", json=checkout_person)
-            logging.info(f"Multi-item checkout completed for user {user}")
+            self._place_order(user, "Multi-item checkout")
+
+    def _place_order(self, user, label):
+        checkout_person = {**random.choice(people), "userId": user}
+        response = self.client.post("/api/checkout", json=checkout_person)
+        if response.status_code == 200:
+            logging.info(f"{label} completed for user {user}")
+        else:
+            logging.warning(f"{label} failed for user {user} (status code {response.status_code})")
 
     @task(5)
     def flood_home(self):
