@@ -1,0 +1,7 @@
+change_type: bug_fix
+
+component: chatbot
+
+note: Serve the chatbot UI on dual-stack IPv4/IPv6 listeners when IPV6_ENABLED is true so it accepts both address families
+
+issues: [4581]

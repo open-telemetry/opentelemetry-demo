@@ -120,6 +120,7 @@ services:
       - AGENT_ENDPOINT
       - CHATBOT_PORT
       - CHATBOT_ROOT_PATH
+      - IPV6_ENABLED
       - OTEL_RESOURCE_ATTRIBUTES=${OTEL_RESOURCE_ATTRIBUTES},service.criticality=low
       - OTEL_SERVICE_NAME=chatbot
       - OTEL_EXPORTER_OTLP_ENDPOINT
