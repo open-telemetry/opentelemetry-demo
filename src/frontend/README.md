@@ -24,3 +24,32 @@ from the root folder.
 It will start all of the required backend services
 and within the container simply run `npm run dev`.
 After that the app should be available at <http://localhost:8080/>.
+
+## Shop assistant
+
+`make start-agentic` enables the storefront chat button (the speech-bubble icon in the bottom-right corner).
+Open it to select a sample question or type your own, then send a follow-up.
+Conversation history stays in the current page and is cleared on reload.
+The separate Gradio chatbot remains available.
+
+The demo agent uses recorded model responses by default. All three sample
+questions have recorded answers. Free-form questions and follow-ups that miss
+the recordings return HTTP 422 in replay mode and require a live model to answer.
+
+The panel is off by default. With `make start`, the button is hidden and
+`POST /api/assistant` returns 404. The agentic Compose overlay sets
+`ASSISTANT_ENABLED=true` and passes `AGENT_ADDR` to the frontend at runtime.
+When running the frontend outside Compose, set both variables and restart the
+frontend to enable it. For example, use `AGENT_ADDR=localhost:8010` for a local agent.
+
+The route accepts `{ "message": "Show products", "history": [] }` and returns
+`{ "reply": "..." }`. Only user and assistant text entries are forwarded in
+history. Answers are buffered, with a two-minute timeout. Unrecorded replay-mode
+questions return 422, connection failures or invalid agent responses return 502,
+and a timeout returns 504. Failed questions stay in the input for retry and are
+excluded from subsequent history.
+
+Each submitted question starts an `assistant.submit` span on the existing browser
+tracer. The same-origin fetch and server instrumentation provide the frontend
+hops. The panel does not add prompt text, replies or conversation history to span
+attributes. Streaming responses are separate work.

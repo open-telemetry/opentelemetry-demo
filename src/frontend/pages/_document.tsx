@@ -11,6 +11,7 @@ const {
   PUBLIC_OTEL_EXPORTER_OTLP_TRACES_ENDPOINT,
   PUBLIC_OTEL_EXPORTER_OTLP_LOGS_ENDPOINT,
   OTEL_COLLECTOR_HOST,
+  ASSISTANT_ENABLED,
 } = process.env;
 
 export default class MyDocument extends Document<{ envString: string }> {
@@ -43,6 +44,7 @@ export default class MyDocument extends Document<{ envString: string }> {
           NEXT_PUBLIC_OTEL_EXPORTER_OTLP_TRACES_ENDPOINT: '${otlpTracesEndpoint}',
           NEXT_PUBLIC_OTEL_EXPORTER_OTLP_LOGS_ENDPOINT: '${otlpLogsEndpoint}',
           IS_SYNTHETIC_REQUEST: '${isSyntheticRequest}',
+          NEXT_PUBLIC_ASSISTANT_ENABLED: '${ASSISTANT_ENABLED === 'true'}',
         };`;
       return {
         ...initialProps,
