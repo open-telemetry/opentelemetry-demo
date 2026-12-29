@@ -68,6 +68,9 @@ services:
     environment:
       - FLAGD_HOST
       - FLAGD_PORT
+      - FLAGD_PROTOCOL
+      - FLAGD_OFREP_PORT
+      - OFREP_ENDPOINT
       - KAFKA_ADDR
       - KAFKA_TOPIC
       - KAFKA_SECURITY_PROTOCOL
