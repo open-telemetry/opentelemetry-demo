@@ -36,16 +36,12 @@ if use_vcr:
     vcr.stubs.httpx_stubs._deserialize_response = patched_deserialize_response
 
 
-# vcrpy keeps the httpx transport methods it finds when it is imported, which
-# is before run.py instruments httpx, so the requests it sends to the real
-# server skip the OpenTelemetry wrapper and carry no trace context. Point it at
-# the instrumented methods through plain functions: vcrpy's force_reset()
-# compares the saved methods by identity, which wrapt wrappers never pass.
-# See https://github.com/open-telemetry/opentelemetry-demo/issues/4388
+# vcrpy saves the httpx transport methods before run.py instruments them, so
+# requests it passes through carry no trace context. Plain functions (not wrapt
+# wrappers) keep vcrpy's identity check in force_reset() working. The attributes
+# are private to vcrpy, so warn if an upgrade removes them.
 #
-# The two vcr.patch attributes below are private to vcrpy. If an upgrade
-# renames or removes them, warn instead of silently patching names vcrpy no
-# longer reads, so a lost fix shows up in the agent logs.
+# See https://github.com/open-telemetry/opentelemetry-demo/issues/4388
 _VCR_HTTPX_TRANSPORT_ATTRS = (
     "_HttpxHttpTransport_handle_request",
     "_HttpxAsyncHttpTransport_handle_async_request",
