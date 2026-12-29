@@ -8,10 +8,14 @@ import json
 import os
 
 import httpx
-from opentelemetry import metrics
+from opentelemetry import metrics, trace
+from opentelemetry.sdk.trace import ReadableSpan
 from opentelemetry.semconv._incubating.attributes.gen_ai_attributes import (
+    GEN_AI_OPERATION_NAME,
     GEN_AI_TOOL_NAME,
+    GenAiOperationNameValues,
 )
+from opentelemetry.semconv.attributes.error_attributes import ERROR_TYPE
 
 BASE_URL = os.getenv("APPLICATION_ENDPOINT", "localhost:8080")
 TIMEOUT = httpx.Timeout(10.0)
@@ -47,6 +51,15 @@ async def get_ads(category: str):
             res.raise_for_status()
             return res.json()
     except Exception as e:
+        span = trace.get_current_span()
+        if (
+            isinstance(span, ReadableSpan)
+            and span.attributes.get(GEN_AI_OPERATION_NAME)
+            == GenAiOperationNameValues.EXECUTE_TOOL.value
+            and span.attributes.get(GEN_AI_TOOL_NAME) == "get_ads"
+        ):
+            span.set_attribute(ERROR_TYPE, type(e).__name__)
+            span.set_status(trace.StatusCode.ERROR)
         return f"Error fetching ads: {e}"
 
 
