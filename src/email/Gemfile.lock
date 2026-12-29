@@ -84,8 +84,8 @@ GEM
       timeout
     net-smtp (0.5.2)
       net-protocol
-    nio4r (2.7.5)
-    openfeature-flagd-provider (0.2.3)
+    nio4r (2.8.1)
+    openfeature-flagd-provider (0.2.4)
       grpc (~> 1.50)
       openfeature-sdk (~> 0.8.0)
     openfeature-ofrep-provider (0.2.1)
@@ -119,7 +119,7 @@ GEM
       opentelemetry-logs-sdk (~> 0.7)
       opentelemetry-sdk
       opentelemetry-semantic_conventions
-    opentelemetry-exporter-otlp-metrics (0.15.1)
+    opentelemetry-exporter-otlp-metrics (0.15.2)
       google-protobuf (>= 3.18, < 5.0)
       googleapis-common-protos-types (~> 1.3)
       opentelemetry-api (~> 1.1)
@@ -296,7 +296,7 @@ GEM
       opentelemetry-sdk (~> 1.3)
     opentelemetry-metrics-api (0.10.0)
       opentelemetry-api (~> 1.0)
-    opentelemetry-metrics-sdk (0.24.0)
+    opentelemetry-metrics-sdk (0.24.1)
       opentelemetry-api (~> 1.1)
       opentelemetry-common (~> 0.23)
       opentelemetry-metrics-api (~> 0.10.0)
@@ -314,7 +314,7 @@ GEM
     ostruct (0.6.3)
     pony (1.13.1)
       mail (>= 2.0)
-    puma (8.2.0)
+    puma (8.2.1)
       nio4r (~> 2.0)
     rack (3.2.9)
     rack-protection (4.2.2)
@@ -406,8 +406,8 @@ CHECKSUMS
   net-pop (0.1.2) sha256=848b4e982013c15b2f0382792268763b748cce91c9e91e36b0f27ed26420dff3
   net-protocol (0.4.0) sha256=f9f90c8c6f64794a45160bf422177a336db12809de3beeeaa26b88fcd2e8c853
   net-smtp (0.5.2) sha256=35103cc04d6b2d94632f9928ede07483c24b70b9c0db1f231fea43909b678f3c
-  nio4r (2.7.5) sha256=6c90168e48fb5f8e768419c93abb94ba2b892a1d0602cb06eef16d8b7df1dca1
-  openfeature-flagd-provider (0.2.3) sha256=d62374825e74721671c9933a842f6199c6c8df65510762e6f3dd4eebef1189cc
+  nio4r (2.8.1) sha256=7ca970108771a5e390395774201714678765f8f7d887dfdc460c517cad465709
+  openfeature-flagd-provider (0.2.4) sha256=647ee2bd5cd08a12f8dbc812a69f1421b2021603b004cfb51ae8c7db8bd30746
   openfeature-ofrep-provider (0.2.1) sha256=69db68a552120831993db7b3dc393600ef0fa9ac3abf4197d95c80b05a79a0bf
   openfeature-sdk (0.8.1) sha256=848384105923a686e93c154a445c60df5c540a99926a5c75c6d9c41201e24cda
   opentelemetry-api (1.12.0) sha256=44f8cffd8a1020105c1bcccd58ad2cbb02c88a9c233b8a52df158d7ae612a071
@@ -415,7 +415,7 @@ CHECKSUMS
   opentelemetry-exporter-otlp (0.37.1) sha256=30c54552d062afff9b5a2819cacf02ee574dfa7b3a6533268ea695b81379153c
   opentelemetry-exporter-otlp-common (0.6.0) sha256=8bbb898e2d7a294aeac004e48fcd991117c8af81920e9cf4e1811f86decd141b
   opentelemetry-exporter-otlp-logs (0.7.1) sha256=800849ca48665caf46a9a2ffca17b1c1a40db986e3949c0aa7684d27befef0ac
-  opentelemetry-exporter-otlp-metrics (0.15.1) sha256=02376644cf4e19ba4ba49a677ad74da51a4a8cd5bd14aa859ac34f411a4dbb34
+  opentelemetry-exporter-otlp-metrics (0.15.2) sha256=8ec6ee260947c05c4705e01f09f242b721e9f883a0f2b94191673364a5d2a80e
   opentelemetry-helpers-mysql (0.6.0) sha256=7eeb5e6950c434775a8cf28b5fde4defc12e8b865c86479ce3119fcf593d9337
   opentelemetry-helpers-sql (0.4.0) sha256=b10e8c3a2cca28a98af951bbb3e4efdc59e68b25ba0825e055574af543420afb
   opentelemetry-helpers-sql-processor (0.5.1) sha256=c0a054c56429b549af33b7af9ad1db9db2cc33f1267fe120cbee4241fb6cf825
@@ -469,13 +469,13 @@ CHECKSUMS
   opentelemetry-logs-api (0.7.0) sha256=53ea80e36b830bf068d6e44ec3776da7bf42f62ccc1d5a5944cc221999febe5d
   opentelemetry-logs-sdk (0.8.1) sha256=cb02f3b325ebbced9eb07f56057c93b1ee2d8cb44144b77d0ecf59684747d3a3
   opentelemetry-metrics-api (0.10.0) sha256=bbeeba7606886d7a918b3e4edeb96ac51eb8d3308630d610eee12be53836c755
-  opentelemetry-metrics-sdk (0.24.0) sha256=ac59e51ef80de3eecd39ce130c369892843e305cfee8ef14b980ba25292c932e
+  opentelemetry-metrics-sdk (0.24.1) sha256=78ddcb5972b106879632e84d9ae786de364da97ad8a03535dcf9ab0b713a3831
   opentelemetry-registry (0.6.3) sha256=568fa8eaea94394f29f4fce3f0339ab10c3bf6d6c8beed6b3cfee6fd37fcc608
   opentelemetry-sdk (1.14.0) sha256=a061a280a5a2f787e6832ce202a8e6d12c20711aecc84fa0d7f1093a905c6c8e
   opentelemetry-semantic_conventions (1.46.0) sha256=1bd54ceec56452df46b84d5c6ced6c470be7a43caef1f1d53d9d41a157f3004c
   ostruct (0.6.3) sha256=95a2ed4a4bd1d190784e666b47b2d3f078e4a9efda2fccf18f84ddc6538ed912
   pony (1.13.1) sha256=ab507c8ade8b35de96f1e75c0ae4566a3c40ac8a0d5101433969b6fd29c718a7
-  puma (8.2.0) sha256=236da0618bbdfeca3e386cbe62ec186f712ec6f1227a8569a531392dcd9f8fde
+  puma (8.2.1) sha256=cc7dd32aa23331099407b3337600bc6e51612e6f7a0cc7d413f0e1e1fafed7b0
   rack (3.2.9) sha256=8235c1d08f0c461bedcff4413bbeba888173e5b09e1332ae951c98f0ee460dcc
   rack-protection (4.2.2) sha256=0e75764dae462c4041544452ce568bb1f1ced556b791cd32ac479d0781065a99
   rack-session (2.1.2) sha256=595434f8c0c3473ae7d7ac56ecda6cc6dfd9d37c0b2b5255330aa1576967ffe8
