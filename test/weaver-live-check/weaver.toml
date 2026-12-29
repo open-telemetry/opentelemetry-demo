@@ -1,0 +1,77 @@
+# Copyright The OpenTelemetry Authors
+# SPDX-License-Identifier: Apache-2.0
+
+# Live-check configuration for the OpenTelemetry Demo telemetry schema.
+#
+# Used by the Telemetry Tests workflow to assess the telemetry emitted by the
+# running demo against the Weaver registry in telemetry-schema/ (definition/2).
+# Findings are informational only; infrastructure failures still exit non-zero.
+
+[live-check]
+# Report every finding but never fail on them.
+fail_on = "none"
+# Resolve attributes against the whole registry, including the semconv
+# dependencies, so SDK and resource attributes (service.name,
+# telemetry.sdk.*, host.*) are not reported as unknown.
+search_all_attributes = true
+
+[live-check.otlp]
+# The collector exports a copy of live telemetry to this OTLP/HTTP endpoint.
+# Bind on all interfaces so the collector container can reach us; the
+# listeners only exist for the duration of the check.
+grpc_address = "0.0.0.0"
+grpc_port = 4317
+http_port = 4318
+admin_port = 4320
+# Stop listening after this much silence and emit the final report. The
+# workflow relies on this to bound the capture once the demo is shut down.
+inactivity_timeout = 90
+
+# Matchers pair each service's telemetry with its service.* attribute group
+# from telemetry-schema/services/. Without them every span is "no match" and
+# its attributes are reported as unknown. demo.ad.category is a span
+# attribute on the ad service, so the ad matchers are what make the registry
+# definitions for the demo.ad.* attributes apply to it.
+[[live-check.matchers]]
+id = "match.ad.resource"
+sample_type = "resource"
+when = '"service.name" in attributes && attributes["service.name"] == "ad"'
+attribute_groups = ["service.ad"]
+
+[[live-check.matchers]]
+id = "match.ad.span"
+sample_type = "span"
+when = 'resource != null && "service.name" in resource.attributes && resource.attributes["service.name"] == "ad"'
+attribute_groups = ["service.ad"]
+
+# demo.ad.category is set by @SpanAttribute on getAdsByCategory, so it lives on
+# the getAdsByCategory child span rather than the GetAds span. The strict
+# group enforces the requirement levels in service.ad.get_ads_by_category, so
+# a getAdsByCategory span that lost demo.ad.category is reported as
+# "Recommended attribute 'demo.ad.category' is not present".
+[[live-check.matchers]]
+id = "match.ad.category.span"
+sample_type = "span"
+when = 'resource != null && "service.name" in resource.attributes && resource.attributes["service.name"] == "ad" && name == "getAdsByCategory"'
+strict_attribute_groups = ["service.ad.get_ads_by_category"]
+
+[[live-check.matchers]]
+id = "match.ad.metric"
+sample_type = "metric"
+when = 'resource != null && "service.name" in resource.attributes && resource.attributes["service.name"] == "ad"'
+attribute_groups = ["service.ad"]
+
+[[live-check.matchers]]
+id = "match.ad.log"
+sample_type = "log"
+when = 'resource != null && "service.name" in resource.attributes && resource.attributes["service.name"] == "ad"'
+attribute_groups = ["service.ad"]
+
+# Registry coverage is scoped to the ad service's declared telemetry: the
+# demo.ad.* attributes and the demo.ad.requests metric. It reports which of
+# these names never arrived at all. Per-span missing attributes are covered
+# by the strict matcher above instead, because demo.ad.category also appears
+# on load-generator spans and would stay "seen" even if the ad service
+# stopped emitting it.
+[live-check.coverage]
+include = ["demo.ad.*"]
