@@ -13,6 +13,7 @@ http {
     otel_trace on;
     otel_trace_context propagate;
     otel_service_name ${OTEL_SERVICE_NAME};
+    otel_resource_attr service.namespace ${OTEL_SERVICE_NAMESPACE};
     otel_span_name image-provider;
 
 

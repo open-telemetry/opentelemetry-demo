@@ -1,0 +1,5 @@
+change_type: bug_fix
+component: collector
+note: Strip empty-string `postgresql.blocking.transaction.start_time` and `postgresql.blocking.start_time` attributes from logs before exporting to OpenSearch.
+issues: [4472]
+subtext:

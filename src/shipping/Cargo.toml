@@ -18,7 +18,7 @@ actix-web = { version = "4.22.0", default-features = false, features = ["macros"
 anyhow = "1.0.104"
 awc = { version = "3.11.0", default-features = false, features = ["compress-zstd"] }
 open-feature = "0.3"
-open-feature-flagd = { version = "0.3.0", default-features = false, features = ["rpc", "in-process"] }
+open-feature-flagd = { version = "0.4.0", default-features = false, features = ["rpc", "in-process"] }
 serde = { version = "1.0.229", features = ["derive"] }
 tonic = "0.14.9"
 tracing = "0.1.44"

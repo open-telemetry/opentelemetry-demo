@@ -50,7 +50,7 @@ YAMLLINT_VERSION=1.38.0
 # Collector. Invoked from the repo root, which has no go.mod, so `go run` runs
 # the pinned tool without touching any local Go module.
 # renovate: datasource=go depName=go.opentelemetry.io/build-tools/chloggen extractVersion=^v(?<version>.+)$
-CHLOGGEN_VERSION=0.31.0
+CHLOGGEN_VERSION=0.32.0
 CHLOGGEN_CONFIG=.chloggen/config.yaml
 CHLOGGEN=go run go.opentelemetry.io/build-tools/chloggen@v$(CHLOGGEN_VERSION)
 # Default changelog fragment filename is derived from the current branch name.

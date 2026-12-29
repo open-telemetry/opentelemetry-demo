@@ -6,6 +6,6 @@ attributes:
   - key: gen_ai.tool.name
     type: string
     brief: Name of the tool invoked by the agent
-    stability: stable
+    stability: development
     examples: ["list_products", "add_to_cart"]
     note: The name of the Astronomy Shop tool invoked by the agent or MCP service

@@ -134,7 +134,7 @@ services:
       - FLAGD_HOST
       - FLAGD_PORT
       - FLAGD_PROTOCOL
-      - FLAGD_OFREP_PORT
+      - OFREP_ENDPOINT
       - CHECKOUT_PORT
       - CART_ADDR
       - CURRENCY_ADDR
@@ -238,7 +238,7 @@ services:
       - FLAGD_HOST
       - FLAGD_PORT
       - FLAGD_PROTOCOL
-      - FLAGD_OFREP_PORT
+      - OFREP_ENDPOINT
       - OTEL_EXPORTER_OTLP_ENDPOINT
       - OTEL_EXPORTER_OTLP_METRICS_TEMPORALITY_PREFERENCE
       - OTEL_EXPORTER_OTLP_METRICS_DEFAULT_HISTOGRAM_AGGREGATION
@@ -412,6 +412,7 @@ services:
       - OTEL_COLLECTOR_PORT_GRPC
       - OTEL_RESOURCE_ATTRIBUTES=${OTEL_RESOURCE_ATTRIBUTES},service.criticality=low
       - OTEL_SERVICE_NAME=image-provider
+      - OTEL_SERVICE_NAMESPACE
     healthcheck:
       test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:${IMAGE_PROVIDER_PORT}/status"]
       start_period: 10s
@@ -458,7 +459,7 @@ services:
       - IPV6_ENABLED
       - FLAGD_HOST
       - FLAGD_PORT
-      - FLAGD_OFREP_PORT
+      - OFREP_ENDPOINT
     healthcheck:
       test: ["CMD", "python3", "-c", "import socket; s=socket.create_connection(('localhost',${LOCUST_WEB_PORT}),2); s.close()"]
       start_period: 30s
@@ -494,7 +495,7 @@ services:
       - FLAGD_HOST
       - FLAGD_PORT
       - FLAGD_PROTOCOL
-      - FLAGD_OFREP_PORT
+      - OFREP_ENDPOINT
       - OTEL_EXPORTER_OTLP_ENDPOINT
       - OTEL_EXPORTER_OTLP_METRICS_TEMPORALITY_PREFERENCE
       - OTEL_EXPORTER_OTLP_METRICS_DEFAULT_HISTOGRAM_AGGREGATION
@@ -546,6 +547,8 @@ services:
       - PRODUCT_CATALOG_PORT
       - FLAGD_HOST
       - FLAGD_PORT
+      - FLAGD_PROTOCOL
+      - OFREP_ENDPOINT
       - GOMEMLIMIT=16MiB
       - OTEL_EXPORTER_OTLP_ENDPOINT
       - OTEL_EXPORTER_OTLP_METRICS_TEMPORALITY_PREFERENCE
@@ -631,6 +634,8 @@ services:
       - PRODUCT_CATALOG_ADDR
       - FLAGD_HOST
       - FLAGD_PORT
+      - FLAGD_PROTOCOL
+      - FLAGD_OFREP_PORT
       - OTEL_EXPORTER_OTLP_ENDPOINT
       - OTEL_EXPORTER_OTLP_METRICS_TEMPORALITY_PREFERENCE
       - OTEL_EXPORTER_OTLP_METRICS_DEFAULT_HISTOGRAM_AGGREGATION
@@ -716,6 +721,7 @@ services:
     environment:
       - OTEL_EXPORTER_OTLP_ENDPOINT
       - OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf
+      - OTEL_METRICS_EXPORTER=otlp
       - GOMEMLIMIT=60MiB
       - OTEL_RESOURCE_ATTRIBUTES=${OTEL_RESOURCE_ATTRIBUTES},service.criticality=low
       - OTEL_SERVICE_NAME=flagd
@@ -891,6 +897,7 @@ services:
       - POSTGRES_HOST
       - POSTGRES_PORT
       - POSTGRES_MONITORING_PASSWORD
+      - OTEL_SERVICE_NAMESPACE
       - GOMEMLIMIT=160MiB
 
 volumes:

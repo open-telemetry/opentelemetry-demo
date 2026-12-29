@@ -20,8 +20,7 @@ def init_feature_flags() -> None:
             port=int(os.environ.get("FLAGD_PORT") or 8013),
         )
     elif protocol == "ofrep":
-        port = os.environ.get("FLAGD_OFREP_PORT") or "8016"
-        provider = OFREPProvider(base_url=f"http://{host}:{port}")
+        provider = OFREPProvider(base_url=os.environ["OFREP_ENDPOINT"])
     else:
         raise ValueError(
             f"Unsupported FLAGD_PROTOCOL: {protocol}. "

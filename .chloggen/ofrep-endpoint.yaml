@@ -1,0 +1,13 @@
+change_type: breaking
+component: checkout, product-catalog, email, payment, agent, load-generator
+note: Read the OFREP base URL from a single `OFREP_ENDPOINT` environment variable
+issues: [4521]
+subtext: |-
+  `.env` now defines `OFREP_ENDPOINT=http://${FLAGD_HOST}:${FLAGD_OFREP_PORT}`
+  and the services use only that value for OFREP, so it can be overridden with
+  any URL, for example an HTTPS endpoint. Services no longer build the URL from
+  `FLAGD_HOST` and `FLAGD_OFREP_PORT`. This is a breaking change for deployments
+  outside Docker Compose (for example the Helm chart) that set only those
+  variables: they must now set `OFREP_ENDPOINT`. The load-generator always uses
+  OFREP, so it requires `OFREP_ENDPOINT`. Compose now also passes
+  `FLAGD_PROTOCOL` and `OFREP_ENDPOINT` to product-catalog.

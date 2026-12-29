@@ -16,9 +16,12 @@ function newFeatureFlagProvider() {
     case 'grpc':
       return new FlagdProvider();
     case 'ofrep': {
-      const host = process.env.FLAGD_HOST || 'localhost';
-      const port = process.env.FLAGD_OFREP_PORT || '8016';
-      return new OFREPProvider({ baseUrl: `http://${host}:${port}` });
+      // The OFREP provider appends `/ofrep/v1/...` to baseUrl, so drop any trailing slash
+      const baseUrl = (process.env.OFREP_ENDPOINT || '').replace(/\/+$/, '');
+      if (!baseUrl) {
+        throw new Error('OFREP_ENDPOINT must be set when FLAGD_PROTOCOL is "ofrep"');
+      }
+      return new OFREPProvider({ baseUrl });
     }
     default:
       throw new Error(`Unsupported FLAGD_PROTOCOL "${protocol}": expected "grpc" or "ofrep"`);

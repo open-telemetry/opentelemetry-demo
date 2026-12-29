@@ -140,7 +140,7 @@ jobs:
       - name: Set up Go
         uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5  # v7.1.0
         with:
-          go-version: '1.27.4'
+          go-version: '1.27.5'
       - name: Validate changelog fragments
         run: make chlog-validate
 
@@ -162,7 +162,18 @@ jobs:
           docker run --rm \
             --mount "type=bind,source=${GITHUB_WORKSPACE_PATH}/telemetry-schema,target=/home/weaver/source,readonly" \
             "${WEAVER_IMAGE}" \
-            registry check -r source
+            registry check -r source --v2
+
+  gradle-wrapper-validation:
+    name: Validate Gradle wrapper
+    runs-on: ubuntu-slim
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Validate Gradle wrapper
+        uses: gradle/actions/wrapper-validation@e8fca55a592a1b6a1217db26eec54c8faaf5aceb  # v6.5.0
 
   check-react-native-changes:
     name: Check React Native changes
@@ -210,6 +221,7 @@ jobs:
       checklicense,
       changelog,
       weaver-check,
+      gradle-wrapper-validation,
       react-native-build,
       codeql-analysis
     ]

@@ -20,9 +20,12 @@ The service uses a **3-stage Docker build** for optimal performance and observab
 
 ### Stage 1: Schema Generation (Weaver)
 
-- Uses the official `otel/weaver:v0.21.2` image
+- Uses the official `otel/weaver` image
 - Reads the telemetry schema from `/telemetry-schema` directory
-- Generates service-centric Markdown documentation files
+- Generates service-centric Markdown documentation files with
+  `weaver registry generate --v2`, so the templates in `templates/markdown/`
+  read the v2 resolved registry (`registry.attributes`,
+  `registry.attribute_groups`, `registry.metrics`)
 - Generates fully resolved schema as JSON
 
 ### Stage 2: Static Site Build (MkDocs)

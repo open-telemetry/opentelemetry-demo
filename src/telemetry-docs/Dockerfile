@@ -15,17 +15,18 @@ COPY --chown=weaver:weaver src/telemetry-docs/templates ./templates
 RUN /weaver/weaver registry generate \
     --registry=./telemetry-schema \
     --templates=./templates \
+    --v2 \
     markdown \
     ./docs
 
 RUN /weaver/weaver registry package \
     --registry=./telemetry-schema \
-    --resolved-registry-uri=https://opentelemetry.io/schemas/1.45.0 \
+    --resolved-registry-uri=https://opentelemetry.io/schemas/1.46.0 \
     --output=./docs/schema \
     --v2
 
 # Stage 2: Build static site
-FROM docker.io/library/python:3.15.2-slim-bookworm@sha256:498829c717b1e59fc42f0e7865eafe4e04ca0f70a3769d4ae70ba218df54507c AS site-builder
+FROM docker.io/library/python:3.15.3-slim-bookworm@sha256:d774b04182cb28e408cc2857045ca7de23fcd4e813e901ea7c7038c0f43c8017 AS site-builder
 
 WORKDIR /app
 

@@ -94,6 +94,7 @@ class Agent:
             model,
             tools=tools,
             system_prompt=system_prompt,
+            name="astronomy_shop_agent",
         )
         try:
             messages = list(history) if history is not None else []

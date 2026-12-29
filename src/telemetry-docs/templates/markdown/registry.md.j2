@@ -1,9 +1,9 @@
 {#- Copyright The OpenTelemetry Authors -#}
 {#- SPDX-License-Identifier: Apache-2.0 -#}
-{#- This template is rendered per registry attribute group. -#}
+{#- This template is rendered per business domain. -#}
 {#- Context variables provided by Weaver: -#}
-{#- - ctx.id: The registry id (e.g., "product", "user") -#}
-{#- - ctx.groups: A sequence of all attribute groups for this registry -#}
+{#- - ctx.id: The domain (e.g., "product", "user") -#}
+{#- - ctx.attributes: The attributes defined in that domain's file -#}
 {%- import 'stability.j2' as stability -%}
 {%- import 'attribute_macros.j2' as attrs -%}
 
@@ -12,23 +12,18 @@
 
 # {{ ctx.id | replace("_", " ") | title }} Attributes
 
-{% for group in ctx.groups | sort(attribute="id") %}
-{%- if group.brief and not group.brief.startswith("<synthetic") %}
-{{ group.brief }}
-{%- endif %}
-
 ## Quick Reference
 
 | Attribute | Stability | Type | Description |
 |-----------|-----------|------|-------------|
-{%- for attribute in group.attributes | sort(attribute="name") %}
-| [`{{ attribute.name }}`](#{{ attribute.name | replace(".", "") }}) | {{ stability.badge(attribute.stability, attribute.deprecated) }} | {{ attrs.type(attribute) }} | {{ attribute.brief | trim }} |
+{%- for attribute in ctx.attributes | sort(attribute="key") %}
+| [`{{ attribute.key }}`](#{{ attribute.key | replace(".", "") }}) | {{ stability.badge(attribute.stability, attribute.deprecated) }} | {{ attrs.type(attribute) }} | {{ attribute.brief | trim }} |
 {%- endfor %}
 
 ## Attribute Details
-{% for attribute in group.attributes | sort(attribute="name") %}
+{% for attribute in ctx.attributes | sort(attribute="key") %}
 
-### `{{ attribute.name }}` {{ '{#' }}{{ attribute.name | replace(".", "") }}{{ '}' }}
+### `{{ attribute.key }}` {{ '{#' }}{{ attribute.key | replace(".", "") }}{{ '}' }}
 
 {{ attribute.brief | trim }}
 
@@ -44,5 +39,3 @@
 {%- endif %}
 
 {% endfor %}
-{%- endfor %}
-

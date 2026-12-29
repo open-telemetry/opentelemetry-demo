@@ -33,9 +33,10 @@ def build_feature_flag_provider
     end
     flagd_client
   when "ofrep"
-    port = ENV.fetch("FLAGD_OFREP_PORT", 8016)
+    endpoint = ENV.fetch("OFREP_ENDPOINT", "")
+    raise ArgumentError, "OFREP_ENDPOINT must be set when FLAGD_PROTOCOL is \"ofrep\"" if endpoint.empty?
     OpenFeature::OFREP::Provider.new(
-      configuration: OpenFeature::OFREP::Configuration.new(base_url: "http://#{host}:#{port}")
+      configuration: OpenFeature::OFREP::Configuration.new(base_url: endpoint)
     )
   else
     raise ArgumentError, "unsupported FLAGD_PROTOCOL #{protocol.inspect}: expected \"grpc\" or \"ofrep\""
