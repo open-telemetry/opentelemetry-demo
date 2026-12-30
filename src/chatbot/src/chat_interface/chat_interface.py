@@ -9,6 +9,8 @@ import uuid
 
 import gradio as gr
 import requests
+import uvicorn
+from fastapi import FastAPI
 from pydantic import BaseModel
 
 from src.chat_interface.telemetry import exclude_startup_events_telemetry
@@ -32,6 +34,7 @@ class ChatUiConfig(BaseModel):
     timeout: int
     agentBaseUrl: str
     rootPath: str = ""
+    dualStack: bool = False
 
 
 class ChatAgentUI:
@@ -137,25 +140,65 @@ class ChatAgentUI:
                     [textbox, chatbot],
                 )
 
-        chatbot_ui.launch(
+        app_kwargs = {
+            "telemetry": {
+                "exclude": exclude_startup_events_telemetry,
+            }
+        }
+
+        if self.config.dualStack:
+            self._launch_dual_stack(chatbot_ui, app_kwargs)
+        else:
+            chatbot_ui.launch(
+                server_name=self.config.uiBaseUrl,
+                server_port=self.config.uiPort,
+                root_path=self.config.rootPath,
+                app_kwargs=app_kwargs,
+            )
+
+    def _launch_dual_stack(self, chatbot_ui, app_kwargs):
+        # Gradio's launch() binds a single address family: asyncio forces
+        # IPV6_V6ONLY on IPv6 sockets, so server_name="[::]" would be
+        # IPv6-only. mount_gradio_app performs the same block setup as
+        # launch(), and uvicorn host="" binds the IPv4 and IPv6 wildcards
+        # on the same port, matching the agent and MCP services.
+        app = gr.mount_gradio_app(
+            FastAPI(),
+            chatbot_ui,
+            path="/",
             server_name=self.config.uiBaseUrl,
             server_port=self.config.uiPort,
-            root_path=self.config.rootPath,
-            app_kwargs={
-                "telemetry": {
-                    "exclude": exclude_startup_events_telemetry,
-                }
-            },
+            app_kwargs=app_kwargs,
+            root_path=self.config.rootPath or None,
+            show_error=False,
         )
+        chatbot_ui.is_running = True
+        chatbot_ui.local_url = f"http://localhost:{self.config.uiPort}/"
+        chatbot_ui.server_port = self.config.uiPort
+        chatbot_ui.server = uvicorn.Server(
+            uvicorn.Config(
+                app=app,
+                host="",
+                port=self.config.uiPort,
+                log_level="warning",
+            )
+        )
+        chatbot_ui.server.run()
 
 
 def get_chat_ui_config():
+    endpoint = os.getenv("CHATBOT_ENDPOINT")
     chat_ui_config = ChatUiConfig(
-        uiBaseUrl=os.getenv("CHATBOT_ENDPOINT", "0.0.0.0"),
+        # An explicit CHATBOT_ENDPOINT always wins and binds that single
+        # address through Gradio. Otherwise the UI is served by uvicorn
+        # directly so it can accept both address families when
+        # IPV6_ENABLED is set; see ChatAgentUI._launch_dual_stack.
+        uiBaseUrl=endpoint or "0.0.0.0",
         uiPort=int(os.getenv("CHATBOT_PORT", "7860")),
         sessionId=str(uuid.uuid4()),
         timeout=int(os.getenv("AGENT_CHAT_INTERFACE_TIMEOUT", "300")),
         agentBaseUrl=f"http://{os.getenv('AGENT_ENDPOINT', '0.0.0.0')}:{os.getenv('AGENT_PORT', '8010')}/prompt",
         rootPath=os.getenv("CHATBOT_ROOT_PATH", ""),
+        dualStack=os.getenv("IPV6_ENABLED") == "true" and not endpoint,
     )
     return chat_ui_config

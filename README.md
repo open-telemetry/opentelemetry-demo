@@ -47,6 +47,18 @@ your preferred deployment method:
 - [Docker](https://opentelemetry.io/docs/demo/docker_deployment/)
 - [Kubernetes](https://opentelemetry.io/docs/demo/kubernetes_deployment/)
 
+### IPv6
+
+Set `IPV6_ENABLED=true` in `.env` before running `make start` to enable IPv6 on
+the default Docker Compose network. The collector, Jaeger, frontend,
+frontend-proxy, Prometheus, agent, MCP, and chatbot listeners bind dual-stack
+addresses, so services remain reachable over both IPv4 and IPv6. The host and
+daemon must support IPv6; when the flag is unset or `false`, the network stays
+IPv4-only.
+
+The chatbot (Gradio) binds a dual-stack listener when `IPV6_ENABLED=true`, but
+Envoy still resolves its upstream over IPv4 only.
+
 ## Documentation
 
 For detailed documentation, see [Demo Documentation][docs]. If you're curious
