@@ -74,6 +74,7 @@ services:
       - --web.enable-lifecycle
       - --web.route-prefix=/
       - --web.enable-otlp-receiver
+      - --web.listen-address=:${PROMETHEUS_PORT}
       - --enable-feature=exemplar-storage
     volumes:
       - ./src/prometheus/prometheus-config.yaml:/etc/prometheus/prometheus-config.yaml
