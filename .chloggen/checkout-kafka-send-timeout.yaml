@@ -1,0 +1,10 @@
+change_type: bug_fix
+
+component: checkout
+
+note: Stop waiting for Kafka after `KAFKA_SEND_TIMEOUT_MS` (default 3000) when publishing an order event, so `PlaceOrder` returns while the broker is unresponsive.
+
+issues: [4633]
+
+subtext: |-
+  A send that Kafka has not answered by then is reported when the answer arrives, and queued for retry if it failed.

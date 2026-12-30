@@ -61,7 +61,12 @@ var (
 	tracer trace.Tracer
 )
 
-const emailRequestTimeout = time.Second
+const (
+	emailRequestTimeout     = time.Second
+	defaultKafkaSendTimeout = 3 * time.Second
+)
+
+var kafkaSendTimeout = defaultKafkaSendTimeout
 
 type checkout struct {
 	productCatalogSvcAddr string
@@ -143,6 +148,7 @@ func main() {
 
 	if svc.kafkaBrokerSvcAddr != "" {
 		svc.KafkaProducerClient = mustCreateKafkaProducer([]string{svc.kafkaBrokerSvcAddr}, logger)
+		kafkaSendTimeout = getKafkaSendTimeout(logger)
 	}
 
 	logger.Info(fmt.Sprintf("service config: %+v", svc))
@@ -178,6 +184,16 @@ func main() {
 		svc.KafkaProducerClient.Shutdown(shutdownCtx)
 		shutdownCancel()
 	}
+}
+
+func getKafkaSendTimeout(logger *slog.Logger) time.Duration {
+	if v := os.Getenv("KAFKA_SEND_TIMEOUT_MS"); v != "" {
+		if ms, err := strconv.Atoi(v); err == nil && ms > 0 {
+			return time.Duration(ms) * time.Millisecond
+		}
+		logger.Warn(fmt.Sprintf("Invalid KAFKA_SEND_TIMEOUT_MS %q, using %d", v, defaultKafkaSendTimeout.Milliseconds()))
+	}
+	return defaultKafkaSendTimeout
 }
 
 func mustMapEnv(target *string, envKey string) {
@@ -620,10 +636,12 @@ func (cs *checkout) sendToPostProcessor(ctx context.Context, result *pb.OrderRes
 
 	// Send message and handle response
 	startTime := time.Now()
-	err = cs.KafkaProducerClient.Send(ctx, &msg)
+	sendCtx, cancel := context.WithTimeout(ctx, kafkaSendTimeout)
+	err = cs.KafkaProducerClient.Send(sendCtx, &msg)
+	cancel()
 	span.SetAttributes(attribute.Int("messaging.kafka.producer.duration_ms", int(time.Since(startTime).Milliseconds())))
 	if errors.Is(err, kafka.ErrInFlight) {
-		logger.WarnContext(ctx, "Kafka did not answer before the request ended, the result will be logged when it arrives: "+err.Error(),
+		logger.WarnContext(ctx, "Kafka did not answer in time, the result will be logged when it arrives: "+err.Error(),
 			slog.Any("error", err),
 			slog.String("messaging.destination.name", kafka.Topic),
 			slog.String("demo.order.id", result.GetOrderId()),

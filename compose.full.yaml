@@ -146,6 +146,7 @@ services:
       - KAFKA_SASL_USERNAME
       - KAFKA_SASL_PASSWORD
       - KAFKA_RETRY_QUEUE_SIZE
+      - KAFKA_SEND_TIMEOUT_MS
     depends_on:
       kafka:
         condition: service_healthy
