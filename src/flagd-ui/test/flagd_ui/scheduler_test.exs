@@ -44,6 +44,16 @@ defmodule FlagdUi.SchedulerTest do
     end
   end
 
+  # Snapshot of every schedulable flag's resting variant, i.e. the value the
+  # scheduler restores on revert. Flags like loadGeneratorAgenticLoad rest on
+  # "on", so assertions must compare against this rather than "off".
+  defp resting_variants do
+    Storage
+    |> GenServer.call(:read)
+    |> Scheduler.schedulable_flags()
+    |> Map.new(fn {name, _activatable} -> {name, variant_of(name)} end)
+  end
+
   defp eventually(fun, timeout \\ 3000) do
     deadline = System.monotonic_time(:millisecond) + timeout
 
@@ -142,6 +152,7 @@ defmodule FlagdUi.SchedulerTest do
 
     test "activates a flag and reports it as active" do
       scheduler = start_scheduler(ActivationScheduler)
+      resting = resting_variants()
 
       assert :ok = Scheduler.start_schedule(scheduler, immediate_config())
 
@@ -152,12 +163,13 @@ defmodule FlagdUi.SchedulerTest do
                fn {name, _} -> name end
              )
 
-      assert variant != "off"
+      assert variant != resting[flag]
       assert eventually(fn -> variant_of(flag) == variant end)
     end
 
-    test "turns the flag back off when the hold expires" do
+    test "turns the flag back to its resting variant when the hold expires" do
       scheduler = start_scheduler(RevertScheduler)
+      resting = resting_variants()
 
       config =
         immediate_config(%{interval_ms: 5000, min_duration_ms: 1000, max_duration_ms: 1000})
@@ -166,12 +178,13 @@ defmodule FlagdUi.SchedulerTest do
 
       assert_receive {:scheduler_state, %{active: [%{flag: flag}]}}, 5000
 
-      assert eventually(fn -> variant_of(flag) == "off" end, 2000)
+      assert eventually(fn -> variant_of(flag) == resting[flag] end, 2000)
       assert Enum.any?(Scheduler.state(scheduler).history, &(&1.flag == flag))
     end
 
     test "reverts every flag it activates when holds fill the whole interval" do
       scheduler = start_scheduler(BackToBackScheduler)
+      resting = resting_variants()
 
       # A hold as long as the interval makes each revert land exactly on the next
       # interval boundary, which previously left the earlier flag switched on.
@@ -193,12 +206,13 @@ defmodule FlagdUi.SchedulerTest do
       assert state.active == []
 
       for flag <- touched do
-        assert eventually(fn -> variant_of(flag) == "off" end)
+        assert eventually(fn -> variant_of(flag) == resting[flag] end)
       end
     end
 
     test "stopping reverts a flag that is still active" do
       scheduler = start_scheduler(StopScheduler)
+      resting = resting_variants()
 
       assert :ok =
                Scheduler.start_schedule(
@@ -218,7 +232,7 @@ defmodule FlagdUi.SchedulerTest do
 
       refute state.running
       assert state.active == []
-      assert eventually(fn -> variant_of(flag) == "off" end)
+      assert eventually(fn -> variant_of(flag) == resting[flag] end)
     end
 
     test "restricts activations to the selected flags" do
@@ -283,6 +297,7 @@ defmodule FlagdUi.SchedulerTest do
 
     test "holds several distinct flags active at once" do
       scheduler = start_scheduler(ConcurrentScheduler)
+      resting = resting_variants()
 
       assert :ok = Scheduler.start_schedule(scheduler, held_config(%{concurrency: 3}))
 
@@ -293,7 +308,7 @@ defmodule FlagdUi.SchedulerTest do
       assert length(Enum.uniq(flags)) == 3
 
       for flag <- flags do
-        assert eventually(fn -> variant_of(flag) != "off" end)
+        assert eventually(fn -> variant_of(flag) != resting[flag] end)
       end
     end
 
@@ -321,6 +336,7 @@ defmodule FlagdUi.SchedulerTest do
 
     test "reverts every concurrently held flag when stopped" do
       scheduler = start_scheduler(ConcurrentStopScheduler)
+      resting = resting_variants()
 
       assert :ok =
                Scheduler.start_schedule(
@@ -332,13 +348,41 @@ defmodule FlagdUi.SchedulerTest do
 
       flags = Enum.map(active, & &1.flag)
 
+      # Every held flag must actually leave its resting variant, otherwise the
+      # revert assertions below could pass without the scheduler ever writing it.
+      for flag <- flags do
+        assert eventually(fn -> variant_of(flag) != resting[flag] end)
+      end
+
       assert :ok = Scheduler.stop_schedule(scheduler)
 
       assert Scheduler.state(scheduler).active == []
 
       for flag <- flags do
-        assert eventually(fn -> variant_of(flag) == "off" end)
+        assert eventually(fn -> variant_of(flag) == resting[flag] end)
       end
+    end
+
+    test "restores a flag whose resting variant is on when stopped" do
+      scheduler = start_scheduler(OnDefaultStopScheduler)
+
+      config =
+        held_config(%{
+          flags: %{"loadGeneratorAgenticLoad" => ["off", "low", "medium", "high"]}
+        })
+
+      assert :ok = Scheduler.start_schedule(scheduler, config)
+
+      assert_receive {:scheduler_state,
+                      %{active: [%{flag: "loadGeneratorAgenticLoad", variant: variant}]}},
+                     2000
+
+      assert variant != "on"
+      assert eventually(fn -> variant_of("loadGeneratorAgenticLoad") == variant end)
+
+      assert :ok = Scheduler.stop_schedule(scheduler)
+
+      assert eventually(fn -> variant_of("loadGeneratorAgenticLoad") == "on" end)
     end
 
     test "rejects a concurrency below one" do
